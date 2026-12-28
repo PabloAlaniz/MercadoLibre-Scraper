@@ -19,6 +19,7 @@ from inmuebles import (
     search_operation,
     search_page_url,
     search_url,
+    search_url_with_sort,
 )
 from inmuebles.parsers import HtmlParser, JsonLdParser, StateParser, default_reader
 
@@ -198,3 +199,14 @@ def test_invalid_search_page(case):
 def test_search_urls_can_be_paged(case):
     query = Query.from_dict(case["query"])
     assert search_page_url(case["url"], case["page"] + 1) == search_url(query, case["page"] + 1)
+
+
+@pytest.mark.parametrize("case", URLS["search_sort"], ids=lambda c: f'{c["url"].split(".ar/")[1]} {c["sort"]}')
+def test_search_url_with_sort(case):
+    assert search_url_with_sort(case["url"], case["sort"]) == case["want"]
+
+
+@pytest.mark.parametrize("case", URLS["invalid_search_sort"], ids=lambda c: c["sort"])
+def test_invalid_search_sort(case):
+    with pytest.raises(InvalidQueryError):
+        search_url_with_sort(case["url"], case["sort"])

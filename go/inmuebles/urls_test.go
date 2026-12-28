@@ -40,7 +40,16 @@ type urlVectors struct {
 		Operation string `json:"operation"`
 		Want      string `json:"want"`
 	} `json:"search_page"`
-	NotSearch         []string `json:"not_search"`
+	NotSearch  []string `json:"not_search"`
+	SearchSort []struct {
+		URL  string `json:"url"`
+		Sort string `json:"sort"`
+		Want string `json:"want"`
+	} `json:"search_sort"`
+	InvalidSearchSort []struct {
+		URL  string `json:"url"`
+		Sort string `json:"sort"`
+	} `json:"invalid_search_sort"`
 	InvalidSearchPage []struct {
 		URL  string `json:"url"`
 		Page int    `json:"page"`
@@ -176,6 +185,25 @@ func TestSearchPageURL(t *testing.T) {
 		want, _ := inmuebles.SearchURL(c.Query, c.Page+1)
 		if got, err := inmuebles.SearchPageURL(c.URL, c.Page+1); err != nil || got != want {
 			t.Errorf("%s página %d:\n got %s (%v)\nwant %s", c.URL, c.Page+1, got, err, want)
+		}
+	}
+}
+
+func TestSearchURLWithSort(t *testing.T) {
+	var v urlVectors
+	loadJSON(t, "urls.json", &v)
+	if len(v.SearchSort) == 0 || len(v.InvalidSearchSort) == 0 {
+		t.Fatal("urls.json sin casos de orden")
+	}
+	for _, c := range v.SearchSort {
+		got, err := inmuebles.SearchURLWithSort(c.URL, c.Sort)
+		if err != nil || got != c.Want {
+			t.Errorf("%s orden %q:\n got %s (%v)\nwant %s", c.URL, c.Sort, got, err, c.Want)
+		}
+	}
+	for _, c := range v.InvalidSearchSort {
+		if got, err := inmuebles.SearchURLWithSort(c.URL, c.Sort); !errors.Is(err, inmuebles.ErrInvalidQuery) {
+			t.Errorf("%s orden %q: dio %q, %v", c.URL, c.Sort, got, err)
 		}
 	}
 }

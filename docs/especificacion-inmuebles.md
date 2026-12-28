@@ -161,6 +161,10 @@ página de esa misma búsqueda:
 - se descartan la página que traía (`_Desde_N`), la query y el fragmento;
 - una ruta con espacios o con `%` no es una búsqueda.
 
+`SearchURLWithSort` / `search_url_with_sort` devuelven la primera página de
+esa búsqueda con un orden; si la URL ya trae uno, se conserva (casos en
+`search_sort` e `invalid_search_sort`).
+
 `SearchOperation` / `search_operation` dicen la operación que nombra la URL
 (vacío si no nombra ninguna). Los casos están en `urls.json`: `search_page`,
 `not_search` e `invalid_search_page`.

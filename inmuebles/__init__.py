@@ -32,11 +32,12 @@ from inmuebles.urls import (
     search_operation,
     search_page_url,
     search_url,
+    search_url_with_sort,
 )
 
 __all__ = [
     "PAGE_SIZE", "Count", "DetailChain", "DetailParser", "Features", "InmueblesError",
     "InvalidQueryError", "Listing", "ListingChain", "ListingPageParser", "Location",
     "NoDataError", "NotListingError", "Page", "Paging", "Price", "PriceRange", "Query",
-    "canonical_url", "detail_url", "is_site_url", "listing_id", "locations", "reading", "search_operation", "search_page_url", "search_url",
+    "canonical_url", "detail_url", "is_site_url", "listing_id", "locations", "reading", "search_operation", "search_page_url", "search_url", "search_url_with_sort",
 ]
