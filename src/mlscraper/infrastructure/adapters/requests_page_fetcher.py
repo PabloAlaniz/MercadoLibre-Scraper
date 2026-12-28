@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import requests
 
-from mlscraper.domain.ports import PageFetchError
-from mlscraper.inmuebles import BlockedError, is_verification_url
+from mlscraper.application.ports import PageFetchError
+from mlscraper.shared.errors import BlockedError
+from mlscraper.shared.site import is_verification_url
 
 DEFAULT_HEADERS = {
     "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "

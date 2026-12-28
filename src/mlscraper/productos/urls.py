@@ -16,8 +16,8 @@ from mlscraper.productos.model import (
     VERTICAL_VEHICLES,
 )
 from mlscraper.shared.errors import InvalidQueryError
+from mlscraper.shared.site import SITE_DOMAIN, is_site_url, split_url
 
-SITE_DOMAIN = "mercadolibre.com.ar"
 SEARCH_BASE_URLS = {
     VERTICAL_PRODUCTS: f"https://listado.{SITE_DOMAIN}",
     VERTICAL_VEHICLES: f"https://autos.{SITE_DOMAIN}",
@@ -84,9 +84,8 @@ def item_url(item_id: str, product_id: str = "") -> str:
 
 def canonical_url(raw_url: str) -> str:
     """La URL sin parámetros ni fragmento, o "" si no es del sitio."""
-    parts = urlsplit((raw_url or "").strip())
-    host = (parts.hostname or "").lower()
-    if parts.scheme not in ("http", "https") or not (host == SITE_DOMAIN or host.endswith("." + SITE_DOMAIN)):
+    parts, host = split_url(raw_url)
+    if parts is None or not is_site_url(raw_url):
         return ""
     return f"https://{host}{parts.path}"
 

@@ -7,13 +7,13 @@ from pathlib import Path
 import pytest
 
 from mlscraper import bootstrap
+from mlscraper.application.ports import PageFetchError
 from mlscraper.application.services.paced_fetcher import PacedFetcher
 from mlscraper.application.services.page_walker import walk_pages
 from mlscraper.application.services.price_conversion import PriceConversionService
 from mlscraper.application.services.product_rows import COLUMNS, product_row, product_rows
 from mlscraper.application.use_cases.get_product_detail import GetProductDetailUseCase
 from mlscraper.application.use_cases.search_products import SearchProductsUseCase
-from mlscraper.domain.ports import PageFetchError
 from mlscraper.interfaces.cli import productos as cli
 from mlscraper.interfaces.dashboard.presenter import DashPresenter
 from mlscraper.productos import BlockedError, InvalidQueryError, Page, Paging, Price, Product, Query

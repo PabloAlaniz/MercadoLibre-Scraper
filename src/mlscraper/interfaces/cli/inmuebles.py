@@ -17,9 +17,9 @@ import json
 import sys
 from typing import TYPE_CHECKING
 
+from mlscraper.application.ports import PageFetchError
 from mlscraper.application.use_cases.search_properties import STOPPED_BLOCKED, STOPPED_PAGE_CAP
 from mlscraper.bootstrap import create_property_services
-from mlscraper.domain.ports import PageFetchError
 from mlscraper.inmuebles import BlockedError, Count, InmueblesError, PriceRange, Query
 from mlscraper.interfaces.cli.pace_args import EXIT_BLOCKED, EXIT_ERROR, add_pace_arguments, fail, pace_of, warn
 

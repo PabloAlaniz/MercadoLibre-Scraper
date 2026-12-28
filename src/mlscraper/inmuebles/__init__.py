@@ -31,8 +31,6 @@ from mlscraper.inmuebles.urls import (
     Query,
     canonical_url,
     detail_url,
-    is_site_url,
-    is_verification_url,
     listing_id,
     search_operation,
     search_page_url,
@@ -40,6 +38,7 @@ from mlscraper.inmuebles.urls import (
     search_url_with_sort,
 )
 from mlscraper.shared.pace import DEFAULT_PACE, Pace, pace_profile, pace_profiles
+from mlscraper.shared.site import is_site_url, is_verification_url
 
 __all__ = [
     "DEFAULT_PACE",

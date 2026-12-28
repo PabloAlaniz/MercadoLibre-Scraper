@@ -9,9 +9,8 @@ from mlscraper.application.services.page_walker import STOPPED_BLOCKED, STOPPED_
 from mlscraper.inmuebles import Query, search_url
 
 if TYPE_CHECKING:
-    from mlscraper.domain.ports import PageFetcherPort
+    from mlscraper.application.ports import PageFetcherPort, PropertyReaderPort
     from mlscraper.inmuebles import Listing
-    from mlscraper.inmuebles.parsers import Reader
 
 
 @dataclass
@@ -33,7 +32,7 @@ class SearchPropertiesUseCase:
     `page_cap` limits the pages of one run whatever the caller asks for
     (0: no cap). If the site blocks, the listings already read are returned."""
 
-    def __init__(self, fetcher: PageFetcherPort, reader: Reader, page_cap: int = 0) -> None:
+    def __init__(self, fetcher: PageFetcherPort, reader: PropertyReaderPort, page_cap: int = 0) -> None:
         if page_cap < 0:
             raise ValueError("page_cap no puede ser negativo")
         self.fetcher = fetcher

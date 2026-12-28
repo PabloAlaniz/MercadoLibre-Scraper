@@ -82,11 +82,10 @@ El proyecto sigue los principios de **Clean Architecture**:
 MercadoLibre-Scraper/
 ├── pyproject.toml            # Paquete, dependencias, comandos y herramientas
 ├── src/mlscraper/
-│   ├── inmuebles/            # Núcleo de inmuebles, sin red: modelo, URLs, ritmo, parsers
+│   ├── inmuebles/            # Núcleo de inmuebles, sin red: modelo, URLs, parsers
 │   ├── productos/            # Núcleo de productos y vehículos, sin red: modelo, URLs, parsers
-│   ├── shared/               # Lo común a los dos núcleos: errores, registros, datos embebidos
-│   ├── domain/               # Puertos
-│   ├── application/          # Casos de uso y servicios
+│   ├── shared/               # Lo común a los dos núcleos: errores, registros, ritmo, datos embebidos
+│   ├── application/          # Casos de uso, servicios y puertos
 │   ├── infrastructure/
 │   │   └── adapters/         # HTTP, CSV, cotización
 │   ├── interfaces/
@@ -219,10 +218,12 @@ pytest
 Las dependencias van siempre hacia adentro, y `tests/test_architecture.py`
 falla si un módulo importa una capa que no le corresponde:
 
-- `shared` y `domain` no importan ninguna otra capa ni librerías de red.
+- `shared` no importa ninguna otra capa ni librerías de red.
 - `inmuebles` y `productos` son los núcleos: solo usan `shared`.
-- `application` usa solo `domain` y los núcleos.
-- `infrastructure` implementa los puertos; no conoce las interfaces.
+- `application` usa solo los núcleos y define los puertos (`application/ports.py`):
+  pide un lector, no los parsers concretos.
+- `infrastructure` implementa los puertos: de `application` solo conoce
+  `ports`, y no conoce los núcleos ni las interfaces.
 - `bootstrap` arma los casos de uso con sus adaptadores.
 - `interfaces` (CLI y dashboard) habla con `bootstrap` y `application`,
   nunca con `infrastructure`.

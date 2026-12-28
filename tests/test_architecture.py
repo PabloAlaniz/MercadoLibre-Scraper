@@ -16,12 +16,11 @@ ALLOWED = {
     "shared": set(),
     "inmuebles": {"shared"},
     "productos": {"shared"},
-    "domain": set(),
     "config": set(),
-    "application": {"domain", "inmuebles", "productos", "shared"},
-    "infrastructure": {"domain", "inmuebles", "productos", "shared"},
-    "bootstrap": {"application", "config", "domain", "infrastructure", "inmuebles", "productos", "shared"},
-    "interfaces": {"application", "bootstrap", "domain", "inmuebles", "productos", "shared"},
+    "application": {"inmuebles", "productos", "shared"},
+    "infrastructure": {"application", "shared"},
+    "bootstrap": {"application", "config", "infrastructure", "inmuebles", "productos", "shared"},
+    "interfaces": {"application", "bootstrap", "inmuebles", "productos", "shared"},
 }
 
 # third-party libraries each layer may not import
@@ -30,11 +29,17 @@ FORBIDDEN_LIBRARIES = {
     "shared": OUTER_LIBRARIES | {"bs4"},
     "inmuebles": OUTER_LIBRARIES,
     "productos": OUTER_LIBRARIES,
-    "domain": OUTER_LIBRARIES | {"bs4"},
     "application": OUTER_LIBRARIES | {"bs4"},
     "infrastructure": {"flask", "dash", "dash_bootstrap_components", "plotly"},
     "bootstrap": {"flask", "dash", "dash_bootstrap_components", "plotly"},
 }
+
+# modules a layer may not import even though it may import their layer:
+# the use cases ask for a reader port, not for the concrete parsers
+FORBIDDEN_MODULES = {"application": ("mlscraper.inmuebles.parsers", "mlscraper.productos.parsers")}
+# the only module of a layer another layer may import: an adapter
+# implements a port and knows nothing else of the application
+ONLY_MODULES = {"infrastructure": {"application": "mlscraper.application.ports"}}
 
 
 def layer_of(path: Path) -> str:
@@ -68,5 +73,8 @@ def test_layer_dependencies(path):
         if parts[0] == "mlscraper" and len(parts) > 1:
             target = parts[1]
             assert target == layer or target in ALLOWED[layer], f"{layer} no puede importar {name}"
+            assert not name.startswith(FORBIDDEN_MODULES.get(layer, ())), f"{layer} no puede importar {name}"
+            if layer in ONLY_MODULES and target in ONLY_MODULES[layer]:
+                assert name == ONLY_MODULES[layer][target], f"{layer} no puede importar {name}"
         else:
             assert parts[0] not in FORBIDDEN_LIBRARIES.get(layer, set()), f"{layer} no puede importar {name}"

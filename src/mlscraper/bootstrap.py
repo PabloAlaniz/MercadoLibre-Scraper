@@ -29,7 +29,7 @@ from mlscraper.shared.pace import DEFAULT_PACE, Pace, pace_profile
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from mlscraper.domain.ports import ProductExporterPort
+    from mlscraper.application.ports import ProductExporterPort
 
 
 def _fetcher(pace: Pace | None, notify: Callable[[str], None] | None, warm_up_url: str) -> tuple[PacedFetcher, Pace]:

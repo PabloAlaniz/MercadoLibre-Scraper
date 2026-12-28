@@ -7,15 +7,14 @@ from typing import TYPE_CHECKING
 from mlscraper.inmuebles import NotListingError, detail_url, listing_id
 
 if TYPE_CHECKING:
-    from mlscraper.domain.ports import PageFetcherPort
+    from mlscraper.application.ports import PageFetcherPort, PropertyReaderPort
     from mlscraper.inmuebles import Listing
-    from mlscraper.inmuebles.parsers import Reader
 
 
 class GetPropertyDetailUseCase:
     """Accepts a listing id ("MLA123456") or the URL of its page."""
 
-    def __init__(self, fetcher: PageFetcherPort, reader: Reader) -> None:
+    def __init__(self, fetcher: PageFetcherPort, reader: PropertyReaderPort) -> None:
         self.fetcher = fetcher
         self.reader = reader
 

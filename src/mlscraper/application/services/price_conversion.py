@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from mlscraper.domain.ports import ExchangeRatePort
+    from mlscraper.application.ports import ExchangeRatePort
     from mlscraper.shared.records import Price
 
 ARS, USD = "ARS", "USD"
