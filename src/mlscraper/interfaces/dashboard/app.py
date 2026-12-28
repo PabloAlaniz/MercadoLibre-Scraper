@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import io
 import logging
+from dataclasses import replace
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 
@@ -15,6 +16,7 @@ from mlscraper.interfaces.dashboard.search import CONDITIONS, PAGE_CHOICES, VERT
 from mlscraper.interfaces.dashboard.view import build_page
 from mlscraper.productos import BlockedError, ScraperError
 from mlscraper.productos.urls import slug
+from mlscraper.shared.pace import DEFAULT_PACE, Pace, pace_profile
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -105,6 +107,13 @@ class Pages:
             mimetype="text/csv",
             headers={"Content-Disposition": f'attachment; filename="{name}"'},
         )
+
+
+def dashboard_pace() -> Pace:
+    """The pace of the dashboard: the default one, without waiting to retry
+    when the site blocks. A page cannot stay loading for the minutes or
+    hours a retry waits; it says the read was cut and lets the user decide."""
+    return replace(pace_profile(DEFAULT_PACE), max_retries=0)
 
 
 def _harden(response: Response) -> Response:

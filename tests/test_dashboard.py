@@ -9,7 +9,7 @@ import pytest
 from mlscraper.application.services.price_conversion import PriceConversionService
 from mlscraper.application.services.price_report import build_report, main_currency
 from mlscraper.application.use_cases.search_products import STOPPED_BLOCKED, ProductSearchResult
-from mlscraper.interfaces.dashboard.app import create_app
+from mlscraper.interfaces.dashboard.app import create_app, dashboard_pace
 from mlscraper.interfaces.dashboard.search import Reading, RecentSearches, SearchForm
 from mlscraper.interfaces.dashboard.view import Scale, build_page, money, nice_ticks, price_scale, short_number
 from mlscraper.productos import BlockedError, InvalidQueryError, Price, Product
@@ -181,6 +181,11 @@ def test_search_states(services, text):
     assert text in web.get("/?q=cosa").text
     web.get("/?q=cosa")
     assert len(services.queries) == (1 if services.result and services.result.complete else 2)
+
+
+def test_dashboard_does_not_wait_to_retry():
+    pace = dashboard_pace()
+    assert pace.max_retries == 0 and pace.min_delay > 0 and pace.validate() is pace
 
 
 def test_export():
