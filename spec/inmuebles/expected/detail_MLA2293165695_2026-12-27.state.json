@@ -1,0 +1,66 @@
+{
+  "id": "MLA2293165695",
+  "development": false,
+  "parser": "state",
+  "url": "https://departamento.mercadolibre.com.ar/MLA-2293165695-departamento-en-alquiler-5-ambientes-doble-cochera-baulera-palermo-_JM",
+  "title": "Departamento En Alquiler - 5 Ambientes - Doble Cochera - Baulera - Palermo",
+  "property_type": "departamentos",
+  "operation": "alquiler",
+  "price": {
+    "amount": 4000,
+    "currency": "USD"
+  },
+  "description": "Alquiler, amoblado y equipado.\nAmplio departamento 5 ambientes con balcón, en Palermo.\nLiving-comedor con salida a luminoso balcón corrido.\nDormitorio en suite con vista a la calle + 3 dormitorios con placard.\nCocina con barra desayunadora, comedor diario.\n2 Baños y 1 toilette.\nDoble dependencia de servicio con baño.\nLavadero con doble circulación.\nEntrada de servicio, entrada principal con recibidor.\nDoble cochera, cochera de cortesía y baulera.\nVALOR DE LAS EXPENSAS INCLUYE AYSA\nDepartamento con superficie de 400 m2 cubiertos.\nTodas las imágenes, planos, descripciones, y características indicadas son meramente referenciales e ilustrativas y podrán ser modificadas sin previo aviso. Las superficies indicadas son estimadas. Las superficies y medidas definitivas surgirán del plano de mensura final aprobado oportunamente por el GCBA. Las fechas de inicio de obra o posesión son estimadas, podrán ser reprogramadas por la Dirección de obra y dependerán a su vez de un proceso de aprobaciones municipales u otros organismos intervinientes. Los precios indicados podrán modificarse sin previo aviso. El interesado deberá realizar las verificaciones respectivas previamente a la realización de cualquier operación, requiriendo por sí o sus profesionales las copias necesarias de la documentación que corresponda.",
+  "expenses": {
+    "amount": 2500000,
+    "currency": "ARS"
+  },
+  "features": {
+    "total_area_m2": 400,
+    "rooms": 5,
+    "bedrooms": 4,
+    "bathrooms": 2,
+    "parking_spaces": 2,
+    "age_years": 45,
+    "other": {
+      "Bauleras": "1",
+      "Número de piso de la unidad": "2",
+      "Tipo de departamento": "Departamento",
+      "Disposición": "Frente"
+    }
+  },
+  "amenities": [
+    "Acceso a internet",
+    "Agua corriente",
+    "Amoblado",
+    "Ascensor",
+    "Balcón",
+    "Cocina",
+    "Comedor",
+    "Con conexión para lavarropas",
+    "Con lavadero",
+    "Dependencia de servicio",
+    "Dormitorio en suite",
+    "Gas natural",
+    "Lavandería",
+    "TV por cable",
+    "Toilette"
+  ],
+  "location": {
+    "text": "Libertador Al 2100, Palermo, Capital Federal, Capital Federal",
+    "address": "Libertador Al 2100",
+    "neighborhood": "Palermo",
+    "city": "Capital Federal",
+    "state": "Capital Federal",
+    "lat": -34.5820108,
+    "lon": -58.402388
+  },
+  "seller": "Interwin",
+  "photos": [
+    "https://http2.mlstatic.com/D_NQ_NP_788362-MLA119904046356_112026-O.webp",
+    "https://http2.mlstatic.com/D_NQ_NP_726271-MLA119904046358_112026-O.webp",
+    "https://http2.mlstatic.com/D_NQ_NP_659351-MLA119904046360_112026-O.webp",
+    "https://http2.mlstatic.com/D_NQ_NP_868788-MLA119904046362_112026-O.webp",
+    "https://http2.mlstatic.com/D_NQ_NP_785463-MLA119904046364_112026-O.webp"
+  ]
+}

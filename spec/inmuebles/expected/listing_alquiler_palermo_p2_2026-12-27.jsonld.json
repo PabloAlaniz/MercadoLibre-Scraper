@@ -1,0 +1,874 @@
+{
+  "listings": [
+    {
+      "id": "MLA4170764574",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-4170764574-excelente-dpto-pb-1-amb-cta-fte-patio-40-mts-guatemala-5400-palermo-hollywood-_JM",
+      "title": "Excelente Dpto Pb 1 Amb Cta Fte Patio 40 Mts. Guatemala 5400. Palermo Hollywood",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 550000,
+        "currency": "ARS"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_843214-MLA117004753214_102026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA4193459902",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-4193459902-departamento-en-alquiler-en-palermo-1-ambiente-con-balcon-excelente-estado-_JM",
+      "title": "Departamento En Alquiler En Palermo 1 Ambiente Con Balcon Excelente Estado",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 550000,
+        "currency": "ARS"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_774447-MLA119804041262_112026-C.jpg"
+      ]
+    },
+    {
+      "id": "MLA4209011248",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-4209011248-departamento-en-alquiler-en-palermo-_JM",
+      "title": "Departamento En Alquiler En Palermo",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 550000,
+        "currency": "ARS"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_977797-MLA120003846862_112026-C.jpg"
+      ]
+    },
+    {
+      "id": "MLA4226323502",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-4226323502-monoambiente-en-alquiler-con-balcon-_JM",
+      "title": "Monoambiente En Alquiler Con Balcón",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 550000,
+        "currency": "ARS"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_753270-MLA120320841942_112026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA4251864494",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-4251864494-monoambiente-amplio-y-divisible-palermo-alquiler-_JM",
+      "title": "Monoambiente Amplio Y Divisible - Palermo - Alquiler",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 550000,
+        "currency": "ARS"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_713738-MLA122650923131_112026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA4268137650",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-4268137650-departamento-palermo-alquiler-semi-amoblado-_JM",
+      "title": "Departamento Palermo Alquiler Semi Amoblado",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 550000,
+        "currency": "ARS"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_637200-MLA122970778699_122026-C.jpg"
+      ]
+    },
+    {
+      "id": "MLA4374991450",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-4374991450-excelente-mono-ambiente-con-balcon-super-luminoso-impecable-estado-_JM",
+      "title": "Excelente Mono Ambiente - Con Balcon Super Luminoso - Impecable Estado",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 550000,
+        "currency": "ARS"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_675113-MLA122564686104_122026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA4245252342",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-4245252342-alquiler-departamento-monoambiente-en-palermo-_JM",
+      "title": "Alquiler Departamento Monoambiente En Palermo",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 563600,
+        "currency": "ARS"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_798100-MLA122489464703_112026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA2344217743",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-2344217743-departamento-en-alquiler-en-palermo-_JM",
+      "title": "Departamento En Alquiler En Palermo",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 570000,
+        "currency": "ARS"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_707865-MLA121177309920_122026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA4098319656",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-4098319656-alquiler-departamento-monoambiente-en-palermo-_JM",
+      "title": "Alquiler Departamento Monoambiente En Palermo",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 570000,
+        "currency": "ARS"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_688377-MLA119776019403_102026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA4184384160",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-4184384160-alquiler-monoambiente-con-cocina-en-palermo-_JM",
+      "title": "Alquiler Monoambiente Con Cocina En Palermo",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 570000,
+        "currency": "ARS"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_640671-MLA121934175907_112026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA2318442817",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-2318442817-departamentos-2-ambientes-alquiler-_JM",
+      "title": "Departamentos 2 Ambientes - Alquiler",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 580000,
+        "currency": "ARS"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_635497-MLA122310109831_112026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA2336471413",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-2336471413-palermo-monoambiente-con-balcon-_JM",
+      "title": "Palermo Monoambiente Con Balcon",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 580000,
+        "currency": "ARS"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_819596-MLA119250827198_112026-C.jpg"
+      ]
+    },
+    {
+      "id": "MLA2369444261",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-2369444261-departamento-en-alquiler-_JM",
+      "title": "Departamento En Alquiler",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 580000,
+        "currency": "ARS"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_768016-MLA123518969519_122026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA2369457125",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-2369457125-departamento-en-alquiler-_JM",
+      "title": "Departamento En Alquiler",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 580000,
+        "currency": "ARS"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_648883-MLA123518963433_122026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA2402171993",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-2402171993-departamento-alquiler-palermo-con-balcon-_JM",
+      "title": "Departamento Alquiler Palermo Con Balcon",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 580000,
+        "currency": "ARS"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_907494-MLA124043199967_122026-C.jpg"
+      ]
+    },
+    {
+      "id": "MLA4123466200",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-4123466200-alquiler-departamento-monoambiente-balcon-_JM",
+      "title": "Alquiler Departamento Monoambiente Balcón",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 580000,
+        "currency": "ARS"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_709112-MLA120156095423_102026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA2391676109",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-2391676109-departamento-en-palermo-_JM",
+      "title": "Departamento En Palermo",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 585000,
+        "currency": "ARS"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_607609-MLA122057026118_122026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA2397197865",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-2397197865-alquiler-monoamb-canitaspalermo-_JM",
+      "title": "Alquiler Monoamb. Cañitas.palermo",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 590000,
+        "currency": "ARS"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_679363-MLA123982601315_122026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA2409912479",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-2409912479-depto-2-amb-en-alquiler-en-palermo-exc-ubicacion-_JM",
+      "title": "Depto 2 Amb En Alquiler En Palermo Exc Ubicación",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 590000,
+        "currency": "ARS"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_837697-MLA122286670706_122026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA2410025775",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-2410025775-depto-2-amb-en-alquiler-en-palermo-exc-ubicacion-_JM",
+      "title": "Depto 2 Amb En Alquiler En Palermo Exc Ubicación",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 590000,
+        "currency": "ARS"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_766829-MLA122286670962_122026-C.jpg"
+      ]
+    },
+    {
+      "id": "MLA4346949666",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-4346949666-departamento-en-palermo-_JM",
+      "title": "Departamento En Palermo",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 590000,
+        "currency": "ARS"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_853032-MLA124113201691_122026-C.jpg"
+      ]
+    },
+    {
+      "id": "MLA2347663427",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-2347663427-moderno-mini-loft-edificio-con-amenities-ambiente-divisible-balcon-_JM",
+      "title": "Moderno Mini Loft Edificio Con Amenities Ambiente Divisible Balcon",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 599999,
+        "currency": "ARS"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_939649-MLA123079901833_122026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA2265497661",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-2265497661-departamento-en-palermo-_JM",
+      "title": "Departamento En Palermo",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 600000,
+        "currency": "ARS"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_898821-MLA119191319554_112026-C.jpg"
+      ]
+    },
+    {
+      "id": "MLA2146864391",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-2146864391-departamento-monoambiente-en-alquiler-palermo-_JM",
+      "title": "Departamento Monoambiente En Alquiler - Palermo",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 600000,
+        "currency": "ARS"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_803110-MLA121642189987_112026-C.jpg"
+      ]
+    },
+    {
+      "id": "MLA2161819943",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-2161819943-alquiler-palermo-dpto-monoambiente-amoblado-_JM",
+      "title": "Alquiler Palermo Dpto Monoambiente Amoblado",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 600000,
+        "currency": "ARS"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_921565-MLA117337256046_102026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA2190806963",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-2190806963-departamento-2-ambientes-alquiler-palermo-_JM",
+      "title": "Departamento 2 Ambientes Alquiler Palermo",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 600000,
+        "currency": "ARS"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_634897-MLA117730749412_102026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA2217237695",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-2217237695-departamento-en-thames-2200-_JM",
+      "title": "Departamento En Thames 2200",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 600000,
+        "currency": "ARS"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_828847-MLA119871855537_102026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA2256202953",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-2256202953-monoambiente-con-balcon-palermo-disp-desde-01-12-2026-_JM",
+      "title": "Monoambiente Con Balcon Palermo - Disp Desde 01-12-2026",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 600000,
+        "currency": "ARS"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_921971-MLA118994544202_112026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA2268859325",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-2268859325-departamento-de-1-ambiente-en-alquiler-en-palermo-_JM",
+      "title": "Departamento De 1 Ambiente En Alquiler En Palermo",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 600000,
+        "currency": "ARS"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_703677-MLA120975433363_112026-C.jpg"
+      ]
+    },
+    {
+      "id": "MLA2284507979",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-2284507979-departamento-en-palermo-_JM",
+      "title": "Departamento En Palermo",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 600000,
+        "currency": "ARS"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_730957-MLA119664558242_112026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA2295380215",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-2295380215-tu-proximo-espacio-en-palermo-monoambiente-super-luminoso-_JM",
+      "title": "Tu Próximo Espacio En Palermo! Monoambiente Súper Luminoso",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 600000,
+        "currency": "ARS"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_660866-MLA119947356294_112026-C.jpg"
+      ]
+    },
+    {
+      "id": "MLA2315959759",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-2315959759-departamento-palermo-_JM",
+      "title": "Departamento - Palermo",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 600000,
+        "currency": "ARS"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_683657-MLA120478516008_112026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA2320699313",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-2320699313-alquiler-de-monoambiente-en-palermo-_JM",
+      "title": "Alquiler De Monoambiente En Palermo",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 600000,
+        "currency": "ARS"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_981184-MLA121733034712_122026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA2341520713",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-2341520713-se-alquila-un-departamento-de-2-ambientes-palermo-_JM",
+      "title": "Se Alquila Un Departamento De 2 Ambientes - Palermo",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 600000,
+        "currency": "ARS"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_887030-MLA122494669814_122026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA2350865939",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-2350865939-departamento-en-palermo-_JM",
+      "title": "Departamento En Palermo",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 600000,
+        "currency": "ARS"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_847343-MLA121337809218_122026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA2358123735",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-2358123735-departamento-en-alquiler-monoambiente-en-c-patio-en-planta-baja-palermo-alquiler600000-_JM",
+      "title": "Departamento En Alquiler Monoambiente En C/ Patio En Planta Baja - Palermo- Alquiler$600.000",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 600000,
+        "currency": "ARS"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_820319-MLA123294577547_122026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA2367183413",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-2367183413-palermo-1-ambiente-vista-abierta-balcon-_JM",
+      "title": "Palermo - 1 Ambiente - Vista Abierta - Balcon",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 600000,
+        "currency": "ARS"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_936683-MLA117941737648_102026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA2386247725",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-2386247725-monoambiente-al-frente-alquiler-av-cordoba-5100-_JM",
+      "title": "Monoambiente Al Frente - Alquiler - Av Cordoba 5100",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 600000,
+        "currency": "ARS"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_973244-MLA123827939749_122026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA2427899567",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-2427899567-departamento-de-dos-ambientes-al-frente-en-planta-baja-sin-expensas-con-seguro-de-caucion-respaldarsin-garantia-propietaria-_JM",
+      "title": "Departamento De Dos Ambientes Al Frente En Planta Baja Sin Expensas Con Seguro De Caución Respaldar!!sin Garantia Propietaria",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 600000,
+        "currency": "ARS"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_805815-MLA122507169912_122026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA4026383752",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-4026383752-alquiler-2-ambientes-palermo-_JM",
+      "title": "Alquiler 2 Ambientes Palermo",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 600000,
+        "currency": "ARS"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_962414-MLA110132347979_042026-C.jpg"
+      ]
+    },
+    {
+      "id": "MLA4126340076",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-4126340076-departamento-a-estrenar-en-palermo-_JM",
+      "title": "Departamento A Estrenar En Palermo",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 600000,
+        "currency": "ARS"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_752373-MLA120220165419_102026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA4140734914",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-4140734914-departamento-en-palermo-hollywood-_JM",
+      "title": "Departamento En Palermo Hollywood",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 600000,
+        "currency": "ARS"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_929945-MLA118763367272_102026-C.jpg"
+      ]
+    },
+    {
+      "id": "MLA4171195060",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-4171195060-departamento-de-1-ambiente-en-alquiler-en-palermo-_JM",
+      "title": "Departamento De 1 Ambiente En Alquiler En Palermo",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 600000,
+        "currency": "ARS"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_932562-MLA120975426903_112026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA4195287038",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-4195287038-departamento-en-alquiler-en-palermo-_JM",
+      "title": "Departamento En Alquiler En Palermo",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 600000,
+        "currency": "ARS"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_913378-MLA119734766550_112026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA4245904738",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-4245904738-alquiler-de-monoamb-palermo-hollywood-apto-prof-_JM",
+      "title": "Alquiler De Monoamb.-palermo Hollywood. Apto Prof.",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 600000,
+        "currency": "ARS"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_782566-MLA120721760300_112026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA4259419090",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-4259419090-alquiler-residencial-monoambiente-palermo-_JM",
+      "title": "Alquiler Residencial Monoambiente Palermo",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 600000,
+        "currency": "ARS"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_763298-MLA121024791008_112026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA4264377838",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-4264377838-moderno-mini-loft-edificio-con-amenities-ambiente-divisible-balcon-_JM",
+      "title": "Moderno Mini Loft Edificio Con Amenities Ambiente Divisible Balcon",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 600000,
+        "currency": "ARS"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_813035-MLA115553417946_082026-I.webp"
+      ]
+    }
+  ],
+  "paging": {
+    "total": 1157,
+    "pages": 25,
+    "page": 2
+  },
+  "parser": "jsonld"
+}

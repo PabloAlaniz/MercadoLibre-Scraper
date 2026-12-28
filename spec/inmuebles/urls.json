@@ -1,0 +1,84 @@
+{
+  "base_url": "https://inmuebles.mercadolibre.com.ar",
+  "page_size": 48,
+  "search": [
+    {
+      "query": { "operation": "alquiler", "property_type": "departamentos", "location": "capital-federal/palermo" },
+      "page": 1,
+      "url": "https://inmuebles.mercadolibre.com.ar/departamentos/alquiler/capital-federal/palermo/"
+    },
+    {
+      "query": { "operation": "alquiler", "property_type": "departamentos", "location": "capital-federal/palermo", "sort": "price_asc" },
+      "page": 2,
+      "url": "https://inmuebles.mercadolibre.com.ar/departamentos/alquiler/capital-federal/palermo/_Desde_49_OrderId_PRICE_NoIndex_True"
+    },
+    {
+      "query": {
+        "operation": "venta", "property_type": "departamentos", "location": "capital-federal/palermo",
+        "price": { "min": 100000, "max": 120000, "currency": "USD" }
+      },
+      "page": 1,
+      "url": "https://inmuebles.mercadolibre.com.ar/departamentos/venta/capital-federal/palermo/_PriceRange_100000USD-120000USD_NoIndex_True"
+    },
+    {
+      "query": {
+        "operation": "venta", "property_type": "departamentos", "location": "capital-federal", "rooms": { "exact": 2 },
+        "price": { "min": 100000, "max": 120000, "currency": "USD" }, "sort": "price_asc"
+      },
+      "page": 3,
+      "url": "https://inmuebles.mercadolibre.com.ar/departamentos/venta/2-ambientes/capital-federal/_Desde_97_OrderId_PRICE_PriceRange_100000USD-120000USD_NoIndex_True"
+    },
+    {
+      "query": { "operation": "alquiler", "property_type": "departamentos", "location": "capital-federal/palermo", "bedrooms": { "exact": 1 }, "rooms": { "exact": 2 } },
+      "page": 1,
+      "url": "https://inmuebles.mercadolibre.com.ar/departamentos/alquiler/1-dormitorio/2-ambientes/capital-federal/palermo/"
+    },
+    {
+      "query": { "operation": "alquiler", "property_type": "departamentos", "location": "capital-federal", "rooms": { "min": 3 } },
+      "page": 1,
+      "url": "https://inmuebles.mercadolibre.com.ar/departamentos/alquiler/mas-de-3-ambientes/capital-federal/"
+    },
+    {
+      "query": { "operation": "alquiler-temporario", "property_type": "departamentos", "location": "capital-federal" },
+      "page": 1,
+      "url": "https://inmuebles.mercadolibre.com.ar/departamentos/alquiler-temporario/capital-federal/"
+    },
+    {
+      "query": { "operation": "alquiler", "location": "capital-federal/palermo", "sort": "price_desc", "price": { "min": 2500000, "max": 6000000, "currency": "ARS" } },
+      "page": 1,
+      "url": "https://inmuebles.mercadolibre.com.ar/alquiler/capital-federal/palermo/_OrderId_PRICE*DESC_PriceRange_2500000ARS-6000000ARS_NoIndex_True"
+    }
+  ],
+  "invalid_search": [
+    { "query": {}, "reason": "falta la operación" },
+    { "query": { "operation": "permuta" }, "reason": "operación desconocida" },
+    { "query": { "operation": "alquiler", "property_type": "castillos" }, "reason": "tipo desconocido" },
+    { "query": { "operation": "alquiler", "sort": "newest" }, "reason": "el sitio no ordena por fecha" },
+    { "query": { "operation": "alquiler", "rooms": { "exact": 0 } }, "reason": "ambientes fuera de rango" },
+    { "query": { "operation": "alquiler", "price": { "min": 500, "max": 100, "currency": "USD" } }, "reason": "rango de precio invertido" },
+    { "query": { "operation": "alquiler", "location": "Palermo Soho" }, "reason": "la ubicación no es una ruta del sitio" },
+    { "query": { "operation": "alquiler" }, "page": 0, "reason": "la página empieza en 1" }
+  ],
+  "detail": [
+    {
+      "url": "https://departamento.mercadolibre.com.ar/MLA-2293165695-departamento-en-alquiler-5-ambientes-doble-cochera-baulera-palermo-_JM",
+      "id": "MLA2293165695"
+    },
+    {
+      "url": "https://casa.mercadolibre.com.ar/MLA-2293165695-x-_JM?foo=1#polycard_client=search",
+      "id": "MLA2293165695"
+    }
+  ],
+  "detail_from_id": [
+    { "id": "MLA2293165695", "url": "https://inmueble.mercadolibre.com.ar/MLA-2293165695-_JM" }
+  ],
+  "not_detail": [
+    "https://inmuebles.mercadolibre.com.ar/departamentos/alquiler/capital-federal/palermo/",
+    "https://departamento.mercadolibre.com.ar/x/MLA-2293165695-x-_JM",
+    "https://departamento.mercadolibre.com.ar/MLA-2293165695-x-_JM/otra",
+    "https://departamento.mercadolibre.com.ar/otra?next=/MLA-2293165695-x-_JM",
+    "https://departamento.mercadolibre.com.ar/MLA-22-x-_JM",
+    "https://mercadolibre.com.ar.ejemplo.test/MLA-2293165695-x-_JM",
+    "https://otromercadolibre.com.ar/MLA-2293165695-x-_JM"
+  ]
+}
