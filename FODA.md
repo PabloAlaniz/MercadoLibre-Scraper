@@ -24,7 +24,6 @@
 ### Calidad
 - **150 tests** (127 unit + 23 integration) — Cobertura sólida
 - **CI/CD** — GitHub Actions ejecutando tests en cada push
-- **Coverage reporting** — Workflow para reportar cobertura (83%)
 - **MIT License** — Open source, fácil de contribuir
 
 ### Documentación
