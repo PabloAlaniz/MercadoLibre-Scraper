@@ -58,6 +58,10 @@ var (
 	detailPathRe = regexp.MustCompile(`^/MLA-(\d{6,})-[^/\\\s]*_JM$`)
 	idRe         = regexp.MustCompile(`^MLA(\d{6,})$`)
 	offsetRe     = regexp.MustCompile(`_Desde_\d+`)
+
+	// verificationPaths son las páginas a las que el sitio manda un pedido
+	// que no quiere responder: el inicio de sesión y el captcha.
+	verificationPaths = []string{"/gz/account-verification", "/captcha/wall"}
 )
 
 func invalid(format string, a ...any) error {
@@ -238,6 +242,27 @@ func IsSiteURL(rawURL string) bool {
 	}
 	h := strings.ToLower(u.Hostname())
 	return h == siteDomain || strings.HasSuffix(h, "."+siteDomain)
+}
+
+// IsVerificationURL indica si rawURL es una de las páginas a las que el sitio
+// manda un pedido que no quiere responder: pide iniciar sesión o resolver un
+// captcha en vez de mostrar la búsqueda o la ficha. Quien baja páginas la
+// reconoce por la URL final.
+func IsVerificationURL(rawURL string) bool {
+	if !IsSiteURL(rawURL) {
+		return false
+	}
+	u, err := url.Parse(strings.TrimSpace(rawURL))
+	if err != nil {
+		return false
+	}
+	path := strings.TrimRight(u.Path, "/")
+	for _, p := range verificationPaths {
+		if path == p || strings.HasPrefix(path, p+"/") {
+			return true
+		}
+	}
+	return false
 }
 
 // ListingID devuelve el id de un aviso ("MLA2293165695") si rawURL es la

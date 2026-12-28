@@ -5,6 +5,9 @@ from dataclasses import dataclass, field, fields
 from typing import Any
 
 PAGE_SIZE = 48
+# El sitio no muestra más páginas que estas de una búsqueda, tenga los
+# resultados que tenga.
+MAX_PAGES = 42
 
 OPERATION_SALE = "venta"
 OPERATION_RENT = "alquiler"
@@ -32,6 +35,11 @@ class InvalidQueryError(InmueblesError, ValueError):
 
 class NotListingError(InmueblesError, ValueError):
     """El id o la URL no es de un aviso."""
+
+
+class BlockedError(InmueblesError):
+    """El sitio no respondió el pedido: lo mandó a una página de verificación
+    (inicio de sesión o captcha). El núcleo no baja páginas; lo lanza quien las baja (ver is_verification_url)."""
 
 
 def _compact(value: Any) -> Any:
@@ -149,3 +157,8 @@ class Page(_Record):
         if not self.fallback:
             out.pop("fallback", None)
         return out
+
+
+def pages_for(total: int) -> int:
+    """Páginas de una búsqueda a partir del total que informa la página."""
+    return min(-(-total // PAGE_SIZE), MAX_PAGES)

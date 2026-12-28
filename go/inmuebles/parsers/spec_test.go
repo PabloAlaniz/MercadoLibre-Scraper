@@ -140,7 +140,7 @@ func diff(t *testing.T, path string, want, have any) {
 }
 
 func TestListingParsers(t *testing.T) {
-	each := map[string]inmuebles.ListingPageParser{"state": parsers.State{}, "jsonld": parsers.JSONLD{}}
+	each := map[string]inmuebles.ListingPageParser{"state": parsers.State{}, "jsonld": parsers.JSONLD{}, "html": parsers.HTML{}}
 	for _, fx := range fixtures(t) {
 		if fx.Kind != "listing" {
 			continue
@@ -224,12 +224,55 @@ func TestFallback(t *testing.T) {
 	}
 }
 
+// TestFallbackToHTML: sin el estado embebido ni el JSON-LD, el listado se lee
+// de las tarjetas, con los mismos avisos que da el estado.
+func TestFallbackToHTML(t *testing.T) {
+	for _, fx := range fixtures(t) {
+		if fx.Kind != "listing" || !strings.HasSuffix(fx.File, ".gz") {
+			continue
+		}
+		full := body(t, fx.File)
+		want, err := parsers.State{}.ParseListingPage(full, fx.URL)
+		if err != nil {
+			t.Fatal(err)
+		}
+		b := bytes.ReplaceAll(full, []byte("_n.ctx.r="), []byte("_n.ctx.x="))
+		b = bytes.ReplaceAll(b, []byte("application/ld+json"), []byte("application/x-nada"))
+		got, err := parsers.Default().ParseListingPage(b, fx.URL)
+		if err != nil || got.Parser != "html" || !got.Fallback || len(got.Listings) != len(want.Listings) {
+			t.Fatalf("%s: parser %q, respaldo %v, %d avisos, %v", fx.File, got.Parser, got.Fallback, len(got.Listings), err)
+		}
+		if got.Paging != want.Paging {
+			t.Errorf("%s: paginación %+v, el estado da %+v", fx.File, got.Paging, want.Paging)
+		}
+		for i, l := range got.Listings {
+			w := want.Listings[i]
+			if l.ID != w.ID || l.Title != w.Title || !reflect.DeepEqual(l.Price, w.Price) || !reflect.DeepEqual(l.Features, w.Features) ||
+				l.Location != w.Location || l.PropertyType != w.PropertyType || l.Operation != w.Operation || l.Development != w.Development {
+				t.Errorf("%s: el aviso %d difiere del estado:\n html  %+v\n state %+v", fx.File, i, l, w)
+			}
+		}
+		guarantees(t, fx.File, got)
+	}
+}
+
+// TestPagesCap: el total puede ser enorme, pero el sitio muestra MaxPages.
+func TestPagesCap(t *testing.T) {
+	card := `<div class="poly-card"><a class="poly-component__title" href="https://casa.mercadolibre.com.ar/MLA-2293165695-x-_JM">Casa</a></div>`
+	in := []byte(`<span class="ui-search-search-result__quantity-results">506.012 resultados</span>` + card)
+	got, err := parsers.HTML{}.ParseListingPage(in, "")
+	if err != nil || got.Paging.Total != 506012 || got.Paging.Pages != inmuebles.MaxPages || got.Paging.Page != 1 {
+		t.Errorf("paginación %+v, %v", got.Paging, err)
+	}
+}
+
 // TestGarbage: entradas rotas dan ErrNoData, nunca un pánico.
 func TestGarbage(t *testing.T) {
 	inputs := [][]byte{nil, []byte("<html>"), []byte("_n.ctx.r="), []byte("_n.ctx.r={"), []byte(`_n.ctx.r={"appProps":null}`),
 		[]byte(`_n.ctx.r={"appProps":{"pageProps":{"initialState":{"results":[{"polycard":null},{}]}}}}`),
 		[]byte(`<script type="application/ld+json">{"@graph":[{"offers":null}]}</script>`),
-		[]byte(`<script type="application/ld+json">[1,2]</script><h1 class="ui-pdp-title"></h1>`)}
+		[]byte(`<script type="application/ld+json">[1,2]</script><h1 class="ui-pdp-title"></h1>`),
+		[]byte(`<div class="poly-card"><a class="poly-component__title" href="/x">sin ficha</a></div><div class="poly-card"></div>`)}
 	for _, in := range inputs {
 		if p, err := parsers.Default().ParseListingPage(in, "https://inmuebles.mercadolibre.com.ar/alquiler/"); err == nil && len(p.Listings) > 0 {
 			t.Errorf("listado %q: %+v", in, p)

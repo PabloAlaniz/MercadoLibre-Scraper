@@ -1,7 +1,6 @@
 """Parser `jsonld`: los bloques application/ld+json. Trae menos que `state`."""
 from __future__ import annotations
 
-import math
 import re
 
 from inmuebles import reading
@@ -14,6 +13,7 @@ from inmuebles.model import (
     Page,
     Paging,
     Price,
+    pages_for,
 )
 from inmuebles.parsers._embedded import as_list, dig, ld_documents, text_of
 from inmuebles.urls import canonical_url, listing_id
@@ -64,7 +64,7 @@ class JsonLdParser:
         match = _TOTAL_RE.search(text_of(body))
         if match:
             total = max(total, int(reading.number(match.group(1)) or 0))
-        page.paging = Paging(total=total, pages=math.ceil(total / PAGE_SIZE), page=1)
+        page.paging = Paging(total=total, pages=pages_for(total), page=1)
         match = _OFFSET_RE.search(page_url or "")
         if match and int(match.group(1)) >= 1:
             page.paging.page = (int(match.group(1)) - 1) // PAGE_SIZE + 1

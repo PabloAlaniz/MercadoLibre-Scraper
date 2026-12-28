@@ -7,6 +7,7 @@ from pathlib import Path
 import pytest
 
 from inmuebles import (
+    MAX_PAGES,
     PAGE_SIZE,
     InvalidQueryError,
     NoDataError,
@@ -14,6 +15,7 @@ from inmuebles import (
     Query,
     detail_url,
     is_site_url,
+    is_verification_url,
     listing_id,
     locations,
     search_operation,
@@ -27,7 +29,7 @@ SPEC = Path(__file__).resolve().parent.parent / "spec" / "inmuebles"
 FIXTURES = json.loads((SPEC / "fixtures.json").read_text(encoding="utf-8"))["fixtures"]
 URLS = json.loads((SPEC / "urls.json").read_text(encoding="utf-8"))
 
-LISTING_PARSERS = {"state": StateParser(), "jsonld": JsonLdParser()}
+LISTING_PARSERS = {"state": StateParser(), "jsonld": JsonLdParser(), "html": HtmlParser()}
 DETAIL_PARSERS = {"state": StateParser(), "jsonld": JsonLdParser(), "html": HtmlParser()}
 
 
@@ -105,12 +107,41 @@ def test_fallback_without_state(fixture):
     assert listing.location.lat is not None and listing.price is not None
 
 
+@pytest.mark.parametrize(
+    "fixture", [f for f in FIXTURES if f["kind"] == "listing" and f["file"].endswith(".gz")], ids=lambda f: f["file"]
+)
+def test_fallback_to_html(fixture):
+    """Sin el estado ni el JSON-LD, el listado se lee de las tarjetas, con los
+    mismos avisos que da el estado."""
+    full = body(fixture["file"])
+    want = StateParser().parse_listing_page(full, fixture["url"])
+    broken = full.replace(b"_n.ctx.r=", b"_n.ctx.x=").replace(b"application/ld+json", b"application/x-nada")
+    page = default_reader().parse_listing_page(broken, fixture["url"])
+    assert (page.parser, page.fallback, page.paging) == ("html", True, want.paging)
+
+    def comparable(listing):
+        data = listing.to_dict()
+        data.pop("parser")
+        return data
+
+    assert [comparable(item) for item in page.listings] == [comparable(item) for item in want.listings]
+
+
+def test_pages_cap():
+    """El total puede ser enorme, pero el sitio muestra MAX_PAGES."""
+    card = b'<div class="poly-card"><a class="poly-component__title" href="https://casa.mercadolibre.com.ar/MLA-2293165695-x-_JM">Casa</a></div>'
+    data = b'<span class="ui-search-search-result__quantity-results">506.012 resultados</span>' + card
+    paging = HtmlParser().parse_listing_page(data, "").paging
+    assert (paging.total, paging.pages, paging.page) == (506012, MAX_PAGES, 1)
+
+
 GARBAGE = [
     b"", b"<html>", b"_n.ctx.r=", b"_n.ctx.r={", b'_n.ctx.r={"appProps":null}', b"_n.ctx.r=[1]",
     b'_n.ctx.r={"appProps":{"pageProps":{"initialState":{"results":[{"polycard":null},{},3]}}}}',
     b'_n.ctx.r={"appProps":{"pageProps":{"initialState":{"id":7,"components":[]}}}}',
     b'<script type="application/ld+json">{"@graph":[{"offers":null},7]}</script>',
     b'<script type="application/ld+json">[1,2]</script><h1 class="ui-pdp-title"></h1>',
+    b'<div class="poly-card"><a class="poly-component__title" href="/x">sin ficha</a></div><div class="poly-card"></div>',
 ]
 
 
@@ -129,6 +160,18 @@ def test_garbage_never_crashes(data):
 
 def test_page_size():
     assert URLS["page_size"] == PAGE_SIZE
+    assert URLS["max_pages"] == MAX_PAGES
+
+
+@pytest.mark.parametrize("url", URLS["verification"])
+def test_verification_url(url):
+    assert is_verification_url(url)
+    assert listing_id(url) is None
+
+
+@pytest.mark.parametrize("url", URLS["not_verification"] + ["https://www.mercadolibre.com.ar/%zz"])
+def test_not_verification_url(url):
+    assert not is_verification_url(url)
 
 
 @pytest.mark.parametrize("case", URLS["search"], ids=lambda c: c["url"].split(".ar/")[1])

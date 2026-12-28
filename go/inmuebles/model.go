@@ -15,6 +15,11 @@ import "errors"
 // PageSize es la cantidad de avisos por página de resultados.
 const PageSize = 48
 
+// MaxPages es la cantidad de páginas que el sitio muestra de una búsqueda,
+// tenga los resultados que tenga. Para ver el resto hay que partirla, por
+// ejemplo por precio.
+const MaxPages = 42
+
 // Operaciones, con el nombre que usa la URL de búsqueda.
 const (
 	OperationSale     = "venta"
@@ -42,6 +47,10 @@ var (
 	ErrInvalidQuery = errors.New("mercadolibre: búsqueda inválida")
 	// ErrNotListing indica un id o una URL que no es de un aviso.
 	ErrNotListing = errors.New("mercadolibre: no es un aviso")
+	// ErrBlocked indica que el sitio no respondió el pedido: lo mandó a una
+	// página de verificación (inicio de sesión o captcha). El paquete no baja
+	// páginas; es para quien las baja (ver IsVerificationURL).
+	ErrBlocked = errors.New("mercadolibre: el sitio pidió una verificación en vez de responder")
 )
 
 // Price es un monto en una moneda.

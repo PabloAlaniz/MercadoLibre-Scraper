@@ -1,7 +1,8 @@
 # Especificación: inmuebles de MercadoLibre
 
-> Estado: **aprobada el 27/12/2026**. Todavía no hay código que la implemente.
-> Relevada contra el sitio el 27/12/2026 (Argentina, `mercadolibre.com.ar`).
+> Estado: **aprobada el 27/12/2026** e implementada en Go y en Python.
+> Relevada contra el sitio el 27 y el 28/12/2026 (Argentina,
+> `mercadolibre.com.ar`).
 
 Este documento define qué sabe hacer el núcleo de inmuebles y qué resultado
 tiene que dar. Hay dos implementaciones del mismo núcleo, una en Go y otra en
@@ -73,8 +74,10 @@ Listado:
 2. `jsonld`: el bloque `application/ld+json` con `@graph` de
    `RealEstateListing`. Trae título, precio, moneda, URL, foto y ciudad; no
    trae ambientes ni superficie. **Verificado.**
-3. `html`: las tarjetas del HTML (`li.ui-search-layout__item`), como hace hoy
-   el scraper en Python. **Presente en la página; campos a relevar.**
+3. `html`: las tarjetas del HTML (`.poly-card`). Trae lo mismo que `state`:
+   encabezado, título, URL, precio, características, ubicación, una foto y
+   la paginación. **Verificado**: en seis páginas reales da los mismos 48
+   avisos que `state`, campo por campo.
 
 Ficha:
 
@@ -96,7 +99,7 @@ spec/inmuebles/
   fixtures.json    qué es cada fixture (listado o ficha) y su URL
   expected/        el resultado esperado de cada fixture, por parser
   urls.json        búsquedas y fichas con la URL o el id que les corresponde
-  locations.json   ubicaciones conocidas (hoy: Capital Federal y sus barrios)
+  locations.json   ubicaciones conocidas: las zonas del sitio y sus ciudades o barrios
 go/                módulo Go `github.com/pabloalaniz/mercadolibre-scraper/go`: el núcleo, sin red
 inmuebles/         paquete Python: el mismo núcleo, sin red (dominio, URLs, cadenas, parsers)
 (raíz)             la aplicación Python: casos de uso, adaptador HTTP y `cli_inmuebles.py`
@@ -123,15 +126,20 @@ https://inmuebles.mercadolibre.com.ar/{tipo}/{operación}/{dormitorios}/{ambient
 Todos los segmentos menos la operación son opcionales, en ese orden.
 
 - **Tipo**: `departamentos`, `casas`, `ph`, `terrenos-lotes`, `oficinas`.
-  Verificados `departamentos`, `terrenos-lotes` y `oficinas`; el resto, a
-  verificar.
+  Los cinco están verificados contra el sitio.
 - **Operación**: `venta`, `alquiler`, `alquiler-temporario`.
 - **Dormitorios**: `sin-dormitorios`, `1-dormitorio`, `2-dormitorios`,
   `3-dormitorios`, `mas-de-4-dormitorios`.
 - **Ambientes**: `1-ambiente`, `2-ambientes`, `3-ambientes`,
   `mas-de-3-ambientes`.
-- **Ubicación**: jerárquica, `capital-federal/palermo`. La lista de barrios
-  de CABA (62) sale de los filtros de la página. Otras provincias, a relevar.
+- **Ubicación**: jerárquica, de zona a ciudad o barrio:
+  `capital-federal/palermo`, `bsas-gba-norte/tigre`, `cordoba/villa-carlos-paz`.
+  Las zonas son las provincias, con Buenos Aires partida en `capital-federal`,
+  `bsas-gba-norte`, `bsas-gba-oeste`, `bsas-gba-sur`, `bsas-costa-atlantica`
+  y `buenos-aires-interior`. `locations.json` tiene las 28 zonas y las
+  ciudades (o, en Capital Federal, los barrios) que el sitio ofrecía como
+  filtro en las búsquedas de venta el 28/12/2026. Es una lista de ayuda: una
+  búsqueda acepta cualquier ruta del sitio, esté o no en la lista.
 - **Sufijo**: filtros pegados, en este orden, cerrados con `_NoIndex_True`:
   - página: `_Desde_{n}`, con n = (página − 1) × 48 + 1;
   - orden: `_OrderId_PRICE` (menor precio) o `_OrderId_PRICE*DESC`;
@@ -146,6 +154,9 @@ Ejemplo:
 Hechos verificados:
 
 - Cada página trae 48 avisos.
+- El sitio muestra hasta 42 páginas de una búsqueda, tenga los resultados que
+  tenga (`MaxPages` / `MAX_PAGES`). Para ver el resto hay que partirla, por
+  ejemplo por precio.
 - El filtro de precio convierte entre monedas: un rango en pesos trae también
   avisos publicados en dólares.
 - No existe orden por fecha de publicación (solo relevancia y precio).
@@ -169,7 +180,24 @@ esa búsqueda con un orden; si la URL ya trae uno, se conserva (casos en
 (vacío si no nombra ninguna). Los casos están en `urls.json`: `search_page`,
 `not_search` e `invalid_search_page`.
 
-### 4.4 Ficha
+### 4.4 Página de verificación
+
+Cuando el sitio no quiere responder un pedido, redirige a una página de
+verificación en `www.mercadolibre.com.ar`. Se vieron dos:
+
+- `/gz/account-verification?go=…`: pide iniciar sesión. Aparece en el primer
+  pedido desde IPs de datacenter.
+- `/captcha/wall/web-risk-verification?go_url=…`: pide resolver un captcha.
+  Apareció el 28/12/2026 después de unas 40 páginas pedidas en pocos minutos
+  desde una IP residencial, con 3 segundos entre pedidos.
+
+No son una búsqueda ni una ficha, y tampoco un cambio de estructura: son un
+bloqueo. `IsVerificationURL` / `is_verification_url` las reconocen por la URL
+final (casos en `verification` y `not_verification`). El núcleo no baja
+páginas: quien las baja usa esta función para informar el bloqueo
+(`ErrBlocked` / `BlockedError`).
+
+### 4.5 Ficha
 
 ```text
 https://{tipo}.mercadolibre.com.ar/MLA-{número}-{slug}-_JM
@@ -216,6 +244,12 @@ Reglas de lectura:
 - **Números**: «1.200» es 1200 y «45,5» es 45.5.
 - **Ubicación en la tarjeta** («Gascon Al 1100, Palermo, Capital Federal»):
   la última parte es la ciudad, la anterior el barrio y el resto la dirección.
+  Fuera de Capital Federal el sitio arma el texto con otros niveles («Av.
+  Maipú Al 3100, Olivos, Vicente López, Bs.As. G.B.A. Norte»): la regla es la
+  misma, así que `city` queda con la zona y `neighborhood` con el partido. El
+  texto original siempre está en `text`.
+- **Precio en la tarjeta HTML**: el monto vigente; «US$» es `USD` y «$», `ARS`.
+- **Páginas**: el total que informa la página dividido 48, hasta 42.
 - **Ubicación en la ficha** («Libertador Al 2100, Palermo, Capital Federal,
   Capital Federal»): termina en ciudad y provincia.
 - **Antigüedad**: «45 años» es 45 y «A estrenar» es 0.
@@ -253,6 +287,8 @@ Las cumple cualquier parser y las verifican los tests de los dos lenguajes.
 
 - `fixtures/`: tres páginas reales del 27/12/2026 (dos listados y una ficha)
   y `sin_datos.html`, escrita a mano.
+- Las pruebas también quitan el estado embebido y el JSON-LD de los listados
+  para comprobar que la tercera capa (`html`) devuelve los mismos avisos.
 - `expected/{fixture}.{parser}.json`: lo que tiene que devolver cada parser
   por separado, y `{fixture}.chain.json`: lo que devuelve la cadena completa.
   En la ficha, la cadena completa cada campo con el primer parser que lo trae.
@@ -282,12 +318,16 @@ mismo título, descripción, características, comodidades y expensas.
 2. **Idioma**: código y archivos de `spec/` en inglés; documentación en español.
 3. **Python**: el núcleo va en el paquete `inmuebles/`; los casos de uso y el
    adaptador HTTP, en las capas que ya tenía la aplicación.
-4. **Ubicaciones**: se arranca con Capital Federal y sus barrios.
-5. **Parser `html` del listado**: después de `state` y `jsonld`.
+4. **Ubicaciones**: las 28 zonas del sitio con sus ciudades; en Capital
+   Federal, los barrios. No se guarda un tercer nivel (barrios de otras
+   ciudades).
+5. **Parser `html` del listado**: tercera capa, después de `state` y `jsonld`.
 6. **Licencia**: MIT, en el archivo `LICENSE`.
 
 ## 10. Pendiente de relevar
 
-- Los tipos `casas` y `ph` en la URL de búsqueda (se asumen; falta probarlos).
-- Los campos de la tarjeta HTML del listado, para el tercer parser.
-- Ubicaciones fuera de Capital Federal.
+- La lectura de la ubicación de una tarjeta fuera de Capital Federal (ver las
+  reglas de lectura): hoy `city` y `neighborhood` no siguen la jerarquía del
+  sitio.
+- El total real de una búsqueda grande: `state` informa 2.000 (lo que el
+  sitio deja recorrer) y `jsonld` y `html`, el total que muestra la página.

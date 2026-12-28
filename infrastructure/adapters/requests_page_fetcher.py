@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import requests
 
+from inmuebles import BlockedError, is_verification_url
+
 DEFAULT_HEADERS = {
     "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
                   "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
@@ -12,7 +14,8 @@ DEFAULT_HEADERS = {
 
 class RequestsPageFetcher:
     """Implements PageFetcherPort. One session, a timeout and no retries: the
-    caller decides how often to ask."""
+    caller decides how often to ask. A redirect to one of the site's
+    verification pages (login or captcha) raises BlockedError."""
 
     def __init__(self, session: requests.Session | None = None, timeout: float = 30.0, headers: dict | None = None):
         self._session = session or requests.Session()
@@ -22,4 +25,6 @@ class RequestsPageFetcher:
     def fetch(self, url: str) -> bytes:
         response = self._session.get(url, headers=self._headers, timeout=self._timeout)
         response.raise_for_status()
+        if is_verification_url(getattr(response, "url", "") or ""):
+            raise BlockedError(f"el sitio pidió una verificación en vez de responder {url}")
         return response.content

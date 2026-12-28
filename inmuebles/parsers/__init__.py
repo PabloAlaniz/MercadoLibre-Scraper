@@ -31,7 +31,7 @@ class Reader:
 def default_reader() -> Reader:
     """El lector con todos los parsers, del más completo al más simple."""
     return Reader(
-        listings=ListingChain([StateParser(), JsonLdParser()]),
+        listings=ListingChain([StateParser(), JsonLdParser(), HtmlParser()]),
         details=DetailChain([StateParser(), JsonLdParser(), HtmlParser()]),
     )
 

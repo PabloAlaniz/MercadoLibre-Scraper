@@ -5,6 +5,7 @@ import re
 from dataclasses import dataclass
 from urllib.parse import quote, urlsplit
 
+from inmuebles.locations import locations  # noqa: F401  (se exporta desde acá)
 from inmuebles.model import (
     CURRENCY_ARS,
     CURRENCY_USD,
@@ -34,18 +35,9 @@ _DETAIL_PATH_RE = re.compile(r"^/MLA-(\d{6,})-[^/\\\s]*_JM$")
 _ID_RE = re.compile(r"^MLA(\d{6,})$")
 _OFFSET_RE = re.compile(r"_Desde_\d+")
 _SEARCH_HOST = f"inmuebles.{SITE_DOMAIN}"
-
-_CAPITAL_FEDERAL = "capital-federal"
-_BARRIOS_CABA = """agronomia almagro balvanera barracas barrio-norte belgrano
-    belgrano-barrancas belgrano-c belgrano-chico belgrano-r boedo botanico caballito chacarita
-    coghlan colegiales congreso constitucion flores floresta la-boca las-canitas liniers mataderos
-    monserrat monte-castro nueva-pompeya nunez once palermo palermo-chico palermo-hollywood
-    palermo-nuevo palermo-soho palermo-viejo parque-avellaneda parque-centenario parque-chacabuco
-    parque-chas parque-patricios paternal puerto-madero recoleta retiro saavedra san-cristobal
-    san-nicolas san-telmo santa-rita velez-sarsfield versalles villa-crespo villa-del-parque
-    villa-devoto villa-gral-mitre villa-lugano villa-luro villa-ortuzar villa-pueyrredon villa-real
-    villa-riachuelo villa-soldati villa-urquiza""".split()
-
+# Páginas a las que el sitio manda un pedido que no quiere responder: el
+# inicio de sesión y el captcha.
+_VERIFICATION_PATHS = ("/gz/account-verification", "/captcha/wall")
 
 @dataclass(frozen=True)
 class Count:
@@ -90,12 +82,6 @@ class Query:
             price=sub(PriceRange, data.get("price")),
             sort=data.get("sort", ""),
         )
-
-
-def locations() -> list:
-    """Ubicaciones conocidas, listas para Query.location: Capital Federal y sus
-    barrios. Una búsqueda acepta cualquier ruta del sitio, no solo estas."""
-    return [_CAPITAL_FEDERAL] + [f"{_CAPITAL_FEDERAL}/{b}" for b in _BARRIOS_CABA]
 
 
 def _count_segment(count: Count, one: str, many: str) -> str:
@@ -216,6 +202,17 @@ def is_site_url(raw_url: str) -> bool:
     if parts is None or parts.scheme not in ("http", "https"):
         return False
     return host == SITE_DOMAIN or host.endswith("." + SITE_DOMAIN)
+
+
+def is_verification_url(raw_url: str) -> bool:
+    """Indica si raw_url es una de las páginas a las que el sitio manda un
+    pedido que no quiere responder: pide iniciar sesión o resolver un captcha
+    en vez de mostrar la búsqueda o la ficha. Quien baja páginas la reconoce
+    por la URL final."""
+    if not is_site_url(raw_url):
+        return False
+    path = urlsplit(raw_url.strip()).path.rstrip("/")
+    return any(path == p or path.startswith(p + "/") for p in _VERIFICATION_PATHS)
 
 
 def listing_id(raw_url: str) -> str | None:
