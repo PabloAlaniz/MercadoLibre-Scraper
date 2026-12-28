@@ -1,7 +1,40 @@
-# Configuración de las herramientas. El paquete instalable llega con la
-# mudanza a src/ (ver docs/roadmap.md).
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mlscraper"
+version = "0.5.0"
+description = "Scraper de MercadoLibre: inmuebles, productos y autos"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+dependencies = [
+    "requests>=2.31.0",
+    "beautifulsoup4>=4.12.0",
+    "pandas>=2.0.0",
+    "dash>=2.14.0",
+    "Flask>=3.0.0",
+    "flask-socketio>=5.3.6",
+    "dash-bootstrap-components>=1.5.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "ruff==0.17.8"]
+
+[project.scripts]
+ml-inmuebles = "mlscraper.interfaces.cli.inmuebles:main"
+ml-productos = "mlscraper.interfaces.cli.productos:main"
+ml-dashboard = "mlscraper.interfaces.dashboard.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"mlscraper.interfaces.dashboard" = ["templates/*.html"]
 
 [tool.pytest.ini_options]
+pythonpath = ["src"]
 markers = ["integration: tests que hacen requests reales a MercadoLibre"]
 addopts = '-m "not integration"'
 
@@ -20,15 +53,11 @@ ignore = [
 # Código anterior al núcleo de inmuebles: se reescribe (docs/roadmap.md), así
 # que no se retoca para el linter.
 [tool.ruff.lint.per-file-ignores]
-"scrapers/**" = ["B904", "C408", "RUF059"]
-"presentation/**" = ["E501", "SIM118"]
-"ui.py" = ["E501"]
+"src/mlscraper/infrastructure/scrapers/**" = ["B904", "C408", "RUF059"]
+"src/mlscraper/interfaces/dashboard/**" = ["E501", "SIM118"]
 "tests/test_integration.py" = ["B017"]
 "tests/test_mercadolibre_scraper.py" = ["F841"]
 "tests/test_presentation.py" = ["RUF059"]
 
 [tool.ruff.lint.isort]
-known-first-party = [
-    "application", "callbacks", "config", "container", "dashboard", "domain", "infrastructure",
-    "inmuebles", "log_config", "presentation", "properties_container", "scrapers", "ui", "utils",
-]
+known-first-party = ["mlscraper"]

@@ -8,14 +8,14 @@ class TestNullProgressNotifier:
     """NullProgressNotifier should silently discard all notifications."""
 
     def test_notify_progress_does_nothing(self):
-        from infrastructure.adapters.null_notifier import NullProgressNotifier
+        from mlscraper.infrastructure.adapters.null_notifier import NullProgressNotifier
 
         notifier = NullProgressNotifier()
         # Should not raise
         notifier.notify_progress(5, 10)
 
     def test_satisfies_protocol(self):
-        from infrastructure.adapters.null_notifier import NullProgressNotifier
+        from mlscraper.infrastructure.adapters.null_notifier import NullProgressNotifier
 
         notifier = NullProgressNotifier()
         assert hasattr(notifier, 'notify_progress')
@@ -26,7 +26,7 @@ class TestSocketIOProgressNotifier:
     """SocketIOProgressNotifier should emit events via socketio."""
 
     def test_notify_progress_emits_event(self):
-        from infrastructure.adapters.socketio_notifier import SocketIOProgressNotifier
+        from mlscraper.infrastructure.adapters.socketio_notifier import SocketIOProgressNotifier
 
         mock_socketio = Mock()
         notifier = SocketIOProgressNotifier(mock_socketio)
@@ -38,7 +38,7 @@ class TestSocketIOProgressNotifier:
         )
 
     def test_multiple_notifications(self):
-        from infrastructure.adapters.socketio_notifier import SocketIOProgressNotifier
+        from mlscraper.infrastructure.adapters.socketio_notifier import SocketIOProgressNotifier
 
         mock_socketio = Mock()
         notifier = SocketIOProgressNotifier(mock_socketio)
@@ -54,11 +54,11 @@ class TestDolarApiExchangeRate:
     """DolarApiExchangeRate should fetch from dolarapi.com."""
 
     def test_get_rate_success(self):
-        from infrastructure.adapters.dolarapi_client import DolarApiExchangeRate
+        from mlscraper.infrastructure.adapters.dolarapi_client import DolarApiExchangeRate
 
         client = DolarApiExchangeRate()
 
-        with patch('infrastructure.adapters.dolarapi_client.requests.get') as mock_get:
+        with patch('mlscraper.infrastructure.adapters.dolarapi_client.requests.get') as mock_get:
             mock_response = Mock()
             mock_response.json.return_value = {'venta': 1200.0}
             mock_response.raise_for_status = Mock()
@@ -72,11 +72,11 @@ class TestDolarApiExchangeRate:
     def test_get_rate_returns_none_on_error(self):
         import requests
 
-        from infrastructure.adapters.dolarapi_client import DolarApiExchangeRate
+        from mlscraper.infrastructure.adapters.dolarapi_client import DolarApiExchangeRate
 
         client = DolarApiExchangeRate()
 
-        with patch('infrastructure.adapters.dolarapi_client.requests.get') as mock_get:
+        with patch('mlscraper.infrastructure.adapters.dolarapi_client.requests.get') as mock_get:
             mock_get.side_effect = requests.RequestException('Network error')
 
             rate = client.get_usd_to_ars_rate()
@@ -88,7 +88,7 @@ class TestCsvProductExporter:
     """CsvProductExporter should write CSV files."""
 
     def test_export_creates_file(self):
-        from infrastructure.adapters.csv_exporter import CsvProductExporter
+        from mlscraper.infrastructure.adapters.csv_exporter import CsvProductExporter
 
         with tempfile.TemporaryDirectory() as tmpdir:
             exporter = CsvProductExporter(tmpdir, ';')
@@ -103,7 +103,7 @@ class TestCsvProductExporter:
             assert os.path.exists(expected_file)
 
     def test_export_creates_directory_if_missing(self):
-        from infrastructure.adapters.csv_exporter import CsvProductExporter
+        from mlscraper.infrastructure.adapters.csv_exporter import CsvProductExporter
 
         with tempfile.TemporaryDirectory() as tmpdir:
             subdir = os.path.join(tmpdir, 'new_subdir')
@@ -116,7 +116,7 @@ class TestCsvProductExporter:
             assert os.path.exists(os.path.join(subdir, 'test.csv'))
 
     def test_export_uses_correct_separator(self):
-        from infrastructure.adapters.csv_exporter import CsvProductExporter
+        from mlscraper.infrastructure.adapters.csv_exporter import CsvProductExporter
 
         with tempfile.TemporaryDirectory() as tmpdir:
             exporter = CsvProductExporter(tmpdir, '|')

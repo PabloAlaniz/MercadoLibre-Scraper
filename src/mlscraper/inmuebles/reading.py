@@ -1,0 +1,149 @@
+"""Reglas de lectura que comparten los parsers (docs/especificacion-inmuebles.md)."""
+from __future__ import annotations
+
+import re
+from collections.abc import Iterable
+
+from mlscraper.inmuebles.model import (
+    CURRENCY_ARS,
+    CURRENCY_USD,
+    OPERATION_RENT,
+    OPERATION_SALE,
+    OPERATION_TEMP_RENT,
+    Features,
+    Listing,
+    Location,
+    Price,
+)
+
+_SPACES_RE = re.compile(r"[\s\u00a0]+")
+_NUMBER_RE = re.compile(r"\d[\d.]*(?:,\d+)?")
+
+_PROPERTY_TYPES = {
+    "departamento": "departamentos",
+    "casa": "casas",
+    "ph": "ph",
+    "terreno": "terrenos-lotes",
+    "oficina": "oficinas",
+}
+
+
+def clean(text) -> str:
+    """Une los espacios (también los duros) y recorta los extremos."""
+    return _SPACES_RE.sub(" ", text or "").strip()
+
+
+def lines(text) -> str:
+    """Limpia un texto conservando un párrafo por línea."""
+    return "\n".join(line for line in (clean(part) for part in (text or "").split("\n")) if line)
+
+
+def number(text) -> float | None:
+    """Primer número de un texto: «1.200» es 1200 y «45,5», 45.5."""
+    m = _NUMBER_RE.search(text or "")
+    if not m:
+        return None
+    return float(m.group(0).replace(".", "").replace(",", "."))
+
+
+def headline(text) -> tuple[str, str]:
+    """Separa «Departamento en alquiler» en tipo y operación."""
+    low = clean(text).lower()
+    kind, operation = low, ""
+    if " en " in low:
+        kind, rest = low.split(" en ", 1)
+        if "tempor" in rest:
+            operation = OPERATION_TEMP_RENT
+        elif "alquiler" in rest:
+            operation = OPERATION_RENT
+        elif "venta" in rest:
+            operation = OPERATION_SALE
+    return _PROPERTY_TYPES.get(kind, kind), operation
+
+
+def _parts(text: str) -> list:
+    return [p for p in (clean(part) for part in text.split(",")) if p]
+
+
+def card_location(text) -> Location:
+    """Ubicación de una tarjeta: ciudad al final, antes el barrio y el resto la dirección."""
+    loc = Location(text=clean(text))
+    p = _parts(loc.text)
+    if len(p) >= 3:
+        loc.address, loc.neighborhood, loc.city = ", ".join(p[:-2]), p[-2], p[-1]
+    elif len(p) == 2:
+        loc.neighborhood, loc.city = p
+    elif len(p) == 1:
+        loc.city = p[0]
+    return loc
+
+
+def detail_location(text) -> Location:
+    """Ubicación de una ficha, que termina en ciudad y provincia."""
+    loc = Location(text=clean(text))
+    p = _parts(loc.text)
+    if len(p) >= 4:
+        loc.address, loc.neighborhood, loc.city, loc.state = ", ".join(p[:-3]), p[-3], p[-2], p[-1]
+    elif len(p) == 3:
+        loc.neighborhood, loc.city, loc.state = p
+    elif len(p) == 2:
+        loc.city, loc.state = p
+    return loc
+
+
+def card_attribute(features: Features, text) -> None:
+    """Lee «5 ambs.», «2 baños», «400 m² totales», «35 m² cubiertos»."""
+    low = clean(text).lower()
+    value = number(low)
+    if value is None:
+        return
+    if "m²" in low and "cubiert" in low:
+        features.covered_area_m2 = value
+    elif "m²" in low:
+        features.total_area_m2 = value
+    elif "amb" in low:
+        features.rooms = int(value)
+    elif "dorm" in low:
+        features.bedrooms = int(value)
+    elif "baño" in low:
+        features.bathrooms = int(value)
+    elif "cochera" in low:
+        features.parking_spaces = int(value)
+
+
+_SPEC_AREAS = {"superficie total": "total_area_m2", "superficie cubierta": "covered_area_m2"}
+_SPEC_COUNTS = {"ambientes": "rooms", "dormitorios": "bedrooms", "baños": "bathrooms", "cocheras": "parking_spaces"}
+
+
+def apply_specs(listing: Listing, specs: Iterable[tuple[str, str]]) -> None:
+    """Vuelca la tabla de características: medidas a features, expensas a
+    expenses, los «Sí» a amenities (ordenadas), los «No» se descartan y el
+    resto queda en features.other."""
+    features = listing.features
+    for raw_label, raw_value in specs:
+        label, value = clean(raw_label), clean(raw_value)
+        if not label or not value:
+            continue
+        low, low_value, num = label.lower(), value.lower(), number(value)
+        if low in _SPEC_AREAS and num is not None:
+            setattr(features, _SPEC_AREAS[low], num)
+        elif low in _SPEC_COUNTS and num is not None:
+            setattr(features, _SPEC_COUNTS[low], int(num))
+        elif low == "antigüedad" and num is not None:
+            features.age_years = int(num)
+        elif low == "antigüedad" and "estrenar" in low_value:
+            features.age_years = 0
+        elif low == "expensas" and num:
+            currency = CURRENCY_USD if "USD" in value or "US$" in value else CURRENCY_ARS
+            listing.expenses = Price(amount=num, currency=currency)
+        elif low_value == "sí":
+            listing.amenities.append(label)
+        elif low_value == "no":
+            pass
+        else:
+            features.other[label] = value
+    listing.amenities.sort()
+
+
+def photo_url(photo_id: str) -> str:
+    return f"https://http2.mlstatic.com/D_NQ_NP_{photo_id}-O.webp"

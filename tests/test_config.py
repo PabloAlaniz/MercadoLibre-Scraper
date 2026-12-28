@@ -2,7 +2,7 @@ import importlib.util
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CONFIG_PATH = ROOT / "config.py"
+CONFIG_PATH = ROOT / "src" / "mlscraper" / "config.py"
 
 
 def _load_real_config():

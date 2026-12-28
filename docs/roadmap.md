@@ -8,14 +8,14 @@
 
 - Especificación en [especificacion-inmuebles.md](especificacion-inmuebles.md) y
   pruebas compartidas en `spec/inmuebles`.
-- Dos implementaciones a la par: el paquete Python `inmuebles/` y el módulo
+- Dos implementaciones a la par: el paquete Python `mlscraper.inmuebles` y el módulo
   Go de `go/`.
 - Lectura por capas con respaldo (JSON embebido, JSON-LD, HTML), en listados
   y fichas.
 - Gramática de URLs: búsqueda, páginas, orden, precio y ubicaciones de todo
   el país.
 - Detección de bloqueos y política de ritmo configurable, con reintentos.
-- CLI `cli_inmuebles.py`.
+- CLI `ml-inmuebles`.
 
 ### Productos y autos (código anterior)
 

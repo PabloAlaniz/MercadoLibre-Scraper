@@ -12,9 +12,9 @@ import pytest
 import requests
 from bs4 import BeautifulSoup
 
-from infrastructure.adapters.null_notifier import NullProgressNotifier
-from scrapers.mercadolibre.enums import ProductCategory
-from scrapers.mercadolibre.mercadolibre_scraper import MercadoLibreScraper, detect_category
+from mlscraper.infrastructure.adapters.null_notifier import NullProgressNotifier
+from mlscraper.infrastructure.scrapers.mercadolibre.enums import ProductCategory
+from mlscraper.infrastructure.scrapers.mercadolibre.mercadolibre_scraper import MercadoLibreScraper, detect_category
 
 pytestmark = pytest.mark.integration
 

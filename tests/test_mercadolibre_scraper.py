@@ -6,7 +6,7 @@ from unittest.mock import Mock, patch
 import pytest
 from bs4 import BeautifulSoup
 
-from infrastructure.adapters.null_notifier import NullProgressNotifier
+from mlscraper.infrastructure.adapters.null_notifier import NullProgressNotifier
 
 TEST_CONFIG = {
     'base_url': 'https://listado.mercadolibre.com.{domain}/',
@@ -16,7 +16,7 @@ TEST_CONFIG = {
 
 
 def _make_scraper():
-    from scrapers.mercadolibre.mercadolibre_scraper import MercadoLibreScraper
+    from mlscraper.infrastructure.scrapers.mercadolibre.mercadolibre_scraper import MercadoLibreScraper
     return MercadoLibreScraper(progress_notifier=NullProgressNotifier(), config=TEST_CONFIG)
 
 
@@ -25,7 +25,7 @@ class TestDetectCategory:
 
     def test_detect_car_category(self):
         """Should detect car category when km is present."""
-        from scrapers.mercadolibre.mercadolibre_scraper import detect_category
+        from mlscraper.infrastructure.scrapers.mercadolibre.mercadolibre_scraper import detect_category
 
         html = '''
         <div>
@@ -37,7 +37,7 @@ class TestDetectCategory:
 
     def test_detect_property_category(self):
         """Should detect property category when m² is present."""
-        from scrapers.mercadolibre.mercadolibre_scraper import detect_category
+        from mlscraper.infrastructure.scrapers.mercadolibre.mercadolibre_scraper import detect_category
 
         html = '''
         <div>
@@ -49,7 +49,7 @@ class TestDetectCategory:
 
     def test_detect_others_category(self):
         """Should default to others category."""
-        from scrapers.mercadolibre.mercadolibre_scraper import detect_category
+        from mlscraper.infrastructure.scrapers.mercadolibre.mercadolibre_scraper import detect_category
 
         html = '<div><span>iPhone 15</span></div>'
         soup = BeautifulSoup(html, 'html.parser')
@@ -78,7 +78,7 @@ class TestMercadoLibreScraper:
 
     def test_extract_title(self):
         """Should extract title from product page."""
-        from scrapers.mercadolibre.mercadolibre_scraper import MercadoLibreScraper
+        from mlscraper.infrastructure.scrapers.mercadolibre.mercadolibre_scraper import MercadoLibreScraper
 
         html = '<h1 class="ui-pdp-title">iPhone 15 Pro Max 256GB</h1>'
         soup = BeautifulSoup(html, 'html.parser')
@@ -88,7 +88,7 @@ class TestMercadoLibreScraper:
 
     def test_extract_title_returns_none_when_missing(self):
         """Should return None when title is not found."""
-        from scrapers.mercadolibre.mercadolibre_scraper import MercadoLibreScraper
+        from mlscraper.infrastructure.scrapers.mercadolibre.mercadolibre_scraper import MercadoLibreScraper
 
         html = '<div>No title here</div>'
         soup = BeautifulSoup(html, 'html.parser')
@@ -98,7 +98,7 @@ class TestMercadoLibreScraper:
 
     def test_extract_price(self):
         """Should extract and format price from product page."""
-        from scrapers.mercadolibre.mercadolibre_scraper import MercadoLibreScraper
+        from mlscraper.infrastructure.scrapers.mercadolibre.mercadolibre_scraper import MercadoLibreScraper
 
         html = '''
         <div>
@@ -211,7 +211,7 @@ class TestProductDetails:
 
     def test_extract_author(self):
         """Should extract seller name from product page."""
-        from scrapers.mercadolibre.mercadolibre_scraper import MercadoLibreScraper
+        from mlscraper.infrastructure.scrapers.mercadolibre.mercadolibre_scraper import MercadoLibreScraper
 
         html = '<div class="ui-pdp-seller-validated">Vendedor Oficial</div>'
         soup = BeautifulSoup(html, 'html.parser')
@@ -221,7 +221,7 @@ class TestProductDetails:
 
     def test_extract_author_missing(self):
         """Should return None when seller info not found."""
-        from scrapers.mercadolibre.mercadolibre_scraper import MercadoLibreScraper
+        from mlscraper.infrastructure.scrapers.mercadolibre.mercadolibre_scraper import MercadoLibreScraper
 
         html = '<div>No seller info</div>'
         soup = BeautifulSoup(html, 'html.parser')
@@ -231,12 +231,12 @@ class TestProductDetails:
 
     def test_extract_link(self):
         """Should extract and format canonical link."""
-        from scrapers.mercadolibre.mercadolibre_scraper import MercadoLibreScraper
+        from mlscraper.infrastructure.scrapers.mercadolibre.mercadolibre_scraper import MercadoLibreScraper
 
         html = '<link rel="canonical" href="https://articulo.mercadolibre.com.ar/test" />'
         soup = BeautifulSoup(html, 'html.parser')
 
-        with patch('scrapers.mercadolibre.mercadolibre_scraper.format_link_to_markdown') as mock_format:
+        with patch('mlscraper.infrastructure.scrapers.mercadolibre.mercadolibre_scraper.format_link_to_markdown') as mock_format:
             mock_format.return_value = '[Link](https://articulo.mercadolibre.com.ar/test)'
 
             link = MercadoLibreScraper.extract_link(soup)
@@ -244,7 +244,7 @@ class TestProductDetails:
 
     def test_extract_link_missing(self):
         """Should return None when canonical link not found."""
-        from scrapers.mercadolibre.mercadolibre_scraper import MercadoLibreScraper
+        from mlscraper.infrastructure.scrapers.mercadolibre.mercadolibre_scraper import MercadoLibreScraper
 
         html = '<div>No link here</div>'
         soup = BeautifulSoup(html, 'html.parser')
@@ -254,7 +254,7 @@ class TestProductDetails:
 
     def test_extract_publication_date(self):
         """Should extract publication date from subtitle."""
-        from scrapers.mercadolibre.mercadolibre_scraper import MercadoLibreScraper
+        from mlscraper.infrastructure.scrapers.mercadolibre.mercadolibre_scraper import MercadoLibreScraper
 
         html = '<span class="ui-pdp-subtitle">Nuevo · Hace 2 días · Vendedor Pro</span>'
         soup = BeautifulSoup(html, 'html.parser')
@@ -264,7 +264,7 @@ class TestProductDetails:
 
     def test_extract_publication_date_missing(self):
         """Should return None when publication date not found."""
-        from scrapers.mercadolibre.mercadolibre_scraper import MercadoLibreScraper
+        from mlscraper.infrastructure.scrapers.mercadolibre.mercadolibre_scraper import MercadoLibreScraper
 
         html = '<div>No date</div>'
         soup = BeautifulSoup(html, 'html.parser')
@@ -274,7 +274,7 @@ class TestProductDetails:
 
     def test_extract_shipping(self):
         """Should extract shipping information."""
-        from scrapers.mercadolibre.mercadolibre_scraper import MercadoLibreScraper
+        from mlscraper.infrastructure.scrapers.mercadolibre.mercadolibre_scraper import MercadoLibreScraper
 
         html = '<span>Llega mañana</span>'
         soup = BeautifulSoup(html, 'html.parser')
@@ -284,7 +284,7 @@ class TestProductDetails:
 
     def test_extract_shipping_missing(self):
         """Should return None when shipping info not found."""
-        from scrapers.mercadolibre.mercadolibre_scraper import MercadoLibreScraper
+        from mlscraper.infrastructure.scrapers.mercadolibre.mercadolibre_scraper import MercadoLibreScraper
 
         html = '<div>No shipping</div>'
         soup = BeautifulSoup(html, 'html.parser')
@@ -311,7 +311,7 @@ class TestScrapeProductDetails:
         '''
         soup = BeautifulSoup(html, 'html.parser')
 
-        with patch('scrapers.mercadolibre.mercadolibre_scraper.format_link_to_markdown') as mock_format:
+        with patch('mlscraper.infrastructure.scrapers.mercadolibre.mercadolibre_scraper.format_link_to_markdown') as mock_format:
             mock_format.return_value = '[Link](https://test.com/iphone)'
 
             details = scraper.scrape_product_details(soup)
@@ -332,10 +332,10 @@ class TestScrapeProductDetails:
         '''
         soup = BeautifulSoup(html, 'html.parser')
 
-        with patch('scrapers.mercadolibre.mercadolibre_scraper.detect_category') as mock_detect:
+        with patch('mlscraper.infrastructure.scrapers.mercadolibre.mercadolibre_scraper.detect_category') as mock_detect:
             mock_detect.return_value = 'car'
 
-            with patch('scrapers.mercadolibre.car_scraper.scrape_car_details') as mock_car:
+            with patch('mlscraper.infrastructure.scrapers.mercadolibre.car_scraper.scrape_car_details') as mock_car:
                 mock_car.return_value = {'year': '2020', 'km': '50.000 km'}
 
                 details = scraper.scrape_product_details(soup)
@@ -352,7 +352,7 @@ class TestGetPageContent:
         """Should return BeautifulSoup object on successful request."""
         scraper = _make_scraper()
 
-        with patch('scrapers.mercadolibre.mercadolibre_scraper.requests.get') as mock_get:
+        with patch('mlscraper.infrastructure.scrapers.mercadolibre.mercadolibre_scraper.requests.get') as mock_get:
             mock_response = Mock()
             mock_response.text = '<html><body>Test</body></html>'
             mock_response.raise_for_status = Mock()
@@ -368,7 +368,7 @@ class TestGetPageContent:
         import requests
         scraper = _make_scraper()
 
-        with patch('scrapers.mercadolibre.mercadolibre_scraper.requests.get') as mock_get:
+        with patch('mlscraper.infrastructure.scrapers.mercadolibre.mercadolibre_scraper.requests.get') as mock_get:
             mock_get.side_effect = requests.RequestException('Connection error')
 
             with pytest.raises(Exception) as exc_info:
@@ -381,8 +381,8 @@ class TestPriceParser:
     """Tests for ML-specific price parser."""
 
     def test_parse_usd_price(self):
-        from domain.enums import Currency
-        from scrapers.mercadolibre.price_parser import parse_mercadolibre_price
+        from mlscraper.domain.enums import Currency
+        from mlscraper.infrastructure.scrapers.mercadolibre.price_parser import parse_mercadolibre_price
 
         m = parse_mercadolibre_price("U$S 15.000")
         assert m is not None
@@ -390,8 +390,8 @@ class TestPriceParser:
         assert m.currency == Currency.USD
 
     def test_parse_ars_price(self):
-        from domain.enums import Currency
-        from scrapers.mercadolibre.price_parser import parse_mercadolibre_price
+        from mlscraper.domain.enums import Currency
+        from mlscraper.infrastructure.scrapers.mercadolibre.price_parser import parse_mercadolibre_price
 
         m = parse_mercadolibre_price("$ 150.000")
         assert m is not None
@@ -399,22 +399,22 @@ class TestPriceParser:
         assert m.currency == Currency.ARS
 
     def test_parse_none_returns_none(self):
-        from scrapers.mercadolibre.price_parser import parse_mercadolibre_price
+        from mlscraper.infrastructure.scrapers.mercadolibre.price_parser import parse_mercadolibre_price
 
         assert parse_mercadolibre_price(None) is None
 
     def test_parse_empty_string_returns_none(self):
-        from scrapers.mercadolibre.price_parser import parse_mercadolibre_price
+        from mlscraper.infrastructure.scrapers.mercadolibre.price_parser import parse_mercadolibre_price
 
         assert parse_mercadolibre_price("") is None
 
     def test_parse_invalid_string_returns_none(self):
-        from scrapers.mercadolibre.price_parser import parse_mercadolibre_price
+        from mlscraper.infrastructure.scrapers.mercadolibre.price_parser import parse_mercadolibre_price
 
         assert parse_mercadolibre_price("no price here") is None
 
     def test_parse_price_with_no_dots(self):
-        from scrapers.mercadolibre.price_parser import parse_mercadolibre_price
+        from mlscraper.infrastructure.scrapers.mercadolibre.price_parser import parse_mercadolibre_price
 
         m = parse_mercadolibre_price("$ 500")
         assert m is not None
@@ -425,25 +425,25 @@ class TestMercadoLibreEnums:
     """Tests for ML-specific enums."""
 
     def test_product_category_car(self):
-        from scrapers.mercadolibre.enums import ProductCategory
+        from mlscraper.infrastructure.scrapers.mercadolibre.enums import ProductCategory
         assert ProductCategory.CAR == 'car'
 
     def test_product_category_property(self):
-        from scrapers.mercadolibre.enums import ProductCategory
+        from mlscraper.infrastructure.scrapers.mercadolibre.enums import ProductCategory
         assert ProductCategory.PROPERTY == 'property'
 
     def test_product_category_others(self):
-        from scrapers.mercadolibre.enums import ProductCategory
+        from mlscraper.infrastructure.scrapers.mercadolibre.enums import ProductCategory
         assert ProductCategory.OTHERS == 'others'
 
     def test_country_domain_ar(self):
-        from scrapers.mercadolibre.enums import CountryDomain
+        from mlscraper.infrastructure.scrapers.mercadolibre.enums import CountryDomain
         assert CountryDomain.AR == 'ar'
 
     def test_country_domain_mx(self):
-        from scrapers.mercadolibre.enums import CountryDomain
+        from mlscraper.infrastructure.scrapers.mercadolibre.enums import CountryDomain
         assert CountryDomain.MX == 'mx'
 
     def test_country_domain_all_18(self):
-        from scrapers.mercadolibre.enums import CountryDomain
+        from mlscraper.infrastructure.scrapers.mercadolibre.enums import CountryDomain
         assert len(CountryDomain) == 18

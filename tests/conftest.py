@@ -30,15 +30,15 @@ mock_config.DATA_DIRECTORY = './data'
 mock_config.CSV_SEPARATOR = ','
 mock_config.EXTERNAL_STYLESHEETS = []
 mock_config.SERVER_CONFIG = {"debug": True, "allow_unsafe_werkzeug": True, "port": 5003}
-sys.modules['config'] = mock_config
+sys.modules['mlscraper.config'] = mock_config
 
 # Mock dashboard module to prevent Flask/SocketIO creation during tests
 mock_dashboard = MagicMock()
 mock_dashboard.socketio = MagicMock()
 mock_dashboard.server = MagicMock()
-sys.modules['dashboard'] = mock_dashboard
+sys.modules['mlscraper.interfaces.dashboard.app'] = mock_dashboard
 
 # Mock log_config
 mock_log_config = MagicMock()
 mock_log_config.get_logger = lambda x: MagicMock()
-sys.modules['log_config'] = mock_log_config
+sys.modules['mlscraper.infrastructure.log_config'] = mock_log_config

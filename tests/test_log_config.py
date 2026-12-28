@@ -3,7 +3,7 @@ import logging
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-LOG_CONFIG_PATH = ROOT / "log_config.py"
+LOG_CONFIG_PATH = ROOT / "src" / "mlscraper" / "infrastructure" / "log_config.py"
 
 
 def _load_real_log_config():

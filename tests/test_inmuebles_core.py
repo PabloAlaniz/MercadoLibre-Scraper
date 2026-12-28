@@ -1,15 +1,15 @@
 """Reglas de lectura, cadenas y casos de uso de inmuebles (sin red)."""
 import pytest
 
-from application.services.paced_fetcher import PacedFetcher
-from application.use_cases.get_property_detail import GetPropertyDetailUseCase
-from application.use_cases.search_properties import (
+from mlscraper.application.services.paced_fetcher import PacedFetcher
+from mlscraper.application.use_cases.get_property_detail import GetPropertyDetailUseCase
+from mlscraper.application.use_cases.search_properties import (
     STOPPED_BLOCKED,
     STOPPED_PAGE_CAP,
     SearchPropertiesUseCase,
     SearchResult,
 )
-from inmuebles import (
+from mlscraper.inmuebles import (
     BlockedError,
     DetailChain,
     Features,
@@ -325,7 +325,7 @@ class FakeSession:
 
 
 def test_requests_page_fetcher():
-    from infrastructure.adapters.requests_page_fetcher import RequestsPageFetcher
+    from mlscraper.infrastructure.adapters.requests_page_fetcher import RequestsPageFetcher
 
     session = FakeSession()
     fetcher = RequestsPageFetcher(session=session, timeout=5)
@@ -344,8 +344,8 @@ def test_requests_page_fetcher():
 
 
 def test_cli_and_composition_root(monkeypatch, capsys):
-    import cli_inmuebles
-    import properties_container
+    from mlscraper import properties_container
+    from mlscraper.interfaces.cli import inmuebles as cli_inmuebles
 
     services = properties_container.create_property_services()
     assert services.search_properties.reader is services.get_property_detail.reader
