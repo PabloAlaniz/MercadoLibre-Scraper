@@ -17,8 +17,8 @@ from mlscraper.inmuebles.model import (
     Price,
     pages_for,
 )
-from mlscraper.inmuebles.parsers._embedded import text_of
 from mlscraper.inmuebles.urls import canonical_url, listing_id
+from mlscraper.shared.embedded import text_of
 
 _GEO_RE = re.compile(r"center=(-?\d+\.\d+)%2C(-?\d+\.\d+)")
 _PHOTO_RE = re.compile(r"/D_NQ_NP_(?:2X_)?([^/]+)-[A-Z]\.\w+$")

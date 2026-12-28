@@ -1,8 +1,10 @@
-"""Dominio de los avisos inmobiliarios: datos y errores. No importa nada de afuera."""
+"""Dominio de los avisos inmobiliarios: datos y errores."""
 from __future__ import annotations
 
-from dataclasses import dataclass, field, fields
-from typing import Any
+from dataclasses import dataclass, field
+
+from mlscraper.shared.errors import BlockedError, InvalidQueryError, NoDataError, ScraperError
+from mlscraper.shared.records import Paging, Price, Record
 
 PAGE_SIZE = 48
 # El sitio no muestra más páginas que estas de una búsqueda, tenga los
@@ -21,16 +23,8 @@ PARSER_JSONLD = "jsonld"
 PARSER_HTML = "html"
 
 
-class InmueblesError(Exception):
-    """Base de los errores del núcleo."""
-
-
-class NoDataError(InmueblesError):
-    """La página no tiene datos reconocibles."""
-
-
-class InvalidQueryError(InmueblesError, ValueError):
-    """El sitio no puede expresar esa búsqueda."""
+# Nombre histórico de la base de errores: es la misma clase para los dos núcleos.
+InmueblesError = ScraperError
 
 
 class NotListingError(InmueblesError, ValueError):
@@ -41,48 +35,8 @@ class InvalidPaceError(InmueblesError, ValueError):
     """La política de ritmo no tiene sentido."""
 
 
-class BlockedError(InmueblesError):
-    """El sitio no respondió el pedido: lo mandó a una página de verificación
-    (inicio de sesión o captcha). El núcleo no baja páginas; lo lanza quien las baja (ver is_verification_url)."""
-
-
-def _compact(value: Any) -> Any:
-    """Convierte a dict/list planos y descarta lo que no tiene dato."""
-    if hasattr(value, "to_dict"):
-        return value.to_dict()
-    if isinstance(value, dict):
-        return {k: _compact(v) for k, v in value.items()}
-    if isinstance(value, (list, tuple)):
-        return [_compact(v) for v in value]
-    return value
-
-
-def _is_empty(value: Any) -> bool:
-    return value is None or value == "" or value == [] or value == {}
-
-
-class _Record:
-    """to_dict() con el formato de spec/inmuebles/expected: sin campos vacíos."""
-
-    _always: tuple = ()
-
-    def to_dict(self) -> dict:
-        out = {}
-        for f in fields(self):  # type: ignore[arg-type]
-            value = _compact(getattr(self, f.name))
-            if f.name in self._always or not _is_empty(value):
-                out[f.name] = value
-        return out
-
-
 @dataclass
-class Price(_Record):
-    amount: float
-    currency: str = ""
-
-
-@dataclass
-class Features(_Record):
+class Features(Record):
     """Características. None es «no informado», que no es lo mismo que cero."""
 
     total_area_m2: float | None = None
@@ -96,7 +50,7 @@ class Features(_Record):
 
 
 @dataclass
-class Location(_Record):
+class Location(Record):
     address: str = ""
     neighborhood: str = ""
     city: str = ""
@@ -107,7 +61,7 @@ class Location(_Record):
 
 
 @dataclass
-class Listing(_Record):
+class Listing(Record):
     """Un aviso inmobiliario."""
 
     _always = ("development",)
@@ -137,16 +91,7 @@ class Listing(_Record):
 
 
 @dataclass
-class Paging(_Record):
-    _always = ("total", "pages", "page")
-
-    total: int = 0
-    pages: int = 0
-    page: int = 1
-
-
-@dataclass
-class Page(_Record):
+class Page(Record):
     """Una página de resultados."""
 
     _always = ("listings", "paging")
@@ -166,3 +111,12 @@ class Page(_Record):
 def pages_for(total: int) -> int:
     """Páginas de una búsqueda a partir del total que informa la página."""
     return min(-(-total // PAGE_SIZE), MAX_PAGES)
+
+
+__all__ = [
+    "BlockedError",
+    "InvalidQueryError",
+    "NoDataError",
+    "Paging",
+    "Price",
+]

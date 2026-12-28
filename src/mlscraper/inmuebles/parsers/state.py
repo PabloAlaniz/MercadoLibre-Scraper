@@ -13,8 +13,8 @@ from mlscraper.inmuebles.model import (
     Price,
     pages_for,
 )
-from mlscraper.inmuebles.parsers._embedded import as_list, dig, initial_state
 from mlscraper.inmuebles.urls import canonical_url, listing_id
+from mlscraper.shared.embedded import as_list, dig, initial_state
 
 _PLACEHOLDER_RE = re.compile(r"\{[a-z_]+\}")
 

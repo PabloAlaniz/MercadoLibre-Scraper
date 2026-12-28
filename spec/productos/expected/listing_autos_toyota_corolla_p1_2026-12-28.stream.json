@@ -1,0 +1,132 @@
+{
+  "products": [
+    {
+      "id": "MLA2446960783",
+      "title": "Toyota Corolla 2015 1.8 Xli Cvt 140cv",
+      "url": "https://auto.mercadolibre.com.ar/MLA-2446960783-toyota-corolla-18-xli-cvt-140cv-_JM",
+      "price": {
+        "amount": 13800,
+        "currency": "USD"
+      },
+      "image_url": "https://http2.mlstatic.com/D_NQ_NP_903630-MLA124646029557_122026-O.webp",
+      "category_id": "MLA1744",
+      "domain_id": "MLA-CARS_AND_VANS",
+      "year": 2015,
+      "km": 128000,
+      "location": "Capital Federal - Capital Federal"
+    },
+    {
+      "id": "MLA2444059205",
+      "title": "Toyota Corolla 2024 1.8 Hev Seg Ecvt",
+      "url": "https://auto.mercadolibre.com.ar/MLA-2444059205-toyota-corolla-18-hev-seg-ecvt-_JM",
+      "price": {
+        "amount": 46664424,
+        "currency": "ARS"
+      },
+      "image_url": "https://http2.mlstatic.com/D_NQ_NP_786661-MLA122732457674_122026-O.webp",
+      "category_id": "MLA1744",
+      "domain_id": "MLA-CARS_AND_VANS",
+      "year": 2024,
+      "km": 7000,
+      "location": "Capital Federal - Capital Federal"
+    },
+    {
+      "id": "MLA4388916382",
+      "title": "Toyota Corolla 2019 1.8 Xei Cvt Pack 140cv",
+      "url": "https://auto.mercadolibre.com.ar/MLA-4388916382-toyota-corolla-18-xei-cvt-pack-140cv-_JM",
+      "price": {
+        "amount": 16790,
+        "currency": "USD"
+      },
+      "image_url": "https://http2.mlstatic.com/D_NQ_NP_839275-MLA124604369797_122026-O.webp",
+      "category_id": "MLA1744",
+      "domain_id": "MLA-CARS_AND_VANS",
+      "year": 2019,
+      "km": 60000,
+      "location": "Vicente López - Bs.As. G.B.A. Norte"
+    },
+    {
+      "id": "MLA4389143950",
+      "title": "Toyota Corolla 2016 1.8 Xli Mt 140cv",
+      "url": "https://auto.mercadolibre.com.ar/MLA-4389143950-toyota-corolla-18-xli-mt-140cv-_JM",
+      "price": {
+        "amount": 20000000,
+        "currency": "ARS"
+      },
+      "image_url": "https://http2.mlstatic.com/D_NQ_NP_644682-MLA124613103443_122026-O.webp",
+      "category_id": "MLA1744",
+      "domain_id": "MLA-CARS_AND_VANS",
+      "year": 2016,
+      "km": 126000,
+      "location": "General San Martín - Bs.As. G.B.A. Norte"
+    },
+    {
+      "id": "MLA4388867470",
+      "title": "Toyota Corolla 2021 1.8 Hev Seg Ecvt",
+      "url": "https://auto.mercadolibre.com.ar/MLA-4388867470-toyota-corolla-18-hev-seg-ecvt-_JM",
+      "price": {
+        "amount": 30900000,
+        "currency": "ARS"
+      },
+      "image_url": "https://http2.mlstatic.com/D_NQ_NP_930823-MLA124604381349_122026-O.webp",
+      "category_id": "MLA1744",
+      "domain_id": "MLA-CARS_AND_VANS",
+      "year": 2021,
+      "km": 130000,
+      "location": "Vicente López - Bs.As. G.B.A. Norte"
+    },
+    {
+      "id": "MLA4150519602",
+      "title": "Toyota Corolla Cross 2026 1.8 Hev Seg Ecvt",
+      "url": "https://auto.mercadolibre.com.ar/MLA-4150519602-toyota-corolla-cross-18-hev-seg-ecvt-_JM",
+      "price": {
+        "amount": 59862960,
+        "currency": "ARS"
+      },
+      "image_url": "https://http2.mlstatic.com/D_NQ_NP_794654-MLA120658212095_112026-O.webp",
+      "category_id": "MLA1744",
+      "domain_id": "MLA-CARS_AND_VANS",
+      "year": 2026,
+      "km": 0,
+      "location": "La Matanza - Bs.As. G.B.A. Oeste"
+    },
+    {
+      "id": "MLA4089717982",
+      "title": "Toyota Corolla 2026 Corolla Hv 1.8 Seg Ecvt",
+      "url": "https://auto.mercadolibre.com.ar/MLA-4089717982-toyota-corolla-hv-18-seg-ecvt-2026-_JM",
+      "price": {
+        "amount": 52800000,
+        "currency": "ARS"
+      },
+      "seller": "Auto Prana",
+      "official_store": true,
+      "image_url": "https://http2.mlstatic.com/D_NQ_NP_612266-MLA119649621121_102026-O.webp",
+      "category_id": "MLA1744",
+      "domain_id": "MLA-CARS_AND_VANS",
+      "year": 2026,
+      "km": 0,
+      "location": "Capital Federal - Capital Federal"
+    },
+    {
+      "id": "MLA2445726059",
+      "title": "Toyota Corolla 2022 2.0 Xli Cvt 170cv",
+      "url": "https://auto.mercadolibre.com.ar/MLA-2445726059-toyota-corolla-20-xli-cvt-170cv-_JM",
+      "price": {
+        "amount": 19900,
+        "currency": "USD"
+      },
+      "image_url": "https://http2.mlstatic.com/D_NQ_NP_740694-MLA124630234053_122026-O.webp",
+      "category_id": "MLA1744",
+      "domain_id": "MLA-CARS_AND_VANS",
+      "year": 2022,
+      "km": 54000,
+      "location": "Pilar - Bs.As. G.B.A. Norte"
+    }
+  ],
+  "paging": {
+    "total": 2500,
+    "pages": 42,
+    "page": 1
+  },
+  "parser": "stream"
+}

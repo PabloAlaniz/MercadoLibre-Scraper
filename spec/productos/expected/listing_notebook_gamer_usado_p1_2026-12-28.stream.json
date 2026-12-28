@@ -1,0 +1,126 @@
+{
+  "products": [
+    {
+      "id": "MLA4333694816",
+      "title": "Asus Rog Zephyrus G16 Oled 240hz 1tb 16gb Rtx 5070",
+      "url": "https://www.mercadolibre.com.ar/asus-rog-zephyrus-g16-oled-240hz-1tb-16gb-rtx-5070/up/MLAU6395596314",
+      "price": {
+        "amount": 6900000,
+        "currency": "ARS"
+      },
+      "condition": "usado",
+      "shipping": "Mañana | Gratis",
+      "free_shipping": true,
+      "image_url": "https://http2.mlstatic.com/D_NQ_NP_885196-MLA122137274738_122026-O.webp",
+      "category_id": "MLA1652",
+      "domain_id": "MLA-NOTEBOOKS"
+    },
+    {
+      "id": "MLA4363740712",
+      "title": "Laptop Gamer Hp Omen 16 2k Ultra 7-255h 16 Ram 1 Tb Ssd Nvid",
+      "url": "https://www.mercadolibre.com.ar/laptop-gamer-hp-omen-16-2k-ultra-7-255h-16-ram-1-tb-ssd-nvid/up/MLAU6472503634",
+      "price": {
+        "amount": 2599999,
+        "currency": "ARS"
+      },
+      "condition": "usado",
+      "shipping": "Gratis",
+      "free_shipping": true,
+      "image_url": "https://http2.mlstatic.com/D_NQ_NP_738197-MLA124306357691_122026-O.webp",
+      "category_id": "MLA1652",
+      "domain_id": "MLA-NOTEBOOKS"
+    },
+    {
+      "id": "MLA4272126984",
+      "title": "Notebook Dell G15 5530 I7 Rtx4050 16gb 1tb Dark Gray",
+      "url": "https://www.mercadolibre.com.ar/notebook-dell-g15-5530-i7-rtx4050-16gb-1tb-dark-gray/up/MLAU6109845035",
+      "price": {
+        "amount": 2300000,
+        "currency": "ARS"
+      },
+      "condition": "usado",
+      "shipping": "Gratis",
+      "free_shipping": true,
+      "image_url": "https://http2.mlstatic.com/D_NQ_NP_618510-MLA121251811792_122026-O.webp",
+      "category_id": "MLA1652",
+      "domain_id": "MLA-NOTEBOOKS"
+    },
+    {
+      "id": "MLA3410564614",
+      "title": "Hp Victus Gaming Laptop 16-r0xxx (mt7921)",
+      "url": "https://www.mercadolibre.com.ar/hp-victus-gaming-laptop-16-r0xxx-mt7921/up/MLAU4048473666",
+      "price": {
+        "amount": 2600000,
+        "currency": "ARS"
+      },
+      "condition": "usado",
+      "shipping": "Gratis",
+      "free_shipping": true,
+      "image_url": "https://http2.mlstatic.com/D_NQ_NP_922723-MLA112643501437_062026-O.webp",
+      "category_id": "MLA1652",
+      "domain_id": "MLA-NOTEBOOKS"
+    },
+    {
+      "id": "MLA2392839233",
+      "title": "Hp Victus Gaming Ryzen 7 7445hs Rtx 4050 16gb/512gb",
+      "url": "https://www.mercadolibre.com.ar/hp-victus-gaming-ryzen-7-7445hs-rtx-4050-16gb512gb/up/MLAU6377116986",
+      "price": {
+        "amount": 1950000,
+        "currency": "ARS"
+      },
+      "condition": "usado",
+      "shipping": "Gratis",
+      "free_shipping": true,
+      "image_url": "https://http2.mlstatic.com/D_NQ_NP_781037-MLA122075108352_122026-O.webp",
+      "category_id": "MLA1652",
+      "domain_id": "MLA-NOTEBOOKS"
+    },
+    {
+      "id": "MLA3249133070",
+      "title": "Notebook Gamer Asus Tuf Gaming Ryzen 7 3750h Ram",
+      "url": "https://www.mercadolibre.com.ar/notebook-gamer-asus-tuf-gaming-ryzen-7-3750h-ram/up/MLAU3936078568",
+      "price": {
+        "amount": 1300000,
+        "currency": "ARS"
+      },
+      "condition": "usado",
+      "image_url": "https://http2.mlstatic.com/D_NQ_NP_746261-MLA110117281776_042026-O.webp",
+      "category_id": "MLA1652",
+      "domain_id": "MLA-NOTEBOOKS"
+    },
+    {
+      "id": "MLA2416836381",
+      "title": "Laptop Gamer Asus Rog Strix Rtx 3060 Ryzen 9 32gb 1.5tb Ssd",
+      "url": "https://www.mercadolibre.com.ar/laptop-gamer-asus-rog-strix-rtx-3060-ryzen-9-32gb-15tb-ssd/up/MLAU6453283936",
+      "price": {
+        "amount": 2500000,
+        "currency": "ARS"
+      },
+      "condition": "usado",
+      "shipping": "Gratis",
+      "free_shipping": true,
+      "image_url": "https://http2.mlstatic.com/D_NQ_NP_612184-MLA122362165628_122026-O.webp",
+      "category_id": "MLA1652",
+      "domain_id": "MLA-NOTEBOOKS"
+    },
+    {
+      "id": "MLA3285956666",
+      "title": "Razer Blade 15 Advanced Gaming Laptop Rtx3060",
+      "url": "https://www.mercadolibre.com.ar/razer-blade-15-advanced-gaming-laptop-rtx3060/up/MLAU3953532082",
+      "price": {
+        "amount": 2778840,
+        "currency": "ARS"
+      },
+      "condition": "usado",
+      "image_url": "https://http2.mlstatic.com/D_NQ_NP_802140-MLA110409403396_052026-O.webp",
+      "category_id": "MLA1652",
+      "domain_id": "MLA-NOTEBOOKS"
+    }
+  ],
+  "paging": {
+    "total": 866,
+    "pages": 19,
+    "page": 1
+  },
+  "parser": "stream"
+}

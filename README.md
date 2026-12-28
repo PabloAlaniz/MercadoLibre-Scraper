@@ -111,6 +111,8 @@ MercadoLibre-Scraper/
 ├── pyproject.toml            # Paquete, dependencias, comandos y herramientas
 ├── src/mlscraper/
 │   ├── inmuebles/            # Núcleo de inmuebles, sin red: modelo, URLs, ritmo, parsers
+│   ├── productos/            # Núcleo de productos y vehículos, sin red: modelo, URLs, parsers
+│   ├── shared/               # Lo común a los dos núcleos: errores, registros, datos embebidos
 │   ├── domain/               # Entidades, value objects y puertos
 │   ├── application/          # Casos de uso y servicios
 │   ├── infrastructure/
@@ -122,7 +124,7 @@ MercadoLibre-Scraper/
 │   ├── bootstrap.py          # Composición: el único lugar que une casos de uso y adaptadores
 │   └── config.py             # Constantes
 ├── tests/                    # Tests unitarios y de integración
-├── spec/inmuebles/           # Fixtures y casos compartidos por Python y Go
+├── spec/                     # Fixtures y casos de cada núcleo (los de inmuebles, compartidos con Go)
 ├── go/                       # Módulo Go con el mismo núcleo
 └── docs/                     # Especificación, roadmap
 ```
@@ -230,6 +232,25 @@ from mlscraper.inmuebles.parsers import default_reader
 page = default_reader().parse_listing_page(body, url)
 ```
 
+## 📦 Productos y vehículos (núcleo nuevo)
+
+`mlscraper.productos` arma las URLs de búsqueda y lee las páginas de
+resultados, sin red. Todavía no lo usan la CLI ni el dashboard, que siguen
+con el scraper anterior (ver `docs/roadmap.md`).
+
+```python
+from mlscraper.productos import Query, search_url
+from mlscraper.productos.parsers import default_listing_reader
+
+url = search_url(Query("notebook gamer", condition="usado", sort="price_asc"), page=2)
+page = default_listing_reader().parse_listing_page(body, url)   # body: la página ya bajada
+for product in page.products:
+    print(product.title, product.price.amount, product.price.currency)
+```
+
+Para vehículos, `Query("toyota corolla", vertical="autos")`: cada resultado
+trae además año, kilómetros y ubicación.
+
 ## 🧪 Tests
 
 Las herramientas de desarrollo (pytest y ruff) se instalan aparte y su
@@ -263,8 +284,9 @@ pytest tests/ -v -m ""
 Las dependencias van siempre hacia adentro, y `tests/test_architecture.py`
 falla si un módulo importa una capa que no le corresponde:
 
-- `inmuebles` y `domain` no importan ninguna otra capa ni librerías de red.
-- `application` usa solo `domain` e `inmuebles`.
+- `shared` y `domain` no importan ninguna otra capa ni librerías de red.
+- `inmuebles` y `productos` son los núcleos: solo usan `shared`.
+- `application` usa solo `domain` y los núcleos.
 - `infrastructure` implementa los puertos; no conoce las interfaces.
 - `bootstrap` arma los casos de uso con sus adaptadores.
 - `interfaces` (CLI y dashboard) habla con `bootstrap` y `application`,
