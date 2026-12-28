@@ -18,9 +18,6 @@ def test_config_constants_from_file():
 
     assert config.DATA_DIRECTORY == "data"
     assert config.CSV_SEPARATOR == ";"
-    assert config.SERVER_CONFIG["debug"] is True
-    assert config.SERVER_CONFIG["allow_unsafe_werkzeug"] is True
-    assert config.SERVER_CONFIG["port"] == 5003
 
 
 def test_scraper_config_defaults():

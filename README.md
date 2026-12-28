@@ -47,7 +47,8 @@ cd MercadoLibre-Scraper
 
 2. **Instalar dependencias:**
 ```bash
-pip install -e .
+pip install -e .                 # CLIs de inmuebles y productos
+pip install -e ".[dashboard]"    # además, el dashboard web
 ```
 
 3. **Ejecutar la aplicación:**
@@ -118,8 +119,8 @@ MercadoLibre-Scraper/
 │   ├── interfaces/
 │   │   ├── cli/              # ml-inmuebles, ml-productos
 │   │   └── dashboard/        # ml-dashboard (Dash)
-│   ├── container.py          # Composición de productos y dashboard
-│   └── properties_container.py  # Composición de inmuebles
+│   ├── bootstrap.py          # Composición: el único lugar que une casos de uso y adaptadores
+│   └── config.py             # Constantes
 ├── tests/                    # Tests unitarios y de integración
 ├── spec/inmuebles/           # Fixtures y casos compartidos por Python y Go
 ├── go/                       # Módulo Go con el mismo núcleo
@@ -128,14 +129,11 @@ MercadoLibre-Scraper/
 
 ## 🔧 Configuración
 
-Editar `src/mlscraper/config.py` para personalizar:
+El scraper de productos se configura en `src/mlscraper/config.py`, y el
+servidor del dashboard (`SERVER_CONFIG`), en
+`src/mlscraper/interfaces/dashboard/settings.py`:
 
 ```python
-SERVER_CONFIG = {
-    "debug": True,
-    "port": 5003
-}
-
 SCRAPER_CONFIG = {
     'base_url': 'https://listado.mercadolibre.com.{domain}/',
     'page_increment': 50,
@@ -212,7 +210,7 @@ Desde código:
 
 ```python
 from mlscraper.inmuebles import Count, Query
-from mlscraper.properties_container import create_property_services
+from mlscraper.bootstrap import create_property_services
 
 services = create_property_services()
 query = Query(operation="venta", property_type="departamentos",
@@ -260,44 +258,17 @@ Ejecutar todos los tests:
 pytest tests/ -v -m ""
 ```
 
-## 🔌 Cómo agregar un nuevo retailer
+## 🧱 Capas
 
-1. **Implementar `ScraperPort`** — Crear un nuevo scraper en `src/mlscraper/infrastructure/scrapers/nuevo_retailer/`:
+Las dependencias van siempre hacia adentro, y `tests/test_architecture.py`
+falla si un módulo importa una capa que no le corresponde:
 
-```python
-# src/mlscraper/infrastructure/scrapers/nuevo_retailer/mi_scraper.py
-class MiScraper:
-    """Implementa ScraperPort via duck typing (Protocol)."""
-
-    def get_page_content(self, url):
-        ...
-
-    def scrape_product_list(self, domain, product_name, user_scraping_limit):
-        ...
-
-    def scrape_product_details(self, soup):
-        ...
-```
-
-2. **Registrar en el Container** — Agregar el retailer en `container.py`:
-
-```python
-@staticmethod
-def _create_scraper(retailer: str, notifier, config=None):
-    if retailer == 'mercadolibre':
-        from scrapers.mercadolibre.mercadolibre_scraper import MercadoLibreScraper
-        return MercadoLibreScraper(progress_notifier=notifier, config=config)
-    if retailer == 'nuevo_retailer':
-        from scrapers.nuevo_retailer.mi_scraper import MiScraper
-        return MiScraper(progress_notifier=notifier, config=config)
-    raise ValueError(f"Unknown retailer: {retailer}")
-```
-
-3. **Instanciar con el nuevo retailer:**
-
-```python
-services = Container.create_for_cli(retailer='nuevo_retailer')
-```
+- `inmuebles` y `domain` no importan ninguna otra capa ni librerías de red.
+- `application` usa solo `domain` e `inmuebles`.
+- `infrastructure` implementa los puertos; no conoce las interfaces.
+- `bootstrap` arma los casos de uso con sus adaptadores.
+- `interfaces` (CLI y dashboard) habla con `bootstrap` y `application`,
+  nunca con `infrastructure`.
 
 ## 🗺️ Roadmap
 
@@ -329,7 +300,7 @@ services = Container.create_for_cli(retailer='nuevo_retailer')
 # Encontrar y matar el proceso usando el puerto 5003
 lsof -ti:5003 | xargs kill -9
 
-# O cambiar el puerto en config.py
+# O cambiar el puerto en interfaces/dashboard/settings.py
 SERVER_CONFIG = {"port": 5004}
 ```
 

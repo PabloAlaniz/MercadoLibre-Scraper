@@ -6,15 +6,16 @@ This module provides the main scraping functionality for MercadoLibre across
 automatically detects and routes to specialized scrapers when needed.
 """
 
+import logging
+
 import requests
 from bs4 import BeautifulSoup
 
 from mlscraper.domain.entities import CarProductDetail, ProductDetail, ProductListing, PropertyProductDetail
-from mlscraper.infrastructure.log_config import get_logger
 from mlscraper.infrastructure.scrapers.mercadolibre.enums import ProductCategory
 from mlscraper.utils import format_filename, format_link_to_markdown
 
-logger = get_logger(__name__)
+logger = logging.getLogger(__name__)
 
 
 DEFAULT_CONFIG = {

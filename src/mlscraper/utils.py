@@ -6,11 +6,8 @@ presentation-specific functions belong in their respective packages.
 """
 
 import glob
-import logging
 import os
 import re
-
-logging.basicConfig(level=logging.DEBUG)
 
 
 def format_filename(product_name):

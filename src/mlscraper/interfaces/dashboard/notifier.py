@@ -1,4 +1,4 @@
-"""SocketIO adapter for ProgressNotifierPort."""
+"""Progress notifier of the dashboard: implements ProgressNotifierPort over SocketIO."""
 
 
 class SocketIOProgressNotifier:

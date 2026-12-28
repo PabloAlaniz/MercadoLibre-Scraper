@@ -1,9 +1,10 @@
 """Command-line interface for the MercadoLibre Scraper."""
-from mlscraper.container import Container
+from mlscraper.bootstrap import create_product_services, setup_logging
 
 
 def main():
-    services = Container.create_for_cli()
+    setup_logging()
+    services = create_product_services()
     domain = input("País (ar/mx/br): ").strip() or "ar"
     product = input("Producto: ").strip()
     if not product:

@@ -343,8 +343,22 @@ def test_requests_page_fetcher():
         RequestsPageFetcher(session=FakeSession(final_url=wall)).fetch("https://inmuebles.mercadolibre.com.ar/alquiler/")
 
 
+def test_fetch_failure_is_a_page_fetch_error():
+    import requests
+
+    from mlscraper.domain.ports import PageFetchError
+    from mlscraper.infrastructure.adapters.requests_page_fetcher import RequestsPageFetcher
+
+    class BrokenSession:
+        def get(self, url, **kwargs):
+            raise requests.ConnectionError("sin red")
+
+    with pytest.raises(PageFetchError, match="sin red"):
+        RequestsPageFetcher(session=BrokenSession()).fetch("https://inmuebles.mercadolibre.com.ar/alquiler/")
+
+
 def test_cli_and_composition_root(monkeypatch, capsys):
-    from mlscraper import properties_container
+    from mlscraper import bootstrap as properties_container
     from mlscraper.interfaces.cli import inmuebles as cli_inmuebles
 
     services = properties_container.create_property_services()

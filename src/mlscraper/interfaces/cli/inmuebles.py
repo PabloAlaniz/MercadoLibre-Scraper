@@ -15,9 +15,9 @@ import argparse
 import json
 import sys
 
-import requests
-
 from mlscraper.application.use_cases.search_properties import STOPPED_BLOCKED, STOPPED_PAGE_CAP
+from mlscraper.bootstrap import create_property_services
+from mlscraper.domain.ports import PageFetchError
 from mlscraper.inmuebles import (
     DEFAULT_PACE,
     BlockedError,
@@ -28,7 +28,6 @@ from mlscraper.inmuebles import (
     pace_profile,
     pace_profiles,
 )
-from mlscraper.properties_container import create_property_services
 
 EXIT_BLOCKED = 3
 
@@ -103,7 +102,7 @@ def main(argv=None) -> int:
     except BlockedError as error:
         print(f"error: {error}", file=sys.stderr)
         return EXIT_BLOCKED
-    except (InmueblesError, requests.RequestException) as error:
+    except (InmueblesError, PageFetchError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 1
     for listing in listings:

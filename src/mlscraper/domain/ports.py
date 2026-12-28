@@ -52,8 +52,13 @@ class ProductExporterPort(Protocol):
         ...
 
 
+class PageFetchError(Exception):
+    """The page could not be downloaded."""
+
+
 class PageFetcherPort(Protocol):
-    """Interface for downloading a public page."""
+    """Interface for downloading a public page. Raises PageFetchError when
+    the download fails."""
 
     def fetch(self, url: str) -> bytes:
         """Return the body of the page at `url`."""

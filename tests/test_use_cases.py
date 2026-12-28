@@ -1,8 +1,6 @@
 """Tests for application use cases and services."""
 from unittest.mock import Mock
 
-import pytest
-
 
 class TestSearchProductsUseCase:
     """Tests for SearchProductsUseCase."""
@@ -154,36 +152,26 @@ class TestPriceConversionService:
         assert service.get_exchange_rate() == 1200.0
 
 
-class TestContainerCreation:
-    """Tests for Container factory methods."""
+class TestBootstrap:
+    """Tests for the composition root."""
 
-    def test_create_for_cli(self):
-        from mlscraper.container import ApplicationServices, Container
+    def test_create_product_services(self):
+        from mlscraper.bootstrap import ProductServices, create_product_services
 
-        services = Container.create_for_cli()
+        services = create_product_services()
 
-        assert isinstance(services, ApplicationServices)
-        assert services.search_products is not None
-        assert services.get_product_details is not None
-        assert services.price_conversion is not None
-        assert services.presenter is not None
+        assert isinstance(services, ProductServices)
+        assert services.search_products.exporter is not None
+        assert services.get_product_details.scraper is services.search_products.scraper
+        assert services.price_conversion.exchange_rate_provider is services.exchange_rate
 
-    def test_create_for_api(self):
-        from mlscraper.container import ApplicationServices, Container
+    def test_create_product_services_without_export(self):
+        from mlscraper.bootstrap import create_product_services
 
-        services = Container.create_for_api()
+        assert create_product_services(export=False).search_products.exporter is None
 
-        assert isinstance(services, ApplicationServices)
-        assert services.search_products is not None
+    def test_create_product_services_with_notifier(self):
+        from mlscraper.bootstrap import create_product_services
 
-    def test_create_for_cli_with_retailer_param(self):
-        from mlscraper.container import Container
-
-        services = Container.create_for_cli(retailer='mercadolibre')
-        assert services.search_products is not None
-
-    def test_create_for_cli_unknown_retailer_raises(self):
-        from mlscraper.container import Container
-
-        with pytest.raises(ValueError, match="Unknown retailer"):
-            Container.create_for_cli(retailer='ebay')
+        notifier = object()
+        assert create_product_services(notifier=notifier).search_products.scraper.progress_notifier is notifier

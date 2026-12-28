@@ -1,14 +1,13 @@
 """Service for converting product prices between currencies."""
 from __future__ import annotations
 
+import logging
 from typing import TYPE_CHECKING
-
-from mlscraper.infrastructure.log_config import get_logger
 
 if TYPE_CHECKING:
     from mlscraper.domain.ports import ExchangeRatePort
 
-logger = get_logger(__name__)
+logger = logging.getLogger(__name__)
 
 
 class PriceConversionService:
