@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from mlscraper.shared.errors import BlockedError, InvalidQueryError, NoDataError, ScraperError
+from mlscraper.shared.errors import BlockedError, InvalidPaceError, InvalidQueryError, NoDataError, ScraperError
 from mlscraper.shared.records import Paging, Price, Record
 
 PAGE_SIZE = 48
@@ -29,10 +29,6 @@ InmueblesError = ScraperError
 
 class NotListingError(InmueblesError, ValueError):
     """El id o la URL no es de un aviso."""
-
-
-class InvalidPaceError(InmueblesError, ValueError):
-    """La política de ritmo no tiene sentido."""
 
 
 @dataclass
@@ -115,6 +111,7 @@ def pages_for(total: int) -> int:
 
 __all__ = [
     "BlockedError",
+    "InvalidPaceError",
     "InvalidQueryError",
     "NoDataError",
     "Paging",

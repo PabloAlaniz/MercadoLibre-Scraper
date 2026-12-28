@@ -16,24 +16,23 @@ ALLOWED = {
     "inmuebles": {"shared"},
     "productos": {"shared"},
     "domain": set(),
-    "utils": set(),
     "config": set(),
     "application": {"domain", "inmuebles", "productos", "shared"},
-    "infrastructure": {"domain", "inmuebles", "productos", "shared", "utils"},
-    "bootstrap": {"application", "config", "domain", "infrastructure", "inmuebles", "productos"},
-    "interfaces": {"application", "bootstrap", "domain", "inmuebles", "productos", "shared", "utils"},
+    "infrastructure": {"domain", "inmuebles", "productos", "shared"},
+    "bootstrap": {"application", "config", "domain", "infrastructure", "inmuebles", "productos", "shared"},
+    "interfaces": {"application", "bootstrap", "domain", "inmuebles", "productos", "shared"},
 }
 
 # third-party libraries each layer may not import
-OUTER_LIBRARIES = {"requests", "flask", "flask_socketio", "dash", "dash_bootstrap_components", "plotly", "pandas"}
+OUTER_LIBRARIES = {"requests", "flask", "dash", "dash_bootstrap_components", "plotly", "pandas"}
 FORBIDDEN_LIBRARIES = {
     "shared": OUTER_LIBRARIES | {"bs4"},
     "inmuebles": OUTER_LIBRARIES,
     "productos": OUTER_LIBRARIES,
     "domain": OUTER_LIBRARIES | {"bs4"},
     "application": OUTER_LIBRARIES | {"bs4"},
-    "infrastructure": {"flask", "flask_socketio", "dash", "dash_bootstrap_components", "plotly"},
-    "bootstrap": {"flask", "flask_socketio", "dash", "dash_bootstrap_components", "plotly"},
+    "infrastructure": {"flask", "dash", "dash_bootstrap_components", "plotly"},
+    "bootstrap": {"flask", "dash", "dash_bootstrap_components", "plotly"},
 }
 
 

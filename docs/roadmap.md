@@ -16,13 +16,16 @@
   el país.
 - Detección de bloqueos y política de ritmo configurable, con reintentos.
 - CLI `ml-inmuebles`.
+- El recorrido de páginas, el ritmo y los errores son comunes a inmuebles y
+  productos (`mlscraper.shared` y los servicios de aplicación).
 
-### Productos y autos (código anterior)
+### Productos y vehículos
 
-- Scraper de productos generales con paginación, y detalle de autos (año y
-  kilómetros).
-- Dashboard web con Dash y CLI interactiva.
-- Exportación a CSV y conversión USD ↔ ARS con DolarAPI.
+- Núcleo `mlscraper.productos`: gramática de URLs, resultados y fichas, con
+  lectura por capas.
+- CLI `ml-productos` y dashboard web sobre ese núcleo, con el mismo ritmo de
+  pedidos que inmuebles.
+- Exportación a CSV y precios en pesos y dólares con DolarAPI.
 
 ## En curso: ordenar el repositorio
 
@@ -40,12 +43,7 @@ tiene estructura. Se ordena en cinco pasos, un PR cada uno:
    puros con fixtures, entidades tipadas y el mismo fetcher con ritmo.
 5. **Dashboard nuevo**, para todo lo que el proyecto soporta.
 
-### Avance del paso 4
-
-- Hecho: módulo compartido entre los dos núcleos y `mlscraper.productos` con
-  la gramática de URLs, el parser de resultados y los tres parsers de fichas
-  (estado embebido, JSON-LD y HTML) de productos y vehículos.
-- Sigue: casos de uso con ritmo, la CLI y el borrado del scraper anterior.
+Hechos los pasos 1 a 4. Falta el 5.
 
 ## Pendiente de productos y vehículos
 

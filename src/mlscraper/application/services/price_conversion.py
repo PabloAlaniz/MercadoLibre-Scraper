@@ -1,52 +1,37 @@
-"""Service for converting product prices between currencies."""
+"""Service: express a price in pesos and in dollars."""
 from __future__ import annotations
 
-import logging
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from mlscraper.domain.ports import ExchangeRatePort
+    from mlscraper.shared.records import Price
 
-logger = logging.getLogger(__name__)
+ARS, USD = "ARS", "USD"
 
 
 class PriceConversionService:
-    """Converts product prices using an injected exchange rate provider."""
+    """Converts with the rate of an injected provider, asked once."""
 
     def __init__(self, exchange_rate_provider: ExchangeRatePort):
         self.exchange_rate_provider = exchange_rate_provider
+        self._rate: float | None = None
+        self._asked = False
 
-    def get_exchange_rate(self):
-        return self.exchange_rate_provider.get_usd_to_ars_rate()
+    def rate(self) -> float | None:
+        """Pesos per dollar, or None when the provider has no rate."""
+        if not self._asked:
+            rate = self.exchange_rate_provider.get_usd_to_ars_rate()
+            self._rate = rate if isinstance(rate, (int, float)) and rate > 0 else None
+            self._asked = True
+        return self._rate
 
-    def convert_prices(self, products: list[dict]) -> list[dict]:
-        """Add price_pesos and price_usd fields to each product dict.
-
-        Returns the same list with added fields. Products without a 'price'
-        key are left unchanged.
-        """
-        rate = self.exchange_rate_provider.get_usd_to_ars_rate()
-        if rate is None:
-            logger.error("No se pudo obtener la tasa de cambio USD para la conversión.")
-            return products
-
-        logger.info(f"Tasa de cambio obtenida: {rate}")
-
-        for product in products:
-            price_str = str(product.get('price', ''))
-            if not price_str:
-                continue
-
-            try:
-                if "U$S" in price_str:
-                    number = float(price_str.replace("U$S", "").replace(".", "").strip())
-                    product['price_pesos'] = number * rate
-                    product['price_usd'] = number
-                else:
-                    number = float(price_str.replace("$", "").replace(".", "").strip())
-                    product['price_pesos'] = number
-                    product['price_usd'] = round(number / rate)
-            except (ValueError, ZeroDivisionError):
-                continue
-
-        return products
+    def both(self, price: Price | None) -> tuple[float | None, float | None]:
+        """(pesos, dollars) of a price. The side that needs the rate is None
+        when there is none; both are None for a price in another currency."""
+        if price is None or price.currency not in (ARS, USD):
+            return None, None
+        rate = self.rate()
+        if price.currency == ARS:
+            return price.amount, round(price.amount / rate, 2) if rate else None
+        return round(price.amount * rate, 2) if rate else None, price.amount

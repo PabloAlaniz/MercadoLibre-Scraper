@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, replace
 
-from mlscraper.inmuebles.model import InvalidPaceError
+from mlscraper.shared.errors import InvalidPaceError
 
 PACE_OFF = "off"
 PACE_FAST = "rapido"

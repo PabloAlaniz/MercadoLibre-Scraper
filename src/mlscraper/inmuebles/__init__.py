@@ -22,7 +22,6 @@ from mlscraper.inmuebles.model import (
     Paging,
     Price,
 )
-from mlscraper.inmuebles.pace import DEFAULT_PACE, Pace, pace_profile, pace_profiles
 from mlscraper.inmuebles.ports import DetailParser, ListingPageParser
 from mlscraper.inmuebles.urls import (
     Count,
@@ -39,6 +38,7 @@ from mlscraper.inmuebles.urls import (
     search_url,
     search_url_with_sort,
 )
+from mlscraper.shared.pace import DEFAULT_PACE, Pace, pace_profile, pace_profiles
 
 __all__ = [
     "DEFAULT_PACE",
