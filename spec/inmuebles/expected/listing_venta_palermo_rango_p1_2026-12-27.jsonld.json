@@ -1,0 +1,874 @@
+{
+  "listings": [
+    {
+      "id": "MLA4363605296",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-4363605296-venta-departamento-palermo-2-ambientes-amoblado-y-reciclado-gascon-al-1100-_JM",
+      "title": "Venta | Departamento | Palermo | 2 Ambientes Amoblado Y Reciclado | Gascón Al 1100",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 115000,
+        "currency": "USD"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_851098-MLA124304159679_122026-C.jpg"
+      ]
+    },
+    {
+      "id": "MLA4375041828",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-4375041828-venta-departamento-monoambiente-apto-credito-palermo-_JM",
+      "title": "Venta. Departamento. Monoambiente. Apto Credito. Palermo",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 118000,
+        "currency": "USD"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_624918-MLA122564029482_122026-C.jpg"
+      ]
+    },
+    {
+      "id": "MLA4369729364",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-4369729364-departamento-en-palermo-_JM",
+      "title": "Departamento En Palermo",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 109000,
+        "currency": "USD"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_920316-MLA124373212673_122026-C.jpg"
+      ]
+    },
+    {
+      "id": "MLA4080305572",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-4080305572-venta-depto-palermo-botanico-dos-ambientes-en-piso-alto-muy-luminoso-apto-credito-_JM",
+      "title": "Venta Depto Palermo Botánico Dos Ambientes En Piso Alto, Muy Luminoso - Apto Credito",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 110000,
+        "currency": "USD"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_705708-MLA118800405532_102026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA3309633350",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-3309633350-venta-i-monoambiente-amoblado-i-palermo-i-full-amenities-i-seguridad-_JM",
+      "title": "Venta I Monoambiente Amoblado I Palermo I Full Amenities I Seguridad",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 115000,
+        "currency": "USD"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_768920-MLA110642617154_052026-C.jpg"
+      ]
+    },
+    {
+      "id": "MLA3183795678",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-3183795678-departamento-palermo-_JM",
+      "title": "Departamento - Palermo",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 119255,
+        "currency": "USD"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_796025-MLA109510958990_042026-C.jpg"
+      ]
+    },
+    {
+      "id": "MLA1916867071",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-1916867071-venta-monoambiente-con-balcon-en-palermo-_JM",
+      "title": "Venta Monoambiente Con Balcón En Palermo",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 110000,
+        "currency": "USD"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_925151-MLA115014100549_072026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA2370895325",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-2370895325-venta-depto-monoambiente-balcon-amenities-palermo-_JM",
+      "title": "Venta. Depto. Monoambiente. Balcón. Amenities. Palermo.",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 100000,
+        "currency": "USD"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_614179-MLA123547123151_122026-C.jpg"
+      ]
+    },
+    {
+      "id": "MLA4291679012",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-4291679012-venta-2-ambientes-luminoso-excelente-ubicacion-en-palermo-_JM",
+      "title": "Venta 2 Ambientes Luminoso Excelente Ubicación En Palermo!",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 108000,
+        "currency": "USD"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_705160-MLA121584763730_122026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA3488297454",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-3488297454-departamento-palermo-_JM",
+      "title": "Departamento - Palermo",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 109299,
+        "currency": "USD"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_875393-MLA112363088598_062026-C.jpg"
+      ]
+    },
+    {
+      "id": "MLA2292856207",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-2292856207-venta-monoamb-cbalcon-terraza-y-parrilla-palermo-_JM",
+      "title": "Venta Monoamb C/balcón Terraza Y Parrilla-palermo",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 120000,
+        "currency": "USD"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_936888-MLA121635870917_112026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA4035671368",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-4035671368-venta-monomabiente-amplio-con-balcon-en-palermo-_JM",
+      "title": "Venta Monomabiente Amplio Con Balcón En Palermo",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 102000,
+        "currency": "USD"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_676308-MLA118854885813_102026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA2408644123",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-2408644123-departamento-en-pozo-en-palermo-entrega-2028-_JM",
+      "title": "Departamento En Pozo, En Palermo, Entrega 2028",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 111900,
+        "currency": "USD"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_930827-MLA124121827837_122026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA4334684012",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-4334684012-venta-monoamb-divisible-al-frente-apto-profesional-_JM",
+      "title": "Venta Monoamb Divisible Al Frente Apto Profesional",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 105000,
+        "currency": "USD"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_708456-MLA122149405432_122026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA1972683835",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-1972683835-venta-monoambiente-con-balcon-al-contrafrente-cochera-palermo-_JM",
+      "title": "Venta Monoambiente Con Balcón Al Contrafrente. Cochera. Palermo",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 110000,
+        "currency": "USD"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_874263-MLA114543327094_082026-C.jpg"
+      ]
+    },
+    {
+      "id": "MLA4039879804",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-4039879804-venta-departamento-palermo-monoambiente-divisible-al-frente-con-balcon-_JM",
+      "title": "Venta Departamento Palermo Monoambiente Divisible Al Frente Con Balcon",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 109500,
+        "currency": "USD"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_722642-MLA117319700332_102026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA2265461081",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-2265461081-venta-monoambiente-de-diseno-con-balcon-palermo-_JM",
+      "title": "Venta Monoambiente De Diseño Con Balcon Palermo",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 115000,
+        "currency": "USD"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_917520-MLA119191718682_112026-C.jpg"
+      ]
+    },
+    {
+      "id": "MLA2377251657",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-2377251657-venta-monoambiente-en-l-con-balcon-corrido-en-palermo-en-excelente-ubicacion-_JM",
+      "title": "Venta Monoambiente En L Con Balcón Corrido, En Palermo, En Excelente Ubicación",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 105000,
+        "currency": "USD"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_711822-MLA123673679711_122026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA4223455584",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-4223455584-venta-dpto-2-amb-balcon-lavadero-palermo-_JM",
+      "title": "Venta Dpto 2 Amb Balcon Lavadero Palermo",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 120000,
+        "currency": "USD"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_625167-MLA120260049288_112026-C.jpg"
+      ]
+    },
+    {
+      "id": "MLA3995504954",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-3995504954-departamento-venta-2-ambientes-palermo-con-balcon-amenities-_JM",
+      "title": "Departamento Venta 2 Ambientes Palermo Con Balcón Amenities",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 115000,
+        "currency": "USD"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_849588-MLA116713347286_092026-C.jpg"
+      ]
+    },
+    {
+      "id": "MLA2343851911",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-2343851911-departamento-2-ambientes-con-dos-patios-en-palermo-zona-shopping-_JM",
+      "title": "Departamento 2 Ambientes Con Dos Patios En Palermo, Zona Shopping.",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 115000,
+        "currency": "USD"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_730082-MLA122964781681_122026-C.jpg"
+      ]
+    },
+    {
+      "id": "MLA4315256370",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-4315256370-venta-departamento-2-ambientes-en-palermo-_JM",
+      "title": "Venta Departamento 2 Ambientes En Palermo",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 109900,
+        "currency": "USD"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_912226-MLA123759463159_122026-C.jpg"
+      ]
+    },
+    {
+      "id": "MLA4277047446",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-4277047446-venta-departamento-2-ambientes-reciclado-a-nuevo-con-gran-balcon-palermo-_JM",
+      "title": "Venta Departamento 2 Ambientes Reciclado A Nuevo Con Gran Balcón Palermo",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 115000,
+        "currency": "USD"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_704166-MLA121336132644_122026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA1827608341",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-1827608341-departamento-en-palermo-_JM",
+      "title": "Departamento En Palermo",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 102000,
+        "currency": "USD"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_983197-MLA111867047062_062026-C.jpg"
+      ]
+    },
+    {
+      "id": "MLA4204451510",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-4204451510-departamento-en-venta-2-ambientes-buen-estado-edificio-de-categoria-_JM",
+      "title": "Departamento En Venta, 2 Ambientes, Buen Estado, Edificio De Categoría.",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 105000,
+        "currency": "USD"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_916054-MLA119933182076_112026-C.jpg"
+      ]
+    },
+    {
+      "id": "MLA2190496469",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-2190496469-departamento-en-palermo-_JM",
+      "title": "Departamento En Palermo",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 118000,
+        "currency": "USD"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_658504-MLA119345885917_102026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA2361540147",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-2361540147-venta-departamento-3-ambientes-palermo-_JM",
+      "title": "Venta Departamento 3 Ambientes Palermo",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 115000,
+        "currency": "USD"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_819066-MLA123368599139_122026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA2345302879",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-2345302879-venta-departamento-monoambiente-impecable-amoblado-y-equipado-amenities-plermo-_JM",
+      "title": "Venta Departamento Monoambiente Impecable Amoblado Y Equipado Amenities Pälermo",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 100000,
+        "currency": "USD"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_818069-MLA121202573232_122026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA4246440540",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-4246440540-oppel-departamento-en-venta-palermo-capital-federal-cod-34211-_JM",
+      "title": "Oppel | Departamento En Venta | Palermo Capital Federal | Cod: 34211",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 116000,
+        "currency": "USD"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_770318-MLA118614296475_102026-C.jpg"
+      ]
+    },
+    {
+      "id": "MLA2359540815",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-2359540815-departamento-en-venta-palermo-2-ambientes-_JM",
+      "title": "Departamento En Venta Palermo 2 Ambientes",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 120000,
+        "currency": "USD"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_959815-MLA123321266897_122026-C.jpg"
+      ]
+    },
+    {
+      "id": "MLA2337985767",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-2337985767-oppel-departamento-en-venta-palermo-capital-federal-cod-33601-_JM",
+      "title": "Oppel | Departamento En Venta | Palermo Capital Federal | Cod: 33601",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 109000,
+        "currency": "USD"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_826211-MLA91158844711_082025-I.webp"
+      ]
+    },
+    {
+      "id": "MLA2337950195",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-2337950195-oppel-departamento-en-venta-palermo-capital-federal-cod-33600-_JM",
+      "title": "Oppel | Departamento En Venta | Palermo Capital Federal | Cod: 33600",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 111000,
+        "currency": "USD"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_975854-MLA90769642250_082025-I.webp"
+      ]
+    },
+    {
+      "id": "MLA4014769244",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-4014769244-departamento-monoambiente-en-venta-en-palermo-_JM",
+      "title": "Departamento Monoambiente En Venta En Palermo",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 115800,
+        "currency": "USD"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_915301-MLA118520551887_092026-C.jpg"
+      ]
+    },
+    {
+      "id": "MLA4307625906",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-4307625906-departamento-monoambiente-en-venta-en-palermo-capital-federal-buenos-aires-_JM",
+      "title": "Departamento Monoambiente En Venta En Palermo, Capital Federal, Buenos Aires",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 120000,
+        "currency": "USD"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_934415-MLA121815244354_122026-C.jpg"
+      ]
+    },
+    {
+      "id": "MLA4205324758",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-4205324758-departamento-monoambiente-en-venta-en-palermo-capital-federal-buenos-aires-_JM",
+      "title": "Departamento Monoambiente En Venta En Palermo, Capital Federal, Buenos Aires",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 100000,
+        "currency": "USD"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_676636-MLA119944091410_112026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA2329012469",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-2329012469-monoambiente-con-balcon-en-nice-cordoba-palermo-en-venta-_JM",
+      "title": "Monoambiente Con Balcon En Nice Cordoba Palermo En Venta",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 112995,
+        "currency": "USD"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_884115-MLA120803443028_112026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA2381139027",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-2381139027-departamento-monoambiente-en-venta-en-palermo-_JM",
+      "title": "Departamento Monoambiente En Venta En Palermo",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 104434,
+        "currency": "USD"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_622138-MLA121898251252_122026-C.jpg"
+      ]
+    },
+    {
+      "id": "MLA4033113584",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-4033113584-venta-monoambiente-al-frente-nice-cordoba-amenities-varias-unidades-disponibles-_JM",
+      "title": "Venta Monoambiente Al Frente Nice Cordoba Amenities - Varias Unidades Disponibles",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 111000,
+        "currency": "USD"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_646234-MLA118820042153_102026-C.jpg"
+      ]
+    },
+    {
+      "id": "MLA4316743158",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-4316743158-monoambiente-divisible-en-palermo-_JM",
+      "title": "Monoambiente Divisible En Palermo",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 105000,
+        "currency": "USD"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_635207-MLA121948921732_122026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA4131935390",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-4131935390-departamento-monoambiente-en-venta-en-palermo-capital-federal-buenos-aires-_JM",
+      "title": "Departamento Monoambiente En Venta En Palermo, Capital Federal, Buenos Aires",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 115000,
+        "currency": "USD"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_878954-MLA120304219961_102026-C.jpg"
+      ]
+    },
+    {
+      "id": "MLA2328919025",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-2328919025-monoambiente-con-balcon-en-nice-cordoba-palermo-en-venta-_JM",
+      "title": "Monoambiente Con Balcon En Nice Cordoba Palermo En Venta",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 114204,
+        "currency": "USD"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_792652-MLA120801219840_112026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA4187761144",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-4187761144-venta-departamento-2-ambientes-al-frente-en-palermo-muy-luminoso-y-orientacion-norte-_JM",
+      "title": "Venta Departamento 2 Ambientes Al Frente En Palermo Muy Luminoso Y Orientación Norte",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 109000,
+        "currency": "USD"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_985427-MLA121283234955_112026-C.jpg"
+      ]
+    },
+    {
+      "id": "MLA2284668827",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-2284668827-departamentos-venta-palermo-_JM",
+      "title": "Departamentos Venta Palermo",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 105000,
+        "currency": "USD"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_760074-MLA119668452856_112026-C.jpg"
+      ]
+    },
+    {
+      "id": "MLA4155007296",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-4155007296-venta-departamento-2-ambientes-en-palermo-_JM",
+      "title": "Venta Departamento 2 Ambientes En Palermo",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 109000,
+        "currency": "USD"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_808635-MLA119030146790_112026-C.jpg"
+      ]
+    },
+    {
+      "id": "MLA4160361668",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-4160361668-departamento-en-palermo-_JM",
+      "title": "Departamento En Palermo",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 109000,
+        "currency": "USD"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_604917-MLA120804696077_112026-C.jpg"
+      ]
+    },
+    {
+      "id": "MLA2295387949",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-2295387949-departamento-apto-creditoalquiler-temporal-_JM",
+      "title": "Departamento Apto Credito/alquiler Temporal",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 110000,
+        "currency": "USD"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_914281-MLA119948508828_112026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA1384474209",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-1384474209-v-palermo-_JM",
+      "title": "V. Palermo",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 113000,
+        "currency": "USD"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_872128-MLA110069605450_042026-I.webp"
+      ]
+    },
+    {
+      "id": "MLA3373695364",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-3373695364-guemes-4527-palermo-_JM",
+      "title": "Güemes 4527 - Palermo",
+      "development": false,
+      "parser": "jsonld",
+      "price": {
+        "amount": 105000,
+        "currency": "USD"
+      },
+      "location": {
+        "city": "Capital Federal",
+        "state": "Capital Federal"
+      },
+      "photos": [
+        "https://http2.mlstatic.com/D_813945-MLA113586249682_072026-C.jpg"
+      ]
+    }
+  ],
+  "paging": {
+    "total": 490,
+    "pages": 11,
+    "page": 1
+  },
+  "parser": "jsonld"
+}

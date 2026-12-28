@@ -1,0 +1,29 @@
+{
+  "fixtures": [
+    {
+      "file": "listing_venta_palermo_rango_p1_2026-12-27.html.gz",
+      "kind": "listing",
+      "url": "https://inmuebles.mercadolibre.com.ar/departamentos/venta/capital-federal/palermo/_PriceRange_100000USD-120000USD_NoIndex_True"
+    },
+    {
+      "file": "listing_alquiler_palermo_p2_2026-12-27.html.gz",
+      "kind": "listing",
+      "url": "https://inmuebles.mercadolibre.com.ar/departamentos/alquiler/capital-federal/palermo/_Desde_49_OrderId_PRICE_NoIndex_True"
+    },
+    {
+      "file": "detail_MLA2293165695_2026-12-27.html.gz",
+      "kind": "detail",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-2293165695-departamento-en-alquiler-5-ambientes-doble-cochera-baulera-palermo-_JM"
+    },
+    {
+      "file": "sin_datos.html",
+      "kind": "listing",
+      "url": "https://inmuebles.mercadolibre.com.ar/departamentos/alquiler/capital-federal/palermo/"
+    },
+    {
+      "file": "sin_datos.html",
+      "kind": "detail",
+      "url": "https://departamento.mercadolibre.com.ar/MLA-2293165695-x-_JM"
+    }
+  ]
+}

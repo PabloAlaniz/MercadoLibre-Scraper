@@ -1,0 +1,272 @@
+# Especificación: inmuebles de MercadoLibre
+
+> Estado: **aprobada el 27/12/2026**. Todavía no hay código que la implemente.
+> Relevada contra el sitio el 27/12/2026 (Argentina, `mercadolibre.com.ar`).
+
+Este documento define qué sabe hacer el núcleo de inmuebles y qué resultado
+tiene que dar. Hay dos implementaciones del mismo núcleo, una en Go y otra en
+Python, y las dos se prueban contra los mismos archivos.
+
+## 1. Alcance
+
+- Avisos de inmuebles de MercadoLibre Argentina: búsquedas y fichas.
+- Solo páginas HTML públicas. No se usa la API, ni login, ni cuentas.
+- No se leen datos de contacto del anunciante (teléfonos, WhatsApp, emails).
+- Queda afuera por ahora: autos, productos generales y otros países. El
+  diseño les deja lugar (ver 2.3).
+
+## 2. Arquitectura
+
+Vale igual para Go y para Python.
+
+### 2.1 Capas
+
+Las dependencias apuntan hacia adentro: cada capa conoce solo a las de más
+abajo en esta lista.
+
+1. **Dominio**: los datos (`Listing`, `Price`, `Location`, `Features`,
+   `Paging`, `Query`) y sus reglas. No importa nada de afuera.
+2. **Casos de uso**: funciones puras sobre el dominio.
+   - armar la URL de una búsqueda;
+   - reconocer la URL de una ficha y sacar su id;
+   - leer una página de resultados (bytes → avisos + paginación);
+   - leer una ficha (bytes → aviso).
+3. **Parsers**: cada uno sabe leer una página de una sola manera y cumple una
+   interfaz chica (`ListingPageParser`, `DetailParser`).
+4. **Adaptadores** (solo Python, y solo fuera del núcleo): pedidos HTTP,
+   exportar a CSV, dashboard, cotización del dólar.
+
+### 2.2 El núcleo no usa la red
+
+Leer una página recibe bytes y devuelve datos. Bajar la página, esperar entre
+pedidos, reintentar y detectar bloqueos es trabajo de quien usa el núcleo: en
+Python, un adaptador HTTP de este repo; en portero, sus propios fetchers. Así
+el núcleo se prueba sin red y cada consumidor conserva su política de pedidos.
+
+### 2.3 Principios
+
+- **Responsabilidad única**: armar URLs, leer listados y leer fichas son
+  piezas separadas; cada parser lee un solo formato.
+- **Abierto/cerrado**: sumar un parser es agregarlo a la cadena; sumar una
+  vertical (autos) es un paquete nuevo al lado de `inmuebles`. Nada de lo
+  existente se modifica.
+- **Sustitución**: todos los parsers de listado devuelven el mismo tipo y
+  cumplen las mismas garantías (sección 6), así la cadena no distingue cuál
+  respondió.
+- **Interfaces chicas**: quien solo arma URLs no depende de los parsers.
+- **Inversión de dependencias**: los casos de uso dependen de las interfaces
+  de parser, no de un parser concreto; la cadena se arma en la raíz de
+  composición.
+
+### 2.4 Lectura por capas con respaldo
+
+Cada página se lee con una cadena de parsers, del más completo al más simple.
+Si uno no encuentra sus datos, se prueba el siguiente. El resultado dice qué
+parser respondió y si fue un respaldo: es la primera señal de que el sitio
+cambió.
+
+Listado:
+
+1. `state`: el JSON embebido en la página (`_n.ctx.r`). Trae los 48 avisos
+   con id, URL, precio, moneda, características, ubicación, foto y la
+   paginación. **Verificado.**
+2. `jsonld`: el bloque `application/ld+json` con `@graph` de
+   `RealEstateListing`. Trae título, precio, moneda, URL, foto y ciudad; no
+   trae ambientes ni superficie. **Verificado.**
+3. `html`: las tarjetas del HTML (`li.ui-search-layout__item`), como hace hoy
+   el scraper en Python. **Presente en la página; campos a relevar.**
+
+Ficha:
+
+1. `state`: el JSON embebido de la ficha: precio, características, ubicación
+   con coordenadas, anunciante, galería y descripción. **Verificado.**
+2. `jsonld`: el bloque `Product` (título, precio, moneda, id, foto).
+   **Verificado.**
+3. `html`: título, subtítulo, descripción, tabla de características y
+   coordenadas. **Verificado.**
+
+Los parsers de una ficha se complementan: lo que no trae uno se completa con
+el siguiente.
+
+## 3. Organización del repositorio
+
+```text
+spec/inmuebles/
+  fixtures/        páginas reales guardadas (.html.gz) y una página sin datos
+  fixtures.json    qué es cada fixture (listado o ficha) y su URL
+  expected/        el resultado esperado de cada fixture, por parser
+  urls.json        búsquedas y fichas con la URL o el id que les corresponde
+  locations.json   ubicaciones conocidas (hoy: Capital Federal y sus barrios)
+go/                módulo Go `github.com/pabloalaniz/mercadolibre-scraper/go`: el núcleo, sin red
+(raíz)             el código Python actual; se reorganiza en la fase de paridad
+docs/
+```
+
+El código y los archivos de `spec/` usan nombres en inglés; la documentación
+va en español.
+
+## 4. Gramática de URLs
+
+### 4.1 Hosts
+
+- Búsquedas: `inmuebles.mercadolibre.com.ar`.
+- Fichas: el host del tipo de inmueble (`departamento.`, `casa.`, `ph.`…).
+  Cualquier subdominio de `mercadolibre.com.ar` es del sitio.
+
+### 4.2 Búsqueda
+
+```text
+https://inmuebles.mercadolibre.com.ar/{tipo}/{operación}/{dormitorios}/{ambientes}/{ubicación}/{sufijo}
+```
+
+Todos los segmentos menos la operación son opcionales, en ese orden.
+
+- **Tipo**: `departamentos`, `casas`, `ph`, `terrenos-lotes`, `oficinas`.
+  Verificados `departamentos`, `terrenos-lotes` y `oficinas`; el resto, a
+  verificar.
+- **Operación**: `venta`, `alquiler`, `alquiler-temporario`.
+- **Dormitorios**: `sin-dormitorios`, `1-dormitorio`, `2-dormitorios`,
+  `3-dormitorios`, `mas-de-4-dormitorios`.
+- **Ambientes**: `1-ambiente`, `2-ambientes`, `3-ambientes`,
+  `mas-de-3-ambientes`.
+- **Ubicación**: jerárquica, `capital-federal/palermo`. La lista de barrios
+  de CABA (62) sale de los filtros de la página. Otras provincias, a relevar.
+- **Sufijo**: filtros pegados, en este orden, cerrados con `_NoIndex_True`:
+  - página: `_Desde_{n}`, con n = (página − 1) × 48 + 1;
+  - orden: `_OrderId_PRICE` (menor precio) o `_OrderId_PRICE*DESC`;
+  - precio: `_PriceRange_{mín}{moneda}-{máx}{moneda}`, moneda `ARS` o `USD`.
+
+Ejemplo:
+
+```text
+/departamentos/venta/2-ambientes/capital-federal/palermo/_Desde_49_OrderId_PRICE_PriceRange_100000USD-120000USD_NoIndex_True
+```
+
+Hechos verificados:
+
+- Cada página trae 48 avisos.
+- El filtro de precio convierte entre monedas: un rango en pesos trae también
+  avisos publicados en dólares.
+- No existe orden por fecha de publicación (solo relevancia y precio).
+
+### 4.3 Ficha
+
+```text
+https://{tipo}.mercadolibre.com.ar/MLA-{número}-{slug}-_JM
+```
+
+- El id del aviso es `MLA{número}`.
+- Con solo el id alcanza: `https://inmueble.mercadolibre.com.ar/MLA-{número}-_JM`
+  devuelve la ficha.
+- Una URL es una ficha solo si esa es su ruta completa; el id en la query o
+  en otra parte de la ruta no cuenta.
+
+## 5. Modelo de datos
+
+Es el formato de los archivos de `spec/inmuebles/expected/`. Los campos sin
+dato no aparecen (salvo `development`, que siempre está).
+
+Aviso:
+
+- `id`: `MLA` y el número.
+- `url`: la ficha, sin query ni fragmento.
+- `title`.
+- `property_type`: el tipo con el nombre que usa la URL de búsqueda
+  (`departamentos`, `casas`, `ph`, `terrenos-lotes`, `oficinas`); si no es
+  uno conocido, la palabra del sitio en minúsculas.
+- `operation`: `venta`, `alquiler` o `alquiler-temporario`.
+- `development`: verdadero si es un emprendimiento.
+- `price` y `expenses`: `{ "amount": número, "currency": "ARS" | "USD" }`.
+- `features`: `total_area_m2`, `covered_area_m2`, `rooms`, `bedrooms`,
+  `bathrooms`, `parking_spaces`, `age_years` y `other` (el resto de la tabla,
+  tal como lo nombra el sitio).
+- `amenities`: las características con valor «Sí», ordenadas alfabéticamente.
+  Las que dicen «No» se descartan.
+- `location`: `address`, `neighborhood`, `city`, `state`, `text` (el texto
+  original), `lat`, `lon`.
+- `seller`: nombre del anunciante. Solo sale de la ficha: en la tarjeta del
+  listado ese lugar a veces trae una etiqueta («Excelente atención») y no un
+  nombre.
+- `photos`: URLs `https` de las fotos, en el orden de la galería.
+- `description`: texto plano, una línea por párrafo.
+- `parser`: `state`, `jsonld` o `html`.
+
+Reglas de lectura:
+
+- **Números**: «1.200» es 1200 y «45,5» es 45.5.
+- **Ubicación en la tarjeta** («Gascon Al 1100, Palermo, Capital Federal»):
+  la última parte es la ciudad, la anterior el barrio y el resto la dirección.
+- **Ubicación en la ficha** («Libertador Al 2100, Palermo, Capital Federal,
+  Capital Federal»): termina en ciudad y provincia.
+- **Antigüedad**: «45 años» es 45 y «A estrenar» es 0.
+- **Fotos**: `https://http2.mlstatic.com/D_NQ_NP_{id de la foto}-O.webp`.
+
+Página de resultados:
+
+```json
+{
+  "listings": [],
+  "paging": { "total": 1157, "pages": 25, "page": 2 },
+  "parser": "state",
+  "fallback": false
+}
+```
+
+Cuando ningún parser encuentra datos, el resultado esperado es
+`{ "error": "no_data" }`.
+
+## 6. Garantías
+
+Las cumple cualquier parser y las verifican los tests de los dos lenguajes.
+
+- Cada aviso tiene `id` y `url`, y el id que se saca de la URL es el mismo.
+- No hay ids repetidos en una página.
+- La paginación informa el total; es 0 solo si la búsqueda no tiene
+  resultados.
+- Una página sin datos reconocibles da el error «sin datos», nunca una página
+  vacía ni un fallo no controlado.
+- Una búsqueda que el sitio no puede expresar da el error «búsqueda
+  inválida»; no se ignora el filtro en silencio.
+- Leer la misma página dos veces da el mismo resultado.
+
+## 7. Pruebas compartidas
+
+- `fixtures/`: tres páginas reales del 27/12/2026 (dos listados y una ficha)
+  y `sin_datos.html`, escrita a mano.
+- `expected/{fixture}.{parser}.json`: lo que tiene que devolver cada parser
+  por separado, y `{fixture}.chain.json`: lo que devuelve la cadena completa.
+  En la ficha, la cadena completa cada campo con el primer parser que lo trae.
+- `urls.json`: búsquedas válidas con su URL, búsquedas inválidas con el
+  motivo, fichas con su id, ids con su URL y URLs que no son fichas.
+- Go y Python recorren esos archivos; un cambio de comportamiento se hace
+  primero ahí y después en las dos implementaciones.
+
+Los archivos de `expected/` se escribieron una vez con un script descartable
+y se revisaron cruzando parsers: en los dos listados, `state` y `jsonld` dan
+los mismos 48 ids, precios y paginación; en la ficha, `state` y `html` dan el
+mismo título, descripción, características, comodidades y expensas.
+
+## 8. Repositorio público
+
+- Los fixtures son páginas públicas de terceros: se guardan las mínimas
+  necesarias y se les quitan las claves que el sitio embebe (por ejemplo, la
+  de mapas).
+- Nada de credenciales, tokens ni datos personales en código, fixtures,
+  commits o issues.
+- A los fixtures se les quitan también los identificadores de sesión y de
+  seguimiento que el sitio pone en cada respuesta.
+
+## 9. Decisiones tomadas
+
+1. **Módulo Go**: `github.com/pabloalaniz/mercadolibre-scraper/go`.
+2. **Idioma**: código y archivos de `spec/` en inglés; documentación en español.
+3. **Python**: queda en la raíz hasta la fase de paridad.
+4. **Ubicaciones**: se arranca con Capital Federal y sus barrios.
+5. **Parser `html` del listado**: después de `state` y `jsonld`.
+6. **Licencia**: MIT, en el archivo `LICENSE`.
+
+## 10. Pendiente de relevar
+
+- Los tipos `casas` y `ph` en la URL de búsqueda (se asumen; falta probarlos).
+- Los campos de la tarjeta HTML del listado, para el tercer parser.
+- Ubicaciones fuera de Capital Federal.

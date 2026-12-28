@@ -1,0 +1,14 @@
+{
+  "id": "MLA2293165695",
+  "url": "https://departamento.mercadolibre.com.ar/MLA-2293165695-departamento-en-alquiler-5-ambientes-doble-cochera-baulera-palermo-_JM",
+  "title": "Departamento En Alquiler - 5 Ambientes - Doble Cochera - Baulera - Palermo",
+  "parser": "jsonld",
+  "price": {
+    "amount": 4000,
+    "currency": "USD"
+  },
+  "photos": [
+    "https://http2.mlstatic.com/D_NQ_NP_788362-MLA119904046356_112026-O.webp"
+  ],
+  "development": false
+}
