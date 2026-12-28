@@ -16,6 +16,8 @@ from inmuebles import (
     is_site_url,
     listing_id,
     locations,
+    search_operation,
+    search_page_url,
     search_url,
 )
 from inmuebles.parsers import HtmlParser, JsonLdParser, StateParser, default_reader
@@ -168,3 +170,31 @@ def test_locations():
     assert locations() == want
     locations().append("x")
     assert locations() == want
+
+
+@pytest.mark.parametrize("case", URLS["search_page"], ids=lambda c: f'{c["url"].strip().split(".ar/")[1]} p{c["page"]}')
+def test_search_page_url(case):
+    url = search_page_url(case["url"], case["page"])
+    assert url == case["want"]
+    assert search_operation(case["url"]) == case["operation"]
+    # Pedir otra página de una URL ya paginada da lo mismo.
+    assert search_page_url(url, case["page"]) == url
+
+
+@pytest.mark.parametrize("url", URLS["not_search"] + ["https://inmuebles.mercadolibre.com.ar/%zz", None])
+def test_not_search(url):
+    with pytest.raises(InvalidQueryError):
+        search_page_url(url, 1)
+    assert search_operation(url) is None
+
+
+@pytest.mark.parametrize("case", URLS["invalid_search_page"], ids=lambda c: str(c["page"]))
+def test_invalid_search_page(case):
+    with pytest.raises(InvalidQueryError):
+        search_page_url(case["url"], case["page"])
+
+
+@pytest.mark.parametrize("case", URLS["search"], ids=lambda c: c["url"].split(".ar/")[1])
+def test_search_urls_can_be_paged(case):
+    query = Query.from_dict(case["query"])
+    assert search_page_url(case["url"], case["page"] + 1) == search_url(query, case["page"] + 1)

@@ -80,5 +80,31 @@
     "https://departamento.mercadolibre.com.ar/MLA-22-x-_JM",
     "https://mercadolibre.com.ar.ejemplo.test/MLA-2293165695-x-_JM",
     "https://otromercadolibre.com.ar/MLA-2293165695-x-_JM"
+  ],
+  "search_page": [
+    {"url": "https://inmuebles.mercadolibre.com.ar/departamentos/alquiler/capital-federal/palermo/", "page": 1, "operation": "alquiler", "want": "https://inmuebles.mercadolibre.com.ar/departamentos/alquiler/capital-federal/palermo/"},
+    {"url": "https://inmuebles.mercadolibre.com.ar/departamentos/alquiler/capital-federal/palermo/", "page": 2, "operation": "alquiler", "want": "https://inmuebles.mercadolibre.com.ar/departamentos/alquiler/capital-federal/palermo/_Desde_49_NoIndex_True"},
+    {"url": "https://inmuebles.mercadolibre.com.ar/departamentos/alquiler/capital-federal/palermo", "page": 3, "operation": "alquiler", "want": "https://inmuebles.mercadolibre.com.ar/departamentos/alquiler/capital-federal/palermo/_Desde_97_NoIndex_True"},
+    {"url": "https://inmuebles.mercadolibre.com.ar/departamentos/venta/2-ambientes/capital-federal/_Desde_97_OrderId_PRICE_PriceRange_100000USD-120000USD_NoIndex_True", "page": 1, "operation": "venta", "want": "https://inmuebles.mercadolibre.com.ar/departamentos/venta/2-ambientes/capital-federal/_OrderId_PRICE_PriceRange_100000USD-120000USD_NoIndex_True"},
+    {"url": "https://inmuebles.mercadolibre.com.ar/departamentos/venta/2-ambientes/capital-federal/_Desde_97_OrderId_PRICE_PriceRange_100000USD-120000USD_NoIndex_True", "page": 4, "operation": "venta", "want": "https://inmuebles.mercadolibre.com.ar/departamentos/venta/2-ambientes/capital-federal/_Desde_145_OrderId_PRICE_PriceRange_100000USD-120000USD_NoIndex_True"},
+    {"url": "https://inmuebles.mercadolibre.com.ar/casas/alquiler-temporario/capital-federal/_OrderId_PRICE*DESC_NoIndex_True?utm=x#resultados", "page": 2, "operation": "alquiler-temporario", "want": "https://inmuebles.mercadolibre.com.ar/casas/alquiler-temporario/capital-federal/_Desde_49_OrderId_PRICE*DESC_NoIndex_True"},
+    {"url": "  http://inmuebles.mercadolibre.com.ar/oficinas/capital-federal/_PriceRange_0ARS-900000ARS ", "page": 1, "operation": "", "want": "https://inmuebles.mercadolibre.com.ar/oficinas/capital-federal/_PriceRange_0ARS-900000ARS_NoIndex_True"}
+  ],
+  "not_search": [
+    "",
+    "https://inmuebles.mercadolibre.com.ar/",
+    "https://inmuebles.mercadolibre.com.ar",
+    "https://departamento.mercadolibre.com.ar/MLA-2293165695-x-_JM",
+    "https://departamento.mercadolibre.com.ar/departamentos/alquiler/",
+    "https://www.mercadolibre.com.ar/departamentos/alquiler/",
+    "https://inmuebles.mercadolibre.com.ar.ejemplo.test/departamentos/alquiler/",
+    "/departamentos/alquiler/",
+    "https://inmuebles.mercadolibre.com.ar/departamentos/alquiler/capital federal/",
+    "https://inmuebles.mercadolibre.com.ar/_Desde_49_NoIndex_True",
+    "https://inmuebles.mercadolibre.com.ar/departamentos/alquiler/capital%20federal/",
+    "https://inmuebles.mercadolibre.com.ar/departamentos/%41lquiler/"
+  ],
+  "invalid_search_page": [
+    {"url": "https://inmuebles.mercadolibre.com.ar/departamentos/alquiler/", "page": 0}
   ]
 }
