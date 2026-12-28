@@ -266,6 +266,14 @@ page = default_reader().parse_listing_page(body, url)
 
 ## 🧪 Tests
 
+Las herramientas de desarrollo (pytest y ruff) se instalan aparte y su
+configuración está en `pyproject.toml`:
+
+```bash
+pip install -r requirements-dev.txt
+ruff check .
+```
+
 Ejecutar tests unitarios (excluye integration por defecto):
 
 ```bash

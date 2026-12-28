@@ -4,7 +4,7 @@ Pytest configuration and fixtures for MercadoLibre-Scraper tests.
 Mocks heavy dependencies to allow unit testing without full stack.
 """
 import sys
-from unittest.mock import Mock, MagicMock
+from unittest.mock import MagicMock
 
 # Mock heavy dependencies before they're imported
 mock_flask = MagicMock()

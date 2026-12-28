@@ -5,9 +5,9 @@ Only truly generic helpers live here. Retailer-specific and
 presentation-specific functions belong in their respective packages.
 """
 
-import os
 import glob
 import logging
+import os
 import re
 
 logging.basicConfig(level=logging.DEBUG)
@@ -45,7 +45,7 @@ def format_price_for_display(price):
     """
     try:
         price_float = float(price)
-        return "${:,.2f}".format(price_float).replace(",", "@").replace(".", ",").replace("@", ".")
+        return f"${price_float:,.2f}".replace(",", "@").replace(".", ",").replace("@", ".")
     except ValueError:
         return price
 

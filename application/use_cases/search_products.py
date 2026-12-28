@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 from log_config import get_logger
 
 if TYPE_CHECKING:
-    from domain.ports import ScraperPort, ProductExporterPort
+    from domain.ports import ProductExporterPort, ScraperPort
 
 logger = get_logger(__name__)
 

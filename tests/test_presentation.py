@@ -1,6 +1,5 @@
 """Tests for DashPresenter (presentation layer)."""
-import pytest
-from unittest.mock import Mock, MagicMock
+from unittest.mock import Mock
 
 
 class TestDashPresenter:

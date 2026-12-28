@@ -1,12 +1,13 @@
 """Dash presentation layer — formats scraping data for Dash DataTable display."""
 from __future__ import annotations
 
-from typing import Optional, TYPE_CHECKING
+from typing import TYPE_CHECKING
 
-from utils import format_price_for_display, format_link_to_markdown
 import pandas as pd
+from dash.dash_table import FormatTemplate
+
 from log_config import get_logger
-from dash.dash_table import DataTable, FormatTemplate
+from utils import format_link_to_markdown, format_price_for_display
 
 if TYPE_CHECKING:
     from domain.ports import ExchangeRatePort
@@ -62,7 +63,7 @@ class DashPresenter:
                 columns.append({'name': key.capitalize(), 'id': key, 'sortable': True})
         return columns
 
-    def fetch_usd_exchange_rate(self) -> Optional[float]:
+    def fetch_usd_exchange_rate(self) -> float | None:
         return self.exchange_rate_provider.get_usd_to_ars_rate()
 
     def convert_price(self) -> None:

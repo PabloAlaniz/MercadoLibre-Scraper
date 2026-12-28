@@ -3,9 +3,9 @@ Tests for the domain layer: enums, value objects, and entities.
 """
 import pytest
 
+from domain.entities import CarProductDetail, ProductDetail, ProductListing, PropertyProductDetail
 from domain.enums import Currency
-from domain.value_objects import Money, Kilometers, SquareMeters
-from domain.entities import ProductListing, ProductDetail, CarProductDetail, PropertyProductDetail
+from domain.value_objects import Kilometers, Money, SquareMeters
 
 
 class TestCurrency:

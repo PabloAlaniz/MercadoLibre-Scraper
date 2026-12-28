@@ -1,0 +1,34 @@
+# Configuración de las herramientas. El paquete instalable llega con la
+# mudanza a src/ (ver docs/roadmap.md).
+
+[tool.pytest.ini_options]
+markers = ["integration: tests que hacen requests reales a MercadoLibre"]
+addopts = '-m "not integration"'
+
+[tool.ruff]
+line-length = 130
+target-version = "py311"
+extend-exclude = ["go", "spec"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "C4", "SIM", "PIE", "RUF"]
+ignore = [
+    "RUF001", "RUF002", "RUF003", # el texto en español usa «», – y ²
+    "UP042",                      # StrEnum cambia cómo se imprime un valor
+]
+
+# Código anterior al núcleo de inmuebles: se reescribe (docs/roadmap.md), así
+# que no se retoca para el linter.
+[tool.ruff.lint.per-file-ignores]
+"scrapers/**" = ["B904", "C408", "RUF059"]
+"presentation/**" = ["E501", "SIM118"]
+"ui.py" = ["E501"]
+"tests/test_integration.py" = ["B017"]
+"tests/test_mercadolibre_scraper.py" = ["F841"]
+"tests/test_presentation.py" = ["RUF059"]
+
+[tool.ruff.lint.isort]
+known-first-party = [
+    "application", "callbacks", "config", "container", "dashboard", "domain", "infrastructure",
+    "inmuebles", "log_config", "presentation", "properties_container", "scrapers", "ui", "utils",
+]

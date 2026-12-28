@@ -3,9 +3,9 @@ import dash
 from flask import Flask
 from flask_socketio import SocketIO
 
-from config import SERVER_CONFIG, EXTERNAL_STYLESHEETS
-from ui import load_index_html, create_layout
 from callbacks import register_callbacks
+from config import EXTERNAL_STYLESHEETS, SERVER_CONFIG
+from ui import create_layout, load_index_html
 
 server = Flask(__name__)
 socketio = SocketIO(server)

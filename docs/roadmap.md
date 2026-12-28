@@ -1,69 +1,58 @@
 # Roadmap — MercadoLibre Scraper
 
-> Última actualización: 2026-02-19
+> Última actualización: 2026-12-28
 
-## ✅ Implementado
+## Hecho
 
-### Core
-- **Clean Architecture** — Dominio, aplicación, infraestructura y presentación desacoplados
-- **Multi-país** — 18 países de LATAM soportados (AR, MX, BR, CL, CO, etc.)
-- **Interfaz dual** — Dashboard web (Dash) + CLI
+### Inmuebles (núcleo nuevo)
 
-### Scrapers
-- **MercadoLibreScraper** — Productos generales con paginación
-- **CarScraper** — Especializado para autos (km, año, motor)
-- **PropertyScraper** — Especializado para inmuebles (m², ambientes)
+- Especificación en [especificacion-inmuebles.md](especificacion-inmuebles.md) y
+  pruebas compartidas en `spec/inmuebles`.
+- Dos implementaciones a la par: el paquete Python `inmuebles/` y el módulo
+  Go de `go/`.
+- Lectura por capas con respaldo (JSON embebido, JSON-LD, HTML), en listados
+  y fichas.
+- Gramática de URLs: búsqueda, páginas, orden, precio y ubicaciones de todo
+  el país.
+- Detección de bloqueos y política de ritmo configurable, con reintentos.
+- CLI `cli_inmuebles.py`.
 
-### Dominio
-- **Entidades** — `ProductListing`, `ProductDetail`, `CarProductDetail`, `PropertyProductDetail`
-- **Value Objects** — `Money`, `Kilometers`, `SquareMeters` con parsing y conversión
-- **Ports** — Interfaces para scrapers, exportadores, notificadores, exchange rates
+### Productos y autos (código anterior)
 
-### Infraestructura
-- **CsvExporter** — Exportación a CSV con separador configurable
-- **DolarApiExchangeRate** — Conversión USD ↔ ARS via DolarAPI
-- **SocketIOProgressNotifier** — Notificaciones en tiempo real al dashboard
-- **NullProgressNotifier** — Para CLI y tests
+- Scraper de productos generales con paginación, y detalle de autos (año y
+  kilómetros).
+- Dashboard web con Dash y CLI interactiva.
+- Exportación a CSV y conversión USD ↔ ARS con DolarAPI.
 
-### Presentación
-- **Dashboard Dash** — UI interactiva con gráficos y tablas
-- **Selector de país** — Dropdown con 18 países
-- **Progreso en tiempo real** — Via Flask-SocketIO
+## En curso: ordenar el repositorio
 
-### Quality
-- **127 tests unitarios** — Cobertura de domain, application, infrastructure, presentation
-- **23 tests de integración** — Requests reales a MercadoLibre
-- **CI/CD** — GitHub Actions ejecuta tests en cada push/PR
+El código anterior al núcleo de inmuebles no respeta las capas y la raíz no
+tiene estructura. Se ordena en cinco pasos, un PR cada uno:
 
-## 🚧 En progreso
+1. **Limpieza sin tocar comportamiento.** Archivos duplicados y generados
+   fuera, configuración de herramientas en `pyproject.toml`, linter
+   obligatorio en CI.
+2. **Mudanza a un paquete.** Todo a `src/mlscraper/` por capas, instalable y
+   con comandos (`ml-inmuebles`, `ml-productos`, `ml-dashboard`).
+3. **Dependencias entre capas.** Logging fuera del dominio y la aplicación,
+   una sola composición, y un test de arquitectura.
+4. **Productos y autos con el patrón de inmuebles.** Núcleo sin red, parsers
+   puros con fixtures, entidades tipadas y el mismo fetcher con ritmo.
+5. **Dashboard nuevo**, para todo lo que el proyecto soporta.
 
-*(nada actualmente)*
+## Después
 
-## 📋 Backlog
+- Ubicación de las tarjetas fuera de Capital Federal (hoy `city` queda con la
+  zona).
+- Total real de una búsqueda grande, separado de lo que el sitio deja
+  recorrer.
+- Filtros que hoy solo andan pegando la URL: baños, cocheras, superficie,
+  antigüedad, apto crédito, varios barrios.
+- Medir contra el sitio qué ritmo tolera.
 
-### Corto plazo (v1.x)
-- [ ] **Input páginas** — Permitir al usuario elegir cantidad de páginas a scrapear
-- [ ] **Gráfico distribución de precios** — Histograma de precios en el dashboard
-- [ ] **Export Excel** — Exportación a .xlsx además de CSV
+## Ideas
 
-### Mediano plazo (v2.x)
-- [ ] **Docker support** — Dockerfile + docker-compose para deploy fácil
-- [ ] **API REST** — Endpoints para scraping on-demand (FastAPI)
-- [ ] **Scheduled scraping** — Cron jobs para monitoreo periódico
-- [ ] **Base de datos** — PostgreSQL o SQLite para persistir resultados
-
-### Arquitectura (ya preparado)
-- [ ] **Nuevo retailer** — Agregar scrapers para Amazon, eBay, etc. (Container ya soporta multi-retailer)
-
-## 💡 Ideas
-
-- **Rate limiting inteligente** — Backoff automático cuando se detecta throttling
-- **Proxy/Tor support** — Rotación de IPs para scraping masivo
-- **Historización de precios** — Tracking de precio en el tiempo (requiere DB)
-- **Alertas de precio** — Notificar cuando un producto baja de cierto umbral
-- **Comparador** — Comparar precios del mismo producto entre países
-- **Export BigQuery** — Integración directa para análisis de datos
-- **Playwright mode** — Scraping de páginas con JS rendering (ya existe `playwright_client.py`)
-
----
-*Generado por Brújula 🧭*
+- Exportar a Excel.
+- Histórico de precios y alertas (necesita una base de datos).
+- API REST.
+- Docker.

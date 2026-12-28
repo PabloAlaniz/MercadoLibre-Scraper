@@ -95,7 +95,8 @@ class StateParser:
         listing.url = canonical_url(dig(state, "metadata", "url_canonical") or "") or canonical_url(page_url)
         listing.title = reading.clean(dig(components, "header", "title"))
         subtitle = dig(components, "header", "subtitle")
-        listing.property_type, listing.operation = reading.headline((subtitle or "").split("|")[0] if isinstance(subtitle, str) else "")
+        headline = subtitle.split("|")[0] if isinstance(subtitle, str) else ""
+        listing.property_type, listing.operation = reading.headline(headline)
         listing.price = _price(dig(components, "price", "price", "value"), dig(components, "price", "price", "currency_id"))
         content = dig(components, "description", "content")
         listing.description = reading.lines(content if isinstance(content, str) else "")
@@ -122,7 +123,7 @@ class StateParser:
         seller = dig(components, "seller_profile", "seller_name", "title", "text")
         listing.seller = reading.clean(_PLACEHOLDER_RE.sub("", seller)) if isinstance(seller, str) else ""
         gallery = dig(components, "gallery_mosaic")
-        for picture in [dig(gallery, "primary")] + as_list(dig(gallery, "secondary")):
+        for picture in [dig(gallery, "primary"), *as_list(dig(gallery, "secondary"))]:
             if isinstance(dig(picture, "id"), str) and picture["id"]:
                 listing.photos.append(reading.photo_url(picture["id"]))
         return listing

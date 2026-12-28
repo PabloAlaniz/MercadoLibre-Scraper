@@ -7,7 +7,6 @@ Each entity has to_dict() for serialization to plain dicts.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Optional
 
 
 @dataclass(frozen=True)
@@ -20,10 +19,10 @@ class ProductListing:
         post_link: URL to the product detail page.
         image_link: URL to the product image.
     """
-    title: Optional[str] = None
-    price: Optional[str] = None
-    post_link: Optional[str] = None
-    image_link: Optional[str] = None
+    title: str | None = None
+    price: str | None = None
+    post_link: str | None = None
+    image_link: str | None = None
 
     def to_dict(self) -> dict:
         """Convert to dict."""
@@ -58,13 +57,13 @@ class ProductDetail:
         shipping: Shipping/delivery info.
         category: Product category string.
     """
-    title: Optional[str] = None
-    price: Optional[str] = None
-    publication_date: Optional[str] = None
-    author: Optional[str] = None
-    link: Optional[str] = None
-    shipping: Optional[str] = None
-    category: Optional[str] = None
+    title: str | None = None
+    price: str | None = None
+    publication_date: str | None = None
+    author: str | None = None
+    link: str | None = None
+    shipping: str | None = None
+    category: str | None = None
 
     def to_dict(self) -> dict:
         """Convert to dict, omitting fields that are None."""
@@ -97,8 +96,8 @@ class CarProductDetail(ProductDetail):
         year: Vehicle year.
         km: Kilometers string.
     """
-    year: Optional[str] = None
-    km: Optional[str] = None
+    year: str | None = None
+    km: str | None = None
 
     def to_dict(self) -> dict:
         result = super().to_dict()
@@ -130,7 +129,7 @@ class PropertyProductDetail(ProductDetail):
     Attributes:
         m2: Square meters string.
     """
-    m2: Optional[str] = None
+    m2: str | None = None
 
     def to_dict(self) -> dict:
         result = super().to_dict()

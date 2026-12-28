@@ -1,9 +1,7 @@
 """Tests for infrastructure adapters."""
 import os
 import tempfile
-
-import pytest
-from unittest.mock import Mock, patch, MagicMock
+from unittest.mock import Mock, patch
 
 
 class TestNullProgressNotifier:
@@ -72,8 +70,9 @@ class TestDolarApiExchangeRate:
             mock_get.assert_called_once_with("https://dolarapi.com/v1/dolares/blue")
 
     def test_get_rate_returns_none_on_error(self):
-        from infrastructure.adapters.dolarapi_client import DolarApiExchangeRate
         import requests
+
+        from infrastructure.adapters.dolarapi_client import DolarApiExchangeRate
 
         client = DolarApiExchangeRate()
 
