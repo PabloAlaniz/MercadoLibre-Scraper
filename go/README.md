@@ -43,7 +43,7 @@ listing, err := reader.ParseDetail(detailBody, page.Listings[0].URL)
 ## Paquetes
 
 - `inmuebles`: el dominio (`Listing`, `Page`, `Query`…), la gramática de URLs
-  (`SearchURL`, `SearchPageURL`, `ListingID`, `DetailURL`), las interfaces de parser y las
+  (`SearchURL`, `SearchPageURL`, `SearchURLWithSort`, `ListingID`, `DetailURL`), las interfaces de parser y las
   cadenas con respaldo (`ListingChain`, `DetailChain`). No depende de nada
   fuera de la biblioteca estándar.
 - `inmuebles/parsers`: los parsers concretos (`State`, `JSONLD`, `HTML`) y

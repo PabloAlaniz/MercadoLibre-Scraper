@@ -185,6 +185,22 @@ def search_page_url(search_url_: str, page: int = 1) -> str:
     return f"{SEARCH_BASE_URL}/{path}/{suffix}"
 
 
+def search_url_with_sort(search_url_: str, sort: str = "") -> str:
+    """Primera página de una búsqueda dada por su URL, con el orden pedido.
+    Si la URL ya trae un orden, lo conserva."""
+    if sort not in _SORTS:
+        raise InvalidQueryError(f"orden {sort!r} (relevance, price_asc o price_desc)")
+    split = _split_search_url(search_url_)
+    if split is None:
+        raise InvalidQueryError(f"{search_url_!r} no es una URL de búsqueda")
+    path, filters = split
+    if "_OrderId_" not in filters:
+        filters = _SORTS[sort] + filters
+    if filters:
+        filters += _NO_INDEX
+    return f"{SEARCH_BASE_URL}/{path}/{filters}"
+
+
 def search_operation(search_url_: str) -> str | None:
     """Operación de una URL de búsqueda ("" si la URL no la dice), o None si
     no es una URL de búsqueda del sitio."""

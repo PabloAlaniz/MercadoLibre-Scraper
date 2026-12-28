@@ -13,6 +13,7 @@ const (
 	detailBaseURL = "https://inmueble." + siteDomain
 	searchHost    = "inmuebles." + siteDomain
 	noIndex       = "_NoIndex_True"
+	orderPrefix   = "_OrderId_"
 )
 
 // Órdenes de una búsqueda. El sitio no ordena por fecha de publicación.
@@ -190,6 +191,27 @@ func SearchPageURL(searchURL string, page int) (string, error) {
 		suffix += noIndex
 	}
 	return searchBaseURL + "/" + path + "/" + suffix, nil
+}
+
+// SearchURLWithSort devuelve la primera página de una búsqueda dada por su
+// URL, con el orden pedido. Si la URL ya trae un orden, lo conserva. Un orden
+// desconocido, o una URL que no es de búsqueda, devuelve ErrInvalidQuery.
+func SearchURLWithSort(searchURL, sort string) (string, error) {
+	order, ok := sorts[sort]
+	if !ok {
+		return "", invalid("orden %q (relevance, price_asc o price_desc)", sort)
+	}
+	path, filters, ok := splitSearchURL(searchURL)
+	if !ok {
+		return "", invalid("%q no es una URL de búsqueda", searchURL)
+	}
+	if !strings.Contains(filters, orderPrefix) {
+		filters = order + filters
+	}
+	if filters != "" {
+		filters += noIndex
+	}
+	return searchBaseURL + "/" + path + "/" + filters, nil
 }
 
 // SearchOperation devuelve la operación de una URL de búsqueda ("" si la URL

@@ -106,5 +106,16 @@
   ],
   "invalid_search_page": [
     {"url": "https://inmuebles.mercadolibre.com.ar/departamentos/alquiler/", "page": 0}
+  ],
+  "search_sort": [
+    {"url": "https://inmuebles.mercadolibre.com.ar/departamentos/alquiler/capital-federal/palermo/", "sort": "price_asc", "want": "https://inmuebles.mercadolibre.com.ar/departamentos/alquiler/capital-federal/palermo/_OrderId_PRICE_NoIndex_True"},
+    {"url": "https://inmuebles.mercadolibre.com.ar/departamentos/alquiler/capital-federal/palermo/_Desde_49_PriceRange_0ARS-800000ARS_NoIndex_True", "sort": "price_desc", "want": "https://inmuebles.mercadolibre.com.ar/departamentos/alquiler/capital-federal/palermo/_OrderId_PRICE*DESC_PriceRange_0ARS-800000ARS_NoIndex_True"},
+    {"url": "https://inmuebles.mercadolibre.com.ar/departamentos/alquiler/capital-federal/palermo/_OrderId_PRICE*DESC_NoIndex_True", "sort": "price_asc", "want": "https://inmuebles.mercadolibre.com.ar/departamentos/alquiler/capital-federal/palermo/_OrderId_PRICE*DESC_NoIndex_True"},
+    {"url": "https://inmuebles.mercadolibre.com.ar/departamentos/alquiler/capital-federal/palermo/_Desde_49_NoIndex_True", "sort": "relevance", "want": "https://inmuebles.mercadolibre.com.ar/departamentos/alquiler/capital-federal/palermo/"},
+    {"url": "https://inmuebles.mercadolibre.com.ar/departamentos/alquiler/_PriceRange_0ARS-800000ARS", "sort": "", "want": "https://inmuebles.mercadolibre.com.ar/departamentos/alquiler/_PriceRange_0ARS-800000ARS_NoIndex_True"}
+  ],
+  "invalid_search_sort": [
+    {"url": "https://inmuebles.mercadolibre.com.ar/departamentos/alquiler/", "sort": "newest"},
+    {"url": "https://departamento.mercadolibre.com.ar/MLA-2293165695-x-_JM", "sort": "price_asc"}
   ]
 }
