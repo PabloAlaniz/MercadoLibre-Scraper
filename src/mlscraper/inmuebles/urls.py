@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from typing import Any, TypeVar
-from urllib.parse import SplitResult, quote, urlsplit
+from urllib.parse import quote
 
 from mlscraper.inmuebles.model import (
     CURRENCY_ARS,
@@ -17,8 +17,8 @@ from mlscraper.inmuebles.model import (
     InvalidQueryError,
     NotListingError,
 )
+from mlscraper.shared.site import SITE_DOMAIN, is_site_url, split_url
 
-SITE_DOMAIN = "mercadolibre.com.ar"
 SEARCH_BASE_URL = f"https://inmuebles.{SITE_DOMAIN}"
 DETAIL_BASE_URL = f"https://inmueble.{SITE_DOMAIN}"
 _NO_INDEX = "_NoIndex_True"
@@ -36,9 +36,6 @@ _DETAIL_PATH_RE = re.compile(r"^/MLA-(\d{6,})-[^/\\\s]*_JM$")
 _ID_RE = re.compile(r"^MLA(\d{6,})$")
 _OFFSET_RE = re.compile(r"_Desde_\d+")
 _SEARCH_HOST = f"inmuebles.{SITE_DOMAIN}"
-# Páginas a las que el sitio manda un pedido que no quiere responder: el
-# inicio de sesión y el captcha.
-_VERIFICATION_PATHS = ("/gz/account-verification", "/captcha/wall")
 
 
 _T = TypeVar("_T")
@@ -141,19 +138,10 @@ def search_url(query: Query, page: int = 1) -> str:
     return f"{SEARCH_BASE_URL}/{'/'.join(segments)}/{suffix}"
 
 
-def _split(raw_url: str) -> tuple[SplitResult | None, str]:
-    try:
-        parts = urlsplit((raw_url or "").strip())
-        host = (parts.hostname or "").lower()
-    except ValueError:
-        return None, ""
-    return parts, host
-
-
 def _split_search_url(raw_url: str) -> tuple[str, str] | None:
     """Ruta y filtros (sin página ni _NoIndex_True) de una URL de búsqueda
     del sitio, o None si no lo es."""
-    parts, host = _split(raw_url)
+    parts, host = split_url(raw_url)
     if parts is None or parts.scheme not in ("http", "https") or host != _SEARCH_HOST:
         return None
     path, filters = parts.path.strip("/"), ""
@@ -206,31 +194,12 @@ def search_operation(search_url_: str) -> str | None:
     return next((segment for segment in split[0].split("/") if segment in OPERATIONS), "")
 
 
-def is_site_url(raw_url: str) -> bool:
-    """Indica si es una URL absoluta del sitio (cualquier subdominio)."""
-    parts, host = _split(raw_url)
-    if parts is None or parts.scheme not in ("http", "https"):
-        return False
-    return host == SITE_DOMAIN or host.endswith("." + SITE_DOMAIN)
-
-
-def is_verification_url(raw_url: str) -> bool:
-    """Indica si raw_url es una de las páginas a las que el sitio manda un
-    pedido que no quiere responder: pide iniciar sesión o resolver un captcha
-    en vez de mostrar la búsqueda o la ficha. Quien baja páginas la reconoce
-    por la URL final."""
-    if not is_site_url(raw_url):
-        return False
-    path = urlsplit(raw_url.strip()).path.rstrip("/")
-    return any(path == p or path.startswith(p + "/") for p in _VERIFICATION_PATHS)
-
-
 def listing_id(raw_url: str) -> str | None:
     """Id del aviso («MLA2293165695») si la URL es su ficha; si no, None. La
     query y el fragmento no cuentan."""
     if not is_site_url(raw_url):
         return None
-    parts, _ = _split(raw_url)
+    parts, _ = split_url(raw_url)
     if parts is None or "%2f" in parts.path.lower():
         return None
     m = _DETAIL_PATH_RE.match(parts.path)
@@ -255,7 +224,7 @@ def canonical_url(raw: str) -> str:
         raw = "https://" + raw
     if not is_site_url(raw):
         return ""
-    parts, _ = _split(raw)
+    parts, _ = split_url(raw)
     if parts is None:
         return ""
     return f"https://{parts.netloc.lower()}{quote(parts.path, safe='/%-._~!$&()*+,;=:@' + chr(39))}"

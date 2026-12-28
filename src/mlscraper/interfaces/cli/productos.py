@@ -17,10 +17,10 @@ import json
 import sys
 from typing import TYPE_CHECKING
 
+from mlscraper.application.ports import PageFetchError
 from mlscraper.application.services.product_rows import product_rows
 from mlscraper.application.use_cases.search_products import STOPPED_BLOCKED, STOPPED_PAGE_CAP
 from mlscraper.bootstrap import create_product_services
-from mlscraper.domain.ports import PageFetchError
 from mlscraper.interfaces.cli.pace_args import EXIT_BLOCKED, EXIT_ERROR, add_pace_arguments, fail, pace_of, warn
 from mlscraper.productos import BlockedError, Query, ScraperError
 from mlscraper.productos.urls import slug

@@ -11,7 +11,7 @@ from mlscraper.shared.errors import BlockedError
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from mlscraper.domain.ports import PageFetcherPort
+    from mlscraper.application.ports import PageFetcherPort
     from mlscraper.shared.pace import Pace
 
 

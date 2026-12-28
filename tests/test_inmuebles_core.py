@@ -413,7 +413,7 @@ def test_requests_page_fetcher():
 def test_fetch_failure_is_a_page_fetch_error():
     import requests
 
-    from mlscraper.domain.ports import PageFetchError
+    from mlscraper.application.ports import PageFetchError
     from mlscraper.infrastructure.adapters.requests_page_fetcher import RequestsPageFetcher
 
     class BrokenSession:

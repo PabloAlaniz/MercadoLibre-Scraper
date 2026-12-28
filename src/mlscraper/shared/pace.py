@@ -2,7 +2,7 @@
 
 Son solo datos y cuentas: el núcleo no baja páginas ni duerme. Quien las baja
 le pregunta a `Pace` cuánto esperar antes de cada pedido y qué hacer cuando el
-sitio bloquea (ver `is_verification_url`). Los tiempos van en segundos.
+sitio bloquea (ver `mlscraper.shared.site`). Los tiempos van en segundos.
 """
 
 from __future__ import annotations

@@ -8,15 +8,14 @@ from mlscraper.productos import InvalidQueryError, item_url
 from mlscraper.productos.urls import canonical_url
 
 if TYPE_CHECKING:
-    from mlscraper.domain.ports import PageFetcherPort
+    from mlscraper.application.ports import PageFetcherPort, ProductReaderPort
     from mlscraper.productos import Product
-    from mlscraper.productos.parsers import Reader
 
 
 class GetProductDetailUseCase:
     """Accepts the URL of the page or an item id ("MLA123456")."""
 
-    def __init__(self, fetcher: PageFetcherPort, reader: Reader) -> None:
+    def __init__(self, fetcher: PageFetcherPort, reader: ProductReaderPort) -> None:
         self.fetcher = fetcher
         self.reader = reader
 
