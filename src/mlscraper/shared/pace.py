@@ -4,6 +4,7 @@ Son solo datos y cuentas: el núcleo no baja páginas ni duerme. Quien las baja
 le pregunta a `Pace` cuánto esperar antes de cada pedido y qué hacer cuando el
 sitio bloquea (ver `is_verification_url`). Los tiempos van en segundos.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
@@ -61,7 +62,7 @@ class Pace:
             raise InvalidPaceError(f"después de un bloqueo no se puede ir más rápido ({self.slowdown})")
         return self
 
-    def delay(self, done: int, blocked: bool, rnd: float) -> float:
+    def delay(self, done: int, *, blocked: bool, rnd: float) -> float:
         """Cuánto esperar antes del próximo pedido. `done` son los pedidos ya
         hechos en la corrida (antes del primero no se espera), `blocked` dice
         si el sitio ya bloqueó en esta corrida y `rnd` es un número al azar
@@ -86,12 +87,43 @@ class Pace:
 
 _PROFILES = {
     PACE_OFF: Pace(),
-    PACE_FAST: Pace(min_delay=2, max_delay=4, rest_every=20, rest_min=15, rest_max=30,
-                    max_retries=2, block_wait=300, block_backoff=3, max_block_wait=3600, slowdown=2),
-    PACE_NORMAL: Pace(min_delay=4, max_delay=9, rest_every=10, rest_min=30, rest_max=60,
-                      max_retries=3, block_wait=300, block_backoff=3, max_block_wait=3600, slowdown=2),
-    PACE_CAUTIOUS: Pace(min_delay=8, max_delay=20, rest_every=5, rest_min=60, rest_max=120, max_pages=20,
-                        max_retries=3, block_wait=900, block_backoff=3, max_block_wait=7200, slowdown=2),
+    PACE_FAST: Pace(
+        min_delay=2,
+        max_delay=4,
+        rest_every=20,
+        rest_min=15,
+        rest_max=30,
+        max_retries=2,
+        block_wait=300,
+        block_backoff=3,
+        max_block_wait=3600,
+        slowdown=2,
+    ),
+    PACE_NORMAL: Pace(
+        min_delay=4,
+        max_delay=9,
+        rest_every=10,
+        rest_min=30,
+        rest_max=60,
+        max_retries=3,
+        block_wait=300,
+        block_backoff=3,
+        max_block_wait=3600,
+        slowdown=2,
+    ),
+    PACE_CAUTIOUS: Pace(
+        min_delay=8,
+        max_delay=20,
+        rest_every=5,
+        rest_min=60,
+        rest_max=120,
+        max_pages=20,
+        max_retries=3,
+        block_wait=900,
+        block_backoff=3,
+        max_block_wait=7200,
+        slowdown=2,
+    ),
 }
 
 

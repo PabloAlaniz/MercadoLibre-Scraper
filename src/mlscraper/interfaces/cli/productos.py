@@ -9,6 +9,7 @@ más y reintenta (--pace, --min-delay, --max-delay, --max-retries,
 --block-wait). Sale con 0 si leyó todo, 1 ante un error y 3 si el sitio
 bloqueó y la búsqueda quedó incompleta (imprime lo que llegó a leer).
 """
+
 from __future__ import annotations
 
 import argparse
@@ -26,7 +27,7 @@ from mlscraper.productos.urls import slug
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Productos y vehículos de MercadoLibre Argentina.")
-    parser.add_argument("text", nargs="?", default="", help="lo que se busca, p. ej. \"notebook gamer\"")
+    parser.add_argument("text", nargs="?", default="", help='lo que se busca, p. ej. "notebook gamer"')
     parser.add_argument("--detail", metavar="ID_O_URL", help="leer la ficha de un producto y terminar")
     parser.add_argument("--vertical", default="productos", help="productos | autos")
     parser.add_argument("--condition", default="", help="nuevo | usado")

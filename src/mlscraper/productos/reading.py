@@ -1,4 +1,5 @@
 """Lectura de textos de las páginas: lo que comparten los parsers."""
+
 from __future__ import annotations
 
 import re
@@ -46,8 +47,8 @@ def photo_url(photo_id: str) -> str:
 
 def apply_year_km(product: Product, texts) -> None:
     """Año y kilómetros de una lista de textos como ["2015", "128.000 Km"]."""
-    for text in texts:
-        text = clean(text)
+    for raw in texts:
+        text = clean(raw)
         if _YEAR_RE.match(text):
             product.year = int(text)
         elif match := _KM_RE.match(text):

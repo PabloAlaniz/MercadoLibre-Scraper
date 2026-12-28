@@ -152,8 +152,7 @@ from mlscraper.inmuebles import Count, Query
 from mlscraper.bootstrap import create_property_services
 
 services = create_property_services()
-query = Query(operation="venta", property_type="departamentos",
-              location="capital-federal/palermo", rooms=Count(min=3))
+query = Query(operation="venta", property_type="departamentos", location="capital-federal/palermo", rooms=Count(min=3))
 result = services.search_properties.execute(query, max_pages=1)
 for listing in result.listings:
     print(listing.id, listing.title, listing.price)
@@ -179,7 +178,7 @@ from mlscraper.productos import Query, search_url
 from mlscraper.productos.parsers import default_reader
 
 url = search_url(Query("notebook gamer", condition="usado", sort="price_asc"), page=2)
-page = default_reader().parse_listing_page(body, url)   # body: la página ya bajada
+page = default_reader().parse_listing_page(body, url)  # body: la página ya bajada
 for product in page.products:
     print(product.title, product.price.amount, product.price.currency)
 ```
@@ -205,6 +204,7 @@ configuración está en `pyproject.toml`:
 ```bash
 pip install -e ".[dev]"
 ruff check .
+ruff format --check .
 ```
 
 Ejecutar los tests (no hacen pedidos al sitio: leen las páginas de `spec/`):

@@ -1,4 +1,5 @@
 """Productos y vehículos fuera del núcleo: casos de uso, servicios, composición, CLI y presenter."""
+
 import gzip
 import json
 from pathlib import Path
@@ -86,9 +87,9 @@ def test_search_limits():
     assert (capped.pages, capped.complete, capped.stopped) == (2, False, "page_cap")
     assert search(page_cap=2).execute(Query("x"), max_pages=2).complete
     assert SearchProductsUseCase(FakeFetcher(), FakeReader(empty_from=2)).execute(Query("x"), max_pages=5).pages == 2
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="max_pages"):
         search().execute(Query("x"), max_pages=0)
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="page_cap"):
         search(page_cap=-1)
     with pytest.raises(InvalidQueryError):
         search().execute(Query(""))
@@ -104,7 +105,9 @@ def test_search_reads_a_real_page_at_a_pace():
     waits = []
     fetcher = PacedFetcher(
         FakeFetcher(default=fixture("listing_autos_toyota_corolla_p1_2026-12-28.html.gz")),
-        pace_profile("normal"), sleep=waits.append, rnd=lambda: 0.0,
+        pace_profile("normal"),
+        sleep=waits.append,
+        rnd=lambda: 0.0,
     )
     result = SearchProductsUseCase(fetcher, default_reader(), page_cap=1).execute(Query("toyota corolla", vertical="autos"), 3)
     assert len(result.products) == 8 and all(p.year and p.price for p in result.products)
@@ -155,10 +158,12 @@ def test_product_rows():
 def test_presenter_shows_only_columns_with_data():
     presenter = DashPresenter(PriceConversionService(FakeRate(None)))
     assert presenter.table([]) == ([], [])
-    rows, columns = presenter.table([
-        Product(id="MLA1", title="Notebook", price=Price(100, "ARS"), url="https://x.test/a"),
-        Product(id="MLA2", title="Otra"),
-    ])
+    rows, columns = presenter.table(
+        [
+            Product(id="MLA1", title="Notebook", price=Price(100, "ARS"), url="https://x.test/a"),
+            Product(id="MLA2", title="Otra"),
+        ]
+    )
     assert [c["id"] for c in columns] == ["title", "price", "currency", "price_ars", "link"]
     assert columns[-1]["presentation"] == "markdown"
     assert (rows[0]["link"], rows[1]["link"]) == ("[Ver](https://x.test/a)", "")
@@ -210,8 +215,23 @@ def test_cli_search(monkeypatch, capsys):
     from mlscraper.application.use_cases.search_products import ProductSearchResult
 
     services = FakeServices(ProductSearchResult(products=[Product(id="MLA1", title="Notebook")], pages=1))
-    args = ["Notebook Gamer", "--condition", "usado", "--sort", "price_asc", "--pages", "2", "--limit", "5", "--csv",
-            "--pace", "cauto", "--min-delay", "10", "--no-warm-up"]
+    args = [
+        "Notebook Gamer",
+        "--condition",
+        "usado",
+        "--sort",
+        "price_asc",
+        "--pages",
+        "2",
+        "--limit",
+        "5",
+        "--csv",
+        "--pace",
+        "cauto",
+        "--min-delay",
+        "10",
+        "--no-warm-up",
+    ]
     code, lines, err, received = run_cli(monkeypatch, capsys, args, services)
     assert (code, lines, err) == (0, [{"id": "MLA1", "title": "Notebook"}], "")
     assert services.queries == [(Query("Notebook Gamer", condition="usado", sort="price_asc"), {"max_pages": 2, "max_items": 5})]

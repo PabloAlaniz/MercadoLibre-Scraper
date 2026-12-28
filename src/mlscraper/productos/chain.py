@@ -1,19 +1,24 @@
 """Lectura por capas con respaldo."""
+
 from __future__ import annotations
 
-from collections.abc import Sequence
 from dataclasses import fields
+from typing import TYPE_CHECKING
 
 from mlscraper.productos.model import Page, Product
-from mlscraper.productos.ports import DetailParser, ListingPageParser
 from mlscraper.shared.errors import NoDataError
 from mlscraper.shared.records import is_empty
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
+
+    from mlscraper.productos.ports import DetailParser, ListingPageParser
 
 
 class ListingChain:
     """Prueba parsers en orden: el primero que reconoce la página responde."""
 
-    def __init__(self, parsers: Sequence[ListingPageParser]):
+    def __init__(self, parsers: Sequence[ListingPageParser]) -> None:
         self.parsers = list(parsers)
 
     def parse_listing_page(self, body: bytes, page_url: str) -> Page:
@@ -31,7 +36,7 @@ class DetailChain:
     """Lee la ficha con todos los parsers: manda el primero que responde y los
     siguientes completan lo que le falta."""
 
-    def __init__(self, parsers: Sequence[DetailParser]):
+    def __init__(self, parsers: Sequence[DetailParser]) -> None:
         self.parsers = list(parsers)
 
     def parse_detail(self, body: bytes, page_url: str) -> Product:

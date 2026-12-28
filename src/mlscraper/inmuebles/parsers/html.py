@@ -1,4 +1,5 @@
 """Parser `html`: el marcado de la página (tarjetas del listado y ficha)."""
+
 from __future__ import annotations
 
 import re

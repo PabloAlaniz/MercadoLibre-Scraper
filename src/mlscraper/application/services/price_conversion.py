@@ -1,4 +1,5 @@
 """Service: express a price in pesos and in dollars."""
+
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -13,7 +14,7 @@ ARS, USD = "ARS", "USD"
 class PriceConversionService:
     """Converts with the rate of an injected provider, asked once."""
 
-    def __init__(self, exchange_rate_provider: ExchangeRatePort):
+    def __init__(self, exchange_rate_provider: ExchangeRatePort) -> None:
         self.exchange_rate_provider = exchange_rate_provider
         self._rate: float | None = None
         self._asked = False

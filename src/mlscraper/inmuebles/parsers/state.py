@@ -1,4 +1,5 @@
 """Parser `state`: el JSON embebido en la página (el más completo)."""
+
 from __future__ import annotations
 
 import re

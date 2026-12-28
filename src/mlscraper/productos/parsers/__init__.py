@@ -3,16 +3,20 @@
 Cada parser lee la página de una sola manera. Sumar una manera de leer es
 escribir otro parser y agregarlo a una cadena; los existentes no cambian.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 from mlscraper.productos.chain import DetailChain, ListingChain
-from mlscraper.productos.model import Page, Product
 from mlscraper.productos.parsers.html import HtmlParser
 from mlscraper.productos.parsers.jsonld import JsonLdParser
 from mlscraper.productos.parsers.state import StateParser
 from mlscraper.productos.parsers.stream import StreamParser
+
+if TYPE_CHECKING:
+    from mlscraper.productos.model import Page, Product
 
 
 @dataclass

@@ -1,4 +1,5 @@
 """Reglas de lectura, cadenas y casos de uso de inmuebles (sin red)."""
+
 import pytest
 
 from mlscraper.application.services.paced_fetcher import PacedFetcher
@@ -55,8 +56,13 @@ def one_page(parser):
 
 
 def test_listing_chain_falls_back():
-    chain = ListingChain([FakeListingParser("a", error=NoDataError()), FakeListingParser("b", one_page("b")),
-                          FakeListingParser("c", one_page("c"))])
+    chain = ListingChain(
+        [
+            FakeListingParser("a", error=NoDataError()),
+            FakeListingParser("b", one_page("b")),
+            FakeListingParser("c", one_page("c")),
+        ]
+    )
     page = chain.parse_listing_page(b"", "")
     assert (page.parser, page.fallback, len(page.listings)) == ("b", True, 1)
 
@@ -68,8 +74,8 @@ def test_listing_chain_first_is_not_fallback():
 
 
 def test_listing_chain_without_data():
+    chain = ListingChain([FakeListingParser("a", error=NoDataError()), FakeListingParser("b", error=RuntimeError("roto"))])
     with pytest.raises(NoDataError):
-        chain = ListingChain([FakeListingParser("a", error=NoDataError()), FakeListingParser("b", error=RuntimeError("roto"))])
         chain.parse_listing_page(b"", "")
     with pytest.raises(NoDataError):
         ListingChain([]).parse_listing_page(b"", "")
@@ -82,15 +88,34 @@ def test_listing_chain_empty_search_is_an_answer():
 
 
 def test_detail_chain_completes_missing_fields():
-    chain = DetailChain([
-        FakeDetailParser("a", error=NoDataError()),
-        FakeDetailParser("b", Listing(id="MLA1000001", title="B", parser="b", features=Features(rooms=3, age_years=0),
-                                      location=Location(city="Capital Federal"))),
-        FakeDetailParser("c", Listing(id="MLA9999999", title="C", seller="Inmobiliaria", parser="c",
-                                      price=Price(100, "USD"), photos=["https://http2.mlstatic.com/x.webp"],
-                                      features=Features(rooms=1, bathrooms=1, age_years=30, other={"Disposición": "Frente"}),
-                                      location=Location(city="Otra", neighborhood="Palermo"))),
-    ])
+    chain = DetailChain(
+        [
+            FakeDetailParser("a", error=NoDataError()),
+            FakeDetailParser(
+                "b",
+                Listing(
+                    id="MLA1000001",
+                    title="B",
+                    parser="b",
+                    features=Features(rooms=3, age_years=0),
+                    location=Location(city="Capital Federal"),
+                ),
+            ),
+            FakeDetailParser(
+                "c",
+                Listing(
+                    id="MLA9999999",
+                    title="C",
+                    seller="Inmobiliaria",
+                    parser="c",
+                    price=Price(100, "USD"),
+                    photos=["https://http2.mlstatic.com/x.webp"],
+                    features=Features(rooms=1, bathrooms=1, age_years=30, other={"Disposición": "Frente"}),
+                    location=Location(city="Otra", neighborhood="Palermo"),
+                ),
+            ),
+        ]
+    )
     got = chain.parse_detail(b"", "")
     assert (got.id, got.title, got.parser, got.fallback) == ("MLA1000001", "B", "b", True)
     assert got.seller == "Inmobiliaria" and got.price == Price(100, "USD") and len(got.photos) == 1
@@ -102,25 +127,36 @@ def test_detail_chain_completes_missing_fields():
         DetailChain([FakeDetailParser("a", error=NoDataError())]).parse_detail(b"", "")
 
 
-@pytest.mark.parametrize("text,want", [("1.200", 1200), ("45,5 m²", 45.5), ("U$S 1.250.000", 1250000), ("0", 0),
-                                       ("", None), ("A estrenar", None)])
+@pytest.mark.parametrize(
+    ("text", "want"), [("1.200", 1200), ("45,5 m²", 45.5), ("U$S 1.250.000", 1250000), ("0", 0), ("", None), ("A estrenar", None)]
+)
 def test_number(text, want):
     assert reading.number(text) == want
 
 
-@pytest.mark.parametrize("text,want", [
-    ("Departamento en alquiler", ("departamentos", "alquiler")), ("Casa en Venta", ("casas", "venta")),
-    ("PH en alquiler temporario", ("ph", "alquiler-temporario")), ("  Terreno   en venta ", ("terrenos-lotes", "venta")),
-    ("Galpón en alquiler", ("galpón", "alquiler")), ("Oficina", ("oficinas", "")), ("", ("", "")),
-])
+@pytest.mark.parametrize(
+    ("text", "want"),
+    [
+        ("Departamento en alquiler", ("departamentos", "alquiler")),
+        ("Casa en Venta", ("casas", "venta")),
+        ("PH en alquiler temporario", ("ph", "alquiler-temporario")),
+        ("  Terreno   en venta ", ("terrenos-lotes", "venta")),
+        ("Galpón en alquiler", ("galpón", "alquiler")),
+        ("Oficina", ("oficinas", "")),
+        ("", ("", "")),
+    ],
+)
 def test_headline(text, want):
     assert reading.headline(text) == want
 
 
 def test_locations_rules():
     assert reading.card_location("Av. Santa Fe 3000, Piso 2, Palermo, Capital Federal").to_dict() == {
-        "address": "Av. Santa Fe 3000, Piso 2", "neighborhood": "Palermo", "city": "Capital Federal",
-        "text": "Av. Santa Fe 3000, Piso 2, Palermo, Capital Federal"}
+        "address": "Av. Santa Fe 3000, Piso 2",
+        "neighborhood": "Palermo",
+        "city": "Capital Federal",
+        "text": "Av. Santa Fe 3000, Piso 2, Palermo, Capital Federal",
+    }
     assert reading.card_location("Palermo, Capital Federal").address == ""
     assert reading.card_location("").to_dict() == {}
     tigre = reading.detail_location("Tigre, Bs.As. G.B.A. Norte")
@@ -131,12 +167,30 @@ def test_card_attributes_and_specs():
     features = Features()
     for text in ["3 ambs.", "2 dorms.", "1 baño", "1 cochera", "62,5 m² cubiertos", "1.200 m² totales", "Apto crédito"]:
         reading.card_attribute(features, text)
-    assert features.to_dict() == {"total_area_m2": 1200, "covered_area_m2": 62.5, "rooms": 3, "bedrooms": 2,
-                                  "bathrooms": 1, "parking_spaces": 1}
+    assert features.to_dict() == {
+        "total_area_m2": 1200,
+        "covered_area_m2": 62.5,
+        "rooms": 3,
+        "bedrooms": 2,
+        "bathrooms": 1,
+        "parking_spaces": 1,
+    }
     listing = Listing()
-    reading.apply_specs(listing, [("Superficie total", "80 m²"), ("Antigüedad", "A estrenar"), ("Expensas", "150 USD"),
-                                  ("Pileta", "Sí"), ("Ascensor", "Sí"), ("Terraza", "No"), ("Disposición", "Frente"),
-                                  ("Baños", "Consultar"), ("", "x"), ("Cocheras", "")])
+    reading.apply_specs(
+        listing,
+        [
+            ("Superficie total", "80 m²"),
+            ("Antigüedad", "A estrenar"),
+            ("Expensas", "150 USD"),
+            ("Pileta", "Sí"),
+            ("Ascensor", "Sí"),
+            ("Terraza", "No"),
+            ("Disposición", "Frente"),
+            ("Baños", "Consultar"),
+            ("", "x"),
+            ("Cocheras", ""),
+        ],
+    )
     other = {"Disposición": "Frente", "Baños": "Consultar"}
     assert listing.features.to_dict() == {"total_area_m2": 80, "age_years": 0, "other": other}
     assert listing.expenses == Price(150, "USD") and listing.amenities == ["Ascensor", "Pileta"]
@@ -144,7 +198,10 @@ def test_card_attributes_and_specs():
 
 
 def test_canonical_url():
-    assert canonical_url("departamento.mercadolibre.com.ar/MLA-2293165695-x-_JM#a") == "https://departamento.mercadolibre.com.ar/MLA-2293165695-x-_JM"
+    assert (
+        canonical_url("departamento.mercadolibre.com.ar/MLA-2293165695-x-_JM#a")
+        == "https://departamento.mercadolibre.com.ar/MLA-2293165695-x-_JM"
+    )
     assert canonical_url("https://ejemplo.test/MLA-2293165695-x-_JM") == "" and canonical_url("") == ""
 
 
@@ -183,9 +240,9 @@ def test_search_properties_walks_pages():
     fetcher.urls.clear()
     result = use_case.execute(QUERY, max_pages=10)
     assert len(result.listings) == 4 and len(fetcher.urls) == 3 and result.complete
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="max_pages"):
         use_case.execute(QUERY, max_pages=0)
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="page_cap"):
         SearchPropertiesUseCase(fetcher, FakeReader(), page_cap=-1)
 
 
@@ -219,8 +276,18 @@ def test_search_properties_keeps_what_it_read_when_blocked():
     assert (result.pages, result.complete, result.stopped) == (1, False, STOPPED_BLOCKED)
 
 
-PACE = Pace(min_delay=4, max_delay=9, rest_every=3, rest_min=30, rest_max=60,
-            max_retries=2, block_wait=300, block_backoff=3, max_block_wait=3600, slowdown=2)
+PACE = Pace(
+    min_delay=4,
+    max_delay=9,
+    rest_every=3,
+    rest_min=30,
+    rest_max=60,
+    max_retries=2,
+    block_wait=300,
+    block_backoff=3,
+    max_block_wait=3600,
+    slowdown=2,
+)
 
 
 def paced(fetcher, pace=PACE, **kwargs):
@@ -282,7 +349,7 @@ def test_paced_search_end_to_end():
 
 def test_pace_profiles_and_changes():
     assert pace_profile("normal").min_delay == 4 and pace_profile("off") == Pace()
-    assert pace_profile("normal", min_delay=1, max_delay=2).delay(1, False, 0.5) == 1.5
+    assert pace_profile("normal", min_delay=1, max_delay=2).delay(1, blocked=False, rnd=0.5) == 1.5
     bad_paces = [
         lambda: pace_profile("turbo"),
         lambda: pace_profile("normal", max_delay=1),
@@ -376,8 +443,9 @@ def test_cli_and_composition_root(monkeypatch, capsys):
 
         def execute(self, query, max_pages=1):
             seen["query"], seen["pages"] = query, max_pages
-            return SearchResult(listings=[Listing(id="MLA1000001", title="Depto")], pages=1,
-                                complete=not self.stopped, stopped=self.stopped)
+            return SearchResult(
+                listings=[Listing(id="MLA1000001", title="Depto")], pages=1, complete=not self.stopped, stopped=self.stopped
+            )
 
     class Detail:
         def execute(self, id_or_url):

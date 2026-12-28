@@ -3,10 +3,11 @@
 It does not know the interfaces (CLI, dashboard): they call it and pass in
 what is theirs, such as a progress notifier.
 """
+
 from __future__ import annotations
 
-from collections.abc import Callable
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 from mlscraper.application.services.paced_fetcher import PacedFetcher
 from mlscraper.application.services.price_conversion import PriceConversionService
@@ -15,7 +16,6 @@ from mlscraper.application.use_cases.get_property_detail import GetPropertyDetai
 from mlscraper.application.use_cases.search_products import SearchProductsUseCase
 from mlscraper.application.use_cases.search_properties import SearchPropertiesUseCase
 from mlscraper.config import CSV_SEPARATOR, DATA_DIRECTORY
-from mlscraper.domain.ports import ProductExporterPort
 from mlscraper.infrastructure.adapters.csv_exporter import CsvProductExporter
 from mlscraper.infrastructure.adapters.dolarapi_client import DolarApiExchangeRate
 from mlscraper.infrastructure.adapters.requests_page_fetcher import RequestsPageFetcher
@@ -25,6 +25,11 @@ from mlscraper.inmuebles.urls import SEARCH_BASE_URL
 from mlscraper.productos import parsers as product_parsers
 from mlscraper.productos.urls import PRODUCT_BASE_URL
 from mlscraper.shared.pace import DEFAULT_PACE, Pace, pace_profile
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from mlscraper.domain.ports import ProductExporterPort
 
 
 def _fetcher(pace: Pace | None, notify: Callable[[str], None] | None, warm_up_url: str) -> tuple[PacedFetcher, Pace]:
@@ -45,6 +50,7 @@ class PropertyServices:
 def create_property_services(
     pace: Pace | None = None,
     notify: Callable[[str], None] | None = None,
+    *,
     warm_up: bool = True,
 ) -> PropertyServices:
     """Wire requests for the network, the `inmuebles` core for URLs and
@@ -73,6 +79,7 @@ class ProductServices:
 def create_product_services(
     pace: Pace | None = None,
     notify: Callable[[str], None] | None = None,
+    *,
     warm_up: bool = True,
 ) -> ProductServices:
     """Like create_property_services, with the `productos` core, the exchange

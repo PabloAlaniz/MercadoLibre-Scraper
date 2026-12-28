@@ -1,4 +1,5 @@
 """Parser del JSON-LD de la ficha."""
+
 from __future__ import annotations
 
 from mlscraper.productos import reading

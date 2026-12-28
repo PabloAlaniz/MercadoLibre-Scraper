@@ -1,10 +1,13 @@
 """Lectura del JSON que la página trae embebido."""
+
 from __future__ import annotations
 
 import json
 import re
-from collections.abc import Iterator
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
 
 _STATE_MARKER = "_n.ctx.r="
 _STREAM_MARKER = '_n.ctx.s["nr"].q('
@@ -40,7 +43,7 @@ def initial_state(body) -> dict | None:
     if i < 0:
         return None
     try:
-        root, _ = json.JSONDecoder().raw_decode(text[i + len(_STATE_MARKER):])
+        root, _ = json.JSONDecoder().raw_decode(text[i + len(_STATE_MARKER) :])
     except ValueError:
         return None
     state = dig(root, "appProps", "pageProps", "initialState")
@@ -64,8 +67,8 @@ def stream_documents(body) -> Iterator[dict]:
             continue
         if not isinstance(literal, str):
             continue
-        for line in literal.split("\n"):
-            line = _LINE_ID_RE.sub("", line.strip(), count=1)
+        for raw in literal.split("\n"):
+            line = _LINE_ID_RE.sub("", raw.strip(), count=1)
             if not line.startswith("{"):
                 continue
             try:

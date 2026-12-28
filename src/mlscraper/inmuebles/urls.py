@@ -1,4 +1,5 @@
 """Gramática de URLs de MercadoLibre Inmuebles (Argentina)."""
+
 from __future__ import annotations
 
 import re
@@ -38,6 +39,7 @@ _SEARCH_HOST = f"inmuebles.{SITE_DOMAIN}"
 # Páginas a las que el sitio manda un pedido que no quiere responder: el
 # inicio de sesión y el captcha.
 _VERIFICATION_PATHS = ("/gz/account-verification", "/captcha/wall")
+
 
 @dataclass(frozen=True)
 class Count:
@@ -84,14 +86,17 @@ class Query:
         )
 
 
+_MAX_COUNT = 20
+
+
 def _count_segment(count: Count, one: str, many: str) -> str:
     if count.exact == 1 and count.min == 0:
         return f"1-{one}"
-    if 1 < count.exact <= 20 and count.min == 0:
+    if 1 < count.exact <= _MAX_COUNT and count.min == 0:
         return f"{count.exact}-{many}"
-    if 1 <= count.min <= 20 and count.exact == 0:
+    if 1 <= count.min <= _MAX_COUNT and count.exact == 0:
         return f"mas-de-{count.min}-{many}"
-    raise InvalidQueryError(f"{many}: se admite un valor exacto o un mínimo, entre 1 y 20")
+    raise InvalidQueryError(f"{many}: se admite un valor exacto o un mínimo, entre 1 y {_MAX_COUNT}")
 
 
 def search_url(query: Query, page: int = 1) -> str:

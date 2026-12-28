@@ -4,6 +4,7 @@ No usa la red: leer una página recibe bytes y devuelve datos. La
 especificación está en docs/especificacion-inmuebles.md y las pruebas
 compartidas con la implementación Go, en spec/inmuebles.
 """
+
 from mlscraper.inmuebles import reading
 from mlscraper.inmuebles.chain import DetailChain, ListingChain
 from mlscraper.inmuebles.model import (

@@ -1,9 +1,11 @@
 """Interfaces de parser. Cada parser lee una página de una sola manera."""
+
 from __future__ import annotations
 
-from typing import Protocol
+from typing import TYPE_CHECKING, Protocol
 
-from mlscraper.productos.model import Page, Product
+if TYPE_CHECKING:
+    from mlscraper.productos.model import Page, Product
 
 
 class ListingPageParser(Protocol):

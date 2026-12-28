@@ -1,6 +1,7 @@
 """Tests for infrastructure adapters."""
-import os
+
 import tempfile
+from pathlib import Path
 from unittest.mock import Mock, patch
 
 
@@ -12,9 +13,9 @@ class TestDolarApiExchangeRate:
 
         client = DolarApiExchangeRate()
 
-        with patch('mlscraper.infrastructure.adapters.dolarapi_client.requests.get') as mock_get:
+        with patch("mlscraper.infrastructure.adapters.dolarapi_client.requests.get") as mock_get:
             mock_response = Mock()
-            mock_response.json.return_value = {'venta': 1200.0}
+            mock_response.json.return_value = {"venta": 1200.0}
             mock_response.raise_for_status = Mock()
             mock_get.return_value = mock_response
 
@@ -30,8 +31,8 @@ class TestDolarApiExchangeRate:
 
         client = DolarApiExchangeRate()
 
-        with patch('mlscraper.infrastructure.adapters.dolarapi_client.requests.get') as mock_get:
-            mock_get.side_effect = requests.RequestException('Network error')
+        with patch("mlscraper.infrastructure.adapters.dolarapi_client.requests.get") as mock_get:
+            mock_get.side_effect = requests.RequestException("Network error")
 
             rate = client.get_usd_to_ars_rate()
 
@@ -45,40 +46,35 @@ class TestCsvProductExporter:
         from mlscraper.infrastructure.adapters.csv_exporter import CsvProductExporter
 
         with tempfile.TemporaryDirectory() as tmpdir:
-            exporter = CsvProductExporter(tmpdir, ';')
+            exporter = CsvProductExporter(tmpdir, ";")
 
             data = [
-                {'title': 'Product 1', 'price': '100'},
-                {'title': 'Product 2', 'price': '200'},
+                {"title": "Product 1", "price": "100"},
+                {"title": "Product 2", "price": "200"},
             ]
-            exporter.export(data, 'test product')
+            exporter.export(data, "test product")
 
-            expected_file = os.path.join(tmpdir, 'test-product.csv')
-            assert os.path.exists(expected_file)
+            assert (Path(tmpdir) / "test-product.csv").exists()
 
     def test_export_creates_directory_if_missing(self):
         from mlscraper.infrastructure.adapters.csv_exporter import CsvProductExporter
 
         with tempfile.TemporaryDirectory() as tmpdir:
-            subdir = os.path.join(tmpdir, 'new_subdir')
-            exporter = CsvProductExporter(subdir, ';')
+            subdir = Path(tmpdir) / "new_subdir"
+            exporter = CsvProductExporter(str(subdir), ";")
 
-            data = [{'title': 'Product 1', 'price': '100'}]
-            exporter.export(data, 'test')
+            data = [{"title": "Product 1", "price": "100"}]
+            exporter.export(data, "test")
 
-            assert os.path.exists(subdir)
-            assert os.path.exists(os.path.join(subdir, 'test.csv'))
+            assert (subdir / "test.csv").exists()
 
     def test_export_uses_correct_separator(self):
         from mlscraper.infrastructure.adapters.csv_exporter import CsvProductExporter
 
         with tempfile.TemporaryDirectory() as tmpdir:
-            exporter = CsvProductExporter(tmpdir, '|')
+            exporter = CsvProductExporter(tmpdir, "|")
 
-            data = [{'title': 'Product 1', 'price': '100'}]
-            exporter.export(data, 'test')
+            data = [{"title": "Product 1", "price": "100"}]
+            exporter.export(data, "test")
 
-            file_path = os.path.join(tmpdir, 'test.csv')
-            with open(file_path) as f:
-                content = f.read()
-            assert '|' in content
+            assert "|" in (Path(tmpdir) / "test.csv").read_text()

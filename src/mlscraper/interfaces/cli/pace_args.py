@@ -1,10 +1,14 @@
 """Lo que comparten las CLIs: las opciones de ritmo y los avisos."""
+
 from __future__ import annotations
 
-import argparse
 import sys
+from typing import TYPE_CHECKING
 
 from mlscraper.shared.pace import DEFAULT_PACE, Pace, pace_profile, pace_profiles
+
+if TYPE_CHECKING:
+    import argparse
 
 EXIT_ERROR = 1
 EXIT_BLOCKED = 3
@@ -25,8 +29,10 @@ def pace_of(args) -> Pace:
     changes = {
         name: value
         for name, value in [
-            ("min_delay", args.min_delay), ("max_delay", args.max_delay),
-            ("max_retries", args.max_retries), ("block_wait", args.block_wait),
+            ("min_delay", args.min_delay),
+            ("max_delay", args.max_delay),
+            ("max_retries", args.max_retries),
+            ("block_wait", args.block_wait),
         ]
         if value is not None
     }

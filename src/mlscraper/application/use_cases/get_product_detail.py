@@ -1,4 +1,5 @@
 """Use case: read the detail page of a product or a vehicle."""
+
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -15,7 +16,7 @@ if TYPE_CHECKING:
 class GetProductDetailUseCase:
     """Accepts the URL of the page or an item id ("MLA123456")."""
 
-    def __init__(self, fetcher: PageFetcherPort, reader: Reader):
+    def __init__(self, fetcher: PageFetcherPort, reader: Reader) -> None:
         self.fetcher = fetcher
         self.reader = reader
 

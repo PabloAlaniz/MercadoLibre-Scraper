@@ -1,4 +1,5 @@
 """Dominio de los resultados de productos y vehículos: datos y constantes."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field

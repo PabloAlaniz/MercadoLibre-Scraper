@@ -3,7 +3,7 @@ from mlscraper.infrastructure.adapters.dolarapi_client import DolarApiExchangeRa
 from mlscraper.infrastructure.adapters.requests_page_fetcher import RequestsPageFetcher
 
 __all__ = [
-    'CsvProductExporter',
-    'DolarApiExchangeRate',
-    'RequestsPageFetcher',
+    "CsvProductExporter",
+    "DolarApiExchangeRate",
+    "RequestsPageFetcher",
 ]

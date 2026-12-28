@@ -1,4 +1,5 @@
 """Ubicaciones conocidas del sitio (spec/inmuebles/locations.json)."""
+
 from __future__ import annotations
 
 # Zonas del sitio (provincias y, en Buenos Aires, sus zonas) con las ciudades

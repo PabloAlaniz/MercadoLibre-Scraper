@@ -1,4 +1,5 @@
 """Use case: search real-estate listings on MercadoLibre."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -32,7 +33,7 @@ class SearchPropertiesUseCase:
     `page_cap` limits the pages of one run whatever the caller asks for
     (0: no cap). If the site blocks, the listings already read are returned."""
 
-    def __init__(self, fetcher: PageFetcherPort, reader: Reader, page_cap: int = 0):
+    def __init__(self, fetcher: PageFetcherPort, reader: Reader, page_cap: int = 0) -> None:
         if page_cap < 0:
             raise ValueError("page_cap no puede ser negativo")
         self.fetcher = fetcher
