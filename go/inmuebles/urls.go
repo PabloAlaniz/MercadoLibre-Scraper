@@ -1,0 +1,207 @@
+package inmuebles
+
+import (
+	"fmt"
+	"net/url"
+	"regexp"
+	"strings"
+)
+
+const (
+	siteDomain    = "mercadolibre.com.ar"
+	searchBaseURL = "https://inmuebles." + siteDomain
+	detailBaseURL = "https://inmueble." + siteDomain
+	noIndex       = "_NoIndex_True"
+)
+
+// Órdenes de una búsqueda. El sitio no ordena por fecha de publicación.
+const (
+	SortRelevance = "relevance"
+	SortPriceAsc  = "price_asc"
+	SortPriceDesc = "price_desc"
+)
+
+// Count filtra por una cantidad (ambientes, dormitorios): exactamente Exact,
+// o Min o más. Se usa uno solo de los dos.
+type Count struct {
+	Exact int `json:"exact,omitempty"`
+	Min   int `json:"min,omitempty"`
+}
+
+// PriceRange filtra por precio. El sitio convierte entre monedas: un rango en
+// pesos trae también avisos publicados en dólares.
+type PriceRange struct {
+	Min      int64  `json:"min"`
+	Max      int64  `json:"max"`
+	Currency string `json:"currency,omitempty"` // vacío: USD para venta, ARS para alquileres
+}
+
+// Query es una búsqueda, con los nombres que usa la URL del sitio.
+type Query struct {
+	Operation    string      `json:"operation"`               // obligatoria
+	PropertyType string      `json:"property_type,omitempty"` // vacío: todos
+	Location     string      `json:"location,omitempty"`      // ruta del sitio: capital-federal/palermo
+	Rooms        *Count      `json:"rooms,omitempty"`
+	Bedrooms     *Count      `json:"bedrooms,omitempty"`
+	Price        *PriceRange `json:"price,omitempty"`
+	Sort         string      `json:"sort,omitempty"` // vacío: relevance
+}
+
+var (
+	operations    = map[string]bool{OperationSale: true, OperationRent: true, OperationTempRent: true}
+	propertyTypes = map[string]bool{"departamentos": true, "casas": true, "ph": true, "terrenos-lotes": true, "oficinas": true}
+	sorts         = map[string]string{"": "", SortRelevance: "", SortPriceAsc: "_OrderId_PRICE", SortPriceDesc: "_OrderId_PRICE*DESC"}
+
+	locationRe   = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*(/[a-z0-9]+(-[a-z0-9]+)*)*$`)
+	detailPathRe = regexp.MustCompile(`^/MLA-(\d{6,})-[^/\\\s]*_JM$`)
+	idRe         = regexp.MustCompile(`^MLA(\d{6,})$`)
+)
+
+func invalid(format string, a ...any) error {
+	return fmt.Errorf("%w: %s", ErrInvalidQuery, fmt.Sprintf(format, a...))
+}
+
+// PropertyTypes devuelve los tipos de inmueble que admite una búsqueda.
+func PropertyTypes() []string {
+	return []string{"departamentos", "casas", "ph", "terrenos-lotes", "oficinas"}
+}
+
+// SearchURL arma la URL de la página `page` (desde 1) de una búsqueda. Si el
+// sitio no puede expresar la búsqueda devuelve ErrInvalidQuery.
+func SearchURL(q Query, page int) (string, error) {
+	if page < 1 {
+		return "", invalid("la página empieza en 1 (%d)", page)
+	}
+	if !operations[q.Operation] {
+		return "", invalid("operación %q (venta, alquiler o alquiler-temporario)", q.Operation)
+	}
+	var segs []string
+	if q.PropertyType != "" {
+		if !propertyTypes[q.PropertyType] {
+			return "", invalid("tipo %q (opciones: %s)", q.PropertyType, strings.Join(PropertyTypes(), ", "))
+		}
+		segs = append(segs, q.PropertyType)
+	}
+	segs = append(segs, q.Operation)
+	for _, c := range []struct {
+		count     *Count
+		one, many string
+	}{{q.Bedrooms, "dormitorio", "dormitorios"}, {q.Rooms, "ambiente", "ambientes"}} {
+		if c.count == nil {
+			continue
+		}
+		seg, err := countSegment(*c.count, c.one, c.many)
+		if err != nil {
+			return "", err
+		}
+		segs = append(segs, seg)
+	}
+	if q.Location != "" {
+		if !locationRe.MatchString(q.Location) {
+			return "", invalid("ubicación %q (usá la ruta del sitio, p. ej. capital-federal/palermo)", q.Location)
+		}
+		segs = append(segs, q.Location)
+	}
+	sort, ok := sorts[q.Sort]
+	if !ok {
+		return "", invalid("orden %q (relevance, price_asc o price_desc)", q.Sort)
+	}
+	suffix := ""
+	if page > 1 {
+		suffix = fmt.Sprintf("_Desde_%d", (page-1)*PageSize+1)
+	}
+	suffix += sort
+	if q.Price != nil {
+		p := *q.Price
+		if p.Min < 0 || p.Max <= 0 || p.Max < p.Min {
+			return "", invalid("rango de precio %d-%d", p.Min, p.Max)
+		}
+		cur := p.Currency
+		if cur == "" {
+			cur = CurrencyARS
+			if q.Operation == OperationSale {
+				cur = CurrencyUSD
+			}
+		}
+		if cur != CurrencyARS && cur != CurrencyUSD {
+			return "", invalid("moneda %q (ARS o USD)", p.Currency)
+		}
+		suffix += fmt.Sprintf("_PriceRange_%d%s-%d%s", p.Min, cur, p.Max, cur)
+	}
+	if suffix != "" {
+		suffix += noIndex
+	}
+	return searchBaseURL + "/" + strings.Join(segs, "/") + "/" + suffix, nil
+}
+
+func countSegment(c Count, one, many string) (string, error) {
+	switch {
+	case c.Exact == 1 && c.Min == 0:
+		return "1-" + one, nil
+	case c.Exact > 1 && c.Exact <= 20 && c.Min == 0:
+		return fmt.Sprintf("%d-%s", c.Exact, many), nil
+	case c.Min >= 1 && c.Min <= 20 && c.Exact == 0:
+		return fmt.Sprintf("mas-de-%d-%s", c.Min, many), nil
+	}
+	return "", invalid("%s: se admite un valor exacto o un mínimo, entre 1 y 20", many)
+}
+
+// IsSiteURL indica si rawURL es una URL absoluta del sitio (cualquier
+// subdominio de mercadolibre.com.ar).
+func IsSiteURL(rawURL string) bool {
+	u, err := url.Parse(strings.TrimSpace(rawURL))
+	if err != nil || (u.Scheme != "https" && u.Scheme != "http") {
+		return false
+	}
+	h := strings.ToLower(u.Hostname())
+	return h == siteDomain || strings.HasSuffix(h, "."+siteDomain)
+}
+
+// ListingID devuelve el id de un aviso ("MLA2293165695") si rawURL es la
+// ficha de un aviso: una URL del sitio cuya ruta completa es
+// /MLA-<número>-<slug>-_JM. La query y el fragmento no cuentan.
+func ListingID(rawURL string) (string, bool) {
+	if !IsSiteURL(rawURL) {
+		return "", false
+	}
+	u, err := url.Parse(strings.TrimSpace(rawURL))
+	if err != nil || strings.Count(u.EscapedPath(), "/") != 1 {
+		return "", false
+	}
+	m := detailPathRe.FindStringSubmatch(u.Path)
+	if m == nil {
+		return "", false
+	}
+	return "MLA" + m[1], true
+}
+
+// DetailURL devuelve la URL de la ficha de un aviso a partir de su id. Si el
+// id no tiene la forma MLA<número> devuelve ErrNotListing.
+func DetailURL(id string) (string, error) {
+	m := idRe.FindStringSubmatch(strings.TrimSpace(id))
+	if m == nil {
+		return "", fmt.Errorf("%w: id %q (se espera MLA y el número)", ErrNotListing, id)
+	}
+	return detailBaseURL + "/MLA-" + m[1] + "-_JM", nil
+}
+
+// CanonicalURL vuelve absoluta una URL del sitio y le quita la query y el
+// fragmento. Acepta la forma sin esquema que trae el listado
+// ("departamento.mercadolibre.com.ar/MLA-…"). Si no es del sitio devuelve "".
+func CanonicalURL(raw string) string {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return ""
+	}
+	if !strings.Contains(raw, "://") {
+		raw = "https://" + raw
+	}
+	if !IsSiteURL(raw) {
+		return ""
+	}
+	u, err := url.Parse(raw)
+	if err != nil {
+		return ""
+	}
+	return "https://" + strings.ToLower(u.Host) + u.EscapedPath()
+}

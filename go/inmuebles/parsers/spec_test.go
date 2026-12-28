@@ -1,0 +1,241 @@
+package parsers_test
+
+import (
+	"bytes"
+	"compress/gzip"
+	"encoding/json"
+	"errors"
+	"io"
+	"os"
+	"path/filepath"
+	"reflect"
+	"regexp"
+	"strings"
+	"testing"
+
+	"github.com/pabloalaniz/mercadolibre-scraper/go/inmuebles"
+	"github.com/pabloalaniz/mercadolibre-scraper/go/inmuebles/parsers"
+)
+
+// specDir es la carpeta de pruebas compartidas con la implementación Python.
+const specDir = "../../../spec/inmuebles"
+
+type fixture struct {
+	File string `json:"file"`
+	Kind string `json:"kind"`
+	URL  string `json:"url"`
+}
+
+func fixtures(t *testing.T) []fixture {
+	t.Helper()
+	raw, err := os.ReadFile(filepath.Join(specDir, "fixtures.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var f struct {
+		Fixtures []fixture `json:"fixtures"`
+	}
+	if err := json.Unmarshal(raw, &f); err != nil {
+		t.Fatal(err)
+	}
+	if len(f.Fixtures) == 0 {
+		t.Fatal("fixtures.json sin fixtures")
+	}
+	return f.Fixtures
+}
+
+func body(t *testing.T, name string) []byte {
+	t.Helper()
+	raw, err := os.ReadFile(filepath.Join(specDir, "fixtures", name))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasSuffix(name, ".gz") {
+		return raw
+	}
+	zr, err := gzip.NewReader(bytes.NewReader(raw))
+	if err != nil {
+		t.Fatal(err)
+	}
+	out, err := io.ReadAll(zr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return out
+}
+
+var extRe = regexp.MustCompile(`\.html(\.gz)?$`)
+
+// check compara un resultado con expected/{fixture}.{parser}.json. Un
+// "fallback" ausente vale false.
+func check(t *testing.T, fx fixture, parser string, got any, err error) {
+	t.Helper()
+	name := extRe.ReplaceAllString(fx.File, "") + "." + parser + ".json"
+	raw, rerr := os.ReadFile(filepath.Join(specDir, "expected", name))
+	if rerr != nil {
+		t.Fatal(rerr)
+	}
+	var want map[string]any
+	if jerr := json.Unmarshal(raw, &want); jerr != nil {
+		t.Fatalf("%s: %v", name, jerr)
+	}
+	if want["error"] == "no_data" {
+		if !errors.Is(err, inmuebles.ErrNoData) {
+			t.Errorf("%s: quería ErrNoData, dio %v", name, err)
+		}
+		return
+	}
+	if err != nil {
+		t.Fatalf("%s: %v", name, err)
+	}
+	enc, _ := json.Marshal(got)
+	var have map[string]any
+	if jerr := json.Unmarshal(enc, &have); jerr != nil {
+		t.Fatal(jerr)
+	}
+	for _, m := range []map[string]any{want, have} {
+		if m["fallback"] == false {
+			delete(m, "fallback")
+		}
+	}
+	if reflect.DeepEqual(want, have) {
+		return
+	}
+	t.Errorf("%s: el resultado no coincide con el esperado", name)
+	diff(t, "", want, have)
+}
+
+// diff informa las primeras diferencias, para no volcar 48 avisos.
+func diff(t *testing.T, path string, want, have any) {
+	t.Helper()
+	if reflect.DeepEqual(want, have) {
+		return
+	}
+	wm, wok := want.(map[string]any)
+	hm, hok := have.(map[string]any)
+	if wok && hok {
+		for k := range wm {
+			diff(t, path+"."+k, wm[k], hm[k])
+		}
+		for k := range hm {
+			if _, ok := wm[k]; !ok {
+				t.Errorf("  %s.%s: sobra %v", path, k, hm[k])
+			}
+		}
+		return
+	}
+	wl, wok := want.([]any)
+	hl, hok := have.([]any)
+	if wok && hok && len(wl) == len(hl) {
+		shown := 0
+		for i := range wl {
+			if !reflect.DeepEqual(wl[i], hl[i]) && shown < 3 {
+				diff(t, path+"["+string(rune('0'+i%10))+"]", wl[i], hl[i])
+				shown++
+			}
+		}
+		return
+	}
+	t.Errorf("  %s: quería %v, dio %v", path, want, have)
+}
+
+func TestListingParsers(t *testing.T) {
+	each := map[string]inmuebles.ListingPageParser{"state": parsers.State{}, "jsonld": parsers.JSONLD{}}
+	for _, fx := range fixtures(t) {
+		if fx.Kind != "listing" {
+			continue
+		}
+		b := body(t, fx.File)
+		for name, p := range each {
+			if p.Name() != name {
+				t.Errorf("el parser %q dice llamarse %q", name, p.Name())
+			}
+			got, err := p.ParseListingPage(b, fx.URL)
+			check(t, fx, name, got, err)
+		}
+		got, err := parsers.Default().ParseListingPage(b, fx.URL)
+		check(t, fx, "chain", got, err)
+		if err == nil {
+			guarantees(t, fx.File, got)
+		}
+	}
+}
+
+func TestDetailParsers(t *testing.T) {
+	each := map[string]inmuebles.DetailParser{"state": parsers.State{}, "jsonld": parsers.JSONLD{}, "html": parsers.HTML{}}
+	for _, fx := range fixtures(t) {
+		if fx.Kind != "detail" {
+			continue
+		}
+		b := body(t, fx.File)
+		for name, p := range each {
+			got, err := p.ParseDetail(b, fx.URL)
+			check(t, fx, name, got, err)
+		}
+		got, err := parsers.Default().ParseDetail(b, fx.URL)
+		check(t, fx, "chain", got, err)
+	}
+}
+
+// guarantees verifica las garantías de la especificación (sección 6).
+func guarantees(t *testing.T, name string, p inmuebles.Page) {
+	t.Helper()
+	seen := map[string]bool{}
+	for _, l := range p.Listings {
+		if id, ok := inmuebles.ListingID(l.URL); !ok || id != l.ID {
+			t.Errorf("%s: el aviso %q no coincide con su URL %q", name, l.ID, l.URL)
+		}
+		if seen[l.ID] {
+			t.Errorf("%s: id repetido %s", name, l.ID)
+		}
+		seen[l.ID] = true
+	}
+	if len(p.Listings) > inmuebles.PageSize {
+		t.Errorf("%s: %d avisos en una página", name, len(p.Listings))
+	}
+	if len(p.Listings) > 0 && (p.Paging.Total < len(p.Listings) || p.Paging.Pages < 1 || p.Paging.Page < 1) {
+		t.Errorf("%s: paginación %+v", name, p.Paging)
+	}
+}
+
+// TestFallback: sin el estado embebido, la cadena responde con el siguiente
+// parser y lo avisa.
+func TestFallback(t *testing.T) {
+	for _, fx := range fixtures(t) {
+		if !strings.HasSuffix(fx.File, ".gz") {
+			continue
+		}
+		b := bytes.ReplaceAll(body(t, fx.File), []byte("_n.ctx.r="), []byte("_n.ctx.x="))
+		if fx.Kind == "listing" {
+			got, err := parsers.Default().ParseListingPage(b, fx.URL)
+			if err != nil || got.Parser != "jsonld" || !got.Fallback || len(got.Listings) != inmuebles.PageSize {
+				t.Errorf("%s: parser %q, respaldo %v, %d avisos, %v", fx.File, got.Parser, got.Fallback, len(got.Listings), err)
+			}
+			continue
+		}
+		got, err := parsers.Default().ParseDetail(b, fx.URL)
+		if err != nil || got.Parser != "jsonld" || !got.Fallback {
+			t.Fatalf("%s: parser %q, respaldo %v, %v", fx.File, got.Parser, got.Fallback, err)
+		}
+		// Lo que el JSON-LD no trae lo completa el HTML.
+		if got.Features.Rooms == nil || got.Description == "" || got.Location.Lat == nil || got.Price == nil {
+			t.Errorf("%s: la ficha de respaldo quedó incompleta: %+v", fx.File, got)
+		}
+	}
+}
+
+// TestGarbage: entradas rotas dan ErrNoData, nunca un pánico.
+func TestGarbage(t *testing.T) {
+	inputs := [][]byte{nil, []byte("<html>"), []byte("_n.ctx.r="), []byte("_n.ctx.r={"), []byte(`_n.ctx.r={"appProps":null}`),
+		[]byte(`_n.ctx.r={"appProps":{"pageProps":{"initialState":{"results":[{"polycard":null},{}]}}}}`),
+		[]byte(`<script type="application/ld+json">{"@graph":[{"offers":null}]}</script>`),
+		[]byte(`<script type="application/ld+json">[1,2]</script><h1 class="ui-pdp-title"></h1>`)}
+	for _, in := range inputs {
+		if p, err := parsers.Default().ParseListingPage(in, "https://inmuebles.mercadolibre.com.ar/alquiler/"); err == nil && len(p.Listings) > 0 {
+			t.Errorf("listado %q: %+v", in, p)
+		}
+		if l, err := parsers.Default().ParseDetail(in, "https://departamento.mercadolibre.com.ar/MLA-2293165695-x-_JM"); !errors.Is(err, inmuebles.ErrNoData) {
+			t.Errorf("ficha %q: %+v, %v", in, l, err)
+		}
+	}
+}

@@ -203,6 +203,15 @@ El scraper soporta 18 países de Latinoamérica:
 | UY     | Uruguay         | .uy     |
 | VE     | Venezuela       | .ve     |
 
+## 🏠 Núcleo de inmuebles (Go)
+
+El conocimiento de MercadoLibre Inmuebles (URLs de búsqueda, lectura de
+listados y fichas) está especificado en
+[docs/especificacion-inmuebles.md](docs/especificacion-inmuebles.md) y tiene
+una implementación en Go, sin red, pensada para usarse como librería desde
+otros proyectos: ver [go/README.md](go/README.md). Go y Python se prueban
+contra los mismos archivos de `spec/inmuebles`.
+
 ## 🧪 Tests
 
 Ejecutar tests unitarios (excluye integration por defecto):
