@@ -36,3 +36,11 @@ class PriceConversionService:
         if price.currency == ARS:
             return price.amount, round(price.amount / rate, 2) if rate else None
         return round(price.amount * rate, 2) if rate else None, price.amount
+
+    def in_currency(self, price: Price | None, currency: str) -> float | None:
+        """A price in pesos ("ARS") or in dollars ("USD"), so that prices
+        published in either can be compared. None when it cannot be told."""
+        ars, usd = self.both(price)
+        if currency == ARS:
+            return ars
+        return usd if currency == USD else None
