@@ -40,6 +40,26 @@ tiene estructura. Se ordena en cinco pasos, un PR cada uno:
    puros con fixtures, entidades tipadas y el mismo fetcher con ritmo.
 5. **Dashboard nuevo**, para todo lo que el proyecto soporta.
 
+### Avance del paso 4
+
+- Hecho: módulo compartido entre los dos núcleos y `mlscraper.productos` con
+  la gramática de URLs y el parser de resultados de productos y vehículos.
+- Sigue: fichas de producto y de vehículo; después, casos de uso con ritmo,
+  la CLI y el borrado del scraper anterior.
+
+## Pendiente de productos y vehículos
+
+- **Respaldo en HTML para los resultados.** Hoy los resultados llegan en
+  datos que la página carga por partes y el HTML del servidor no trae las
+  tarjetas, así que la cadena tiene un solo parser. Falta comprobar qué
+  recibe quien entra sin sesión y sumar el parser de HTML si corresponde.
+- **Sin comprobar en el sitio:** la condición «nuevo», la combinación de
+  orden, condición y página en una misma URL, y la búsqueda por texto libre
+  en vehículos.
+- **Go.** El módulo Go solo tiene inmuebles; productos y vehículos están
+  solo en Python.
+- **Otros países.** Solo Argentina.
+
 ## Después
 
 - Ubicación de las tarjetas fuera de Capital Federal (hoy `city` queda con la

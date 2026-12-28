@@ -12,20 +12,24 @@ SRC = Path(__file__).resolve().parents[1] / "src" / "mlscraper"
 
 # layer -> layers of the package it may import (besides itself)
 ALLOWED = {
-    "inmuebles": set(),
+    "shared": set(),
+    "inmuebles": {"shared"},
+    "productos": {"shared"},
     "domain": set(),
     "utils": set(),
     "config": set(),
-    "application": {"domain", "inmuebles"},
-    "infrastructure": {"domain", "inmuebles", "utils"},
-    "bootstrap": {"application", "config", "domain", "infrastructure", "inmuebles"},
-    "interfaces": {"application", "bootstrap", "domain", "inmuebles", "utils"},
+    "application": {"domain", "inmuebles", "productos", "shared"},
+    "infrastructure": {"domain", "inmuebles", "productos", "shared", "utils"},
+    "bootstrap": {"application", "config", "domain", "infrastructure", "inmuebles", "productos"},
+    "interfaces": {"application", "bootstrap", "domain", "inmuebles", "productos", "shared", "utils"},
 }
 
 # third-party libraries each layer may not import
 OUTER_LIBRARIES = {"requests", "flask", "flask_socketio", "dash", "dash_bootstrap_components", "plotly", "pandas"}
 FORBIDDEN_LIBRARIES = {
+    "shared": OUTER_LIBRARIES | {"bs4"},
     "inmuebles": OUTER_LIBRARIES,
+    "productos": OUTER_LIBRARIES,
     "domain": OUTER_LIBRARIES | {"bs4"},
     "application": OUTER_LIBRARIES | {"bs4"},
     "infrastructure": {"flask", "flask_socketio", "dash", "dash_bootstrap_components", "plotly"},

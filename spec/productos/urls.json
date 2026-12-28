@@ -1,0 +1,33 @@
+{
+  "page_size": 48,
+  "max_pages": 42,
+  "verified": "2026-12-28",
+  "note": "Verificado en el sitio: el texto como ruta, _Desde_, _OrderId_ y la condición usado, cada uno por separado. La condición nuevo, la combinación de sufijos y el texto libre en autos siguen la misma gramática pero no se comprobaron.",
+  "search": [
+    {"query": {"text": "notebook gamer"}, "page": 1, "url": "https://listado.mercadolibre.com.ar/notebook-gamer_NoIndex_True"},
+    {"query": {"text": "notebook gamer"}, "page": 2, "url": "https://listado.mercadolibre.com.ar/notebook-gamer_Desde_49_NoIndex_True"},
+    {"query": {"text": "notebook gamer"}, "page": 3, "url": "https://listado.mercadolibre.com.ar/notebook-gamer_Desde_97_NoIndex_True"},
+    {"query": {"text": "notebook gamer", "sort": "price_asc"}, "page": 1, "url": "https://listado.mercadolibre.com.ar/notebook-gamer_OrderId_PRICE_NoIndex_True"},
+    {"query": {"text": "notebook gamer", "sort": "price_desc"}, "page": 1, "url": "https://listado.mercadolibre.com.ar/notebook-gamer_OrderId_PRICE*DESC_NoIndex_True"},
+    {"query": {"text": "notebook gamer", "condition": "usado"}, "page": 1, "url": "https://listado.mercadolibre.com.ar/notebook-gamer_ITEM*CONDITION_2230581_NoIndex_True"},
+    {"query": {"text": "notebook gamer", "condition": "nuevo"}, "page": 1, "url": "https://listado.mercadolibre.com.ar/notebook-gamer_ITEM*CONDITION_2230284_NoIndex_True"},
+    {"query": {"text": "notebook gamer", "condition": "usado", "sort": "price_asc"}, "page": 2, "url": "https://listado.mercadolibre.com.ar/notebook-gamer_Desde_49_OrderId_PRICE_ITEM*CONDITION_2230581_NoIndex_True"},
+    {"query": {"text": "  Cámara Réflex 4K  "}, "page": 1, "url": "https://listado.mercadolibre.com.ar/camara-reflex-4k_NoIndex_True"},
+    {"query": {"text": "toyota corolla", "vertical": "autos"}, "page": 1, "url": "https://autos.mercadolibre.com.ar/toyota-corolla_NoIndex_True"},
+    {"query": {"text": "toyota corolla", "vertical": "autos", "sort": "price_asc"}, "page": 2, "url": "https://autos.mercadolibre.com.ar/toyota-corolla_Desde_49_OrderId_PRICE_NoIndex_True"}
+  ],
+  "invalid": [
+    {"query": {"text": ""}, "page": 1},
+    {"query": {"text": "¿?"}, "page": 1},
+    {"query": {"text": "notebook", "vertical": "inmuebles"}, "page": 1},
+    {"query": {"text": "notebook", "condition": "roto"}, "page": 1},
+    {"query": {"text": "notebook", "sort": "random"}, "page": 1},
+    {"query": {"text": "notebook"}, "page": 0},
+    {"query": {"text": "notebook"}, "page": 43}
+  ],
+  "items": [
+    {"id": "MLA4019697760", "product_id": "MLA76774161", "url": "https://www.mercadolibre.com.ar/p/MLA76774161"},
+    {"id": "MLA4019697760", "product_id": "", "url": "https://articulo.mercadolibre.com.ar/MLA-4019697760-_JM"}
+  ],
+  "invalid_items": ["", "MLB123456789", "4019697760", "MLA12"]
+}

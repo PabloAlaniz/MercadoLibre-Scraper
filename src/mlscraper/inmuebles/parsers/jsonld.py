@@ -15,8 +15,8 @@ from mlscraper.inmuebles.model import (
     Price,
     pages_for,
 )
-from mlscraper.inmuebles.parsers._embedded import as_list, dig, ld_documents, text_of
 from mlscraper.inmuebles.urls import canonical_url, listing_id
+from mlscraper.shared.embedded import as_list, dig, ld_documents, text_of
 
 _TOTAL_RE = re.compile(r"(\d[\d.]*) resultados")
 _OFFSET_RE = re.compile(r"_Desde_(\d+)")

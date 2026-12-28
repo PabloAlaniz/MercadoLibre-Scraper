@@ -1,0 +1,24 @@
+{
+  "fixtures": [
+    {
+      "file": "listing_notebook_gamer_p1_2026-12-28.html.gz",
+      "kind": "listing",
+      "url": "https://listado.mercadolibre.com.ar/notebook-gamer"
+    },
+    {
+      "file": "listing_notebook_gamer_usado_p1_2026-12-28.html.gz",
+      "kind": "listing",
+      "url": "https://listado.mercadolibre.com.ar/notebook-gamer_ITEM*CONDITION_2230581_NoIndex_True"
+    },
+    {
+      "file": "listing_autos_toyota_corolla_p1_2026-12-28.html.gz",
+      "kind": "listing",
+      "url": "https://autos.mercadolibre.com.ar/toyota/corolla"
+    },
+    {
+      "file": "sin_datos.html",
+      "kind": "listing",
+      "url": "https://listado.mercadolibre.com.ar/notebook-gamer"
+    }
+  ]
+}
