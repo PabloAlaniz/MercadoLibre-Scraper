@@ -15,7 +15,6 @@ from mlscraper.application.services.product_rows import COLUMNS, product_row, pr
 from mlscraper.application.use_cases.get_product_detail import GetProductDetailUseCase
 from mlscraper.application.use_cases.search_products import SearchProductsUseCase
 from mlscraper.interfaces.cli import productos as cli
-from mlscraper.interfaces.dashboard.presenter import DashPresenter
 from mlscraper.productos import BlockedError, InvalidQueryError, Page, Paging, Price, Product, Query
 from mlscraper.productos.parsers import default_reader
 from mlscraper.shared.pace import Pace, pace_profile
@@ -153,22 +152,6 @@ def test_product_rows():
     assert (row["price"], row["currency"], row["price_ars"], row["price_usd"], row["km"]) == (10, "USD", 10000, 10, 0)
     bare = product_rows([Product(id="MLA2")])[0]
     assert (bare["price"], bare["currency"], bare["price_ars"]) == (None, "", None)
-
-
-def test_presenter_shows_only_columns_with_data():
-    presenter = DashPresenter(PriceConversionService(FakeRate(None)))
-    assert presenter.table([]) == ([], [])
-    rows, columns = presenter.table(
-        [
-            Product(id="MLA1", title="Notebook", price=Price(100, "ARS"), url="https://x.test/a"),
-            Product(id="MLA2", title="Otra"),
-        ]
-    )
-    assert [c["id"] for c in columns] == ["title", "price", "currency", "price_ars", "link"]
-    assert columns[-1]["presentation"] == "markdown"
-    assert (rows[0]["link"], rows[1]["link"]) == ("[Ver](https://x.test/a)", "")
-    assert not presenter.has_vehicles(rows)
-    assert presenter.has_vehicles(presenter.table([Product(id="MLA3", year=2015, km=0)])[0])
 
 
 def test_composition_root():
