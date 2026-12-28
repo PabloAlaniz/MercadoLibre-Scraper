@@ -79,13 +79,27 @@ func SearchURL(q Query, page int) (string, error) {
 	if page < 1 {
 		return "", invalid("la página empieza en 1 (%d)", page)
 	}
+	segs, err := pathSegments(q)
+	if err != nil {
+		return "", err
+	}
+	filters, err := searchFilters(q, page)
+	if err != nil {
+		return "", err
+	}
+	return searchBaseURL + "/" + strings.Join(segs, "/") + "/" + filters, nil
+}
+
+// pathSegments arma los segmentos de la ruta: tipo, operación, dormitorios,
+// ambientes y ubicación.
+func pathSegments(q Query) ([]string, error) {
 	if !operations[q.Operation] {
-		return "", invalid("operación %q (venta, alquiler o alquiler-temporario)", q.Operation)
+		return nil, invalid("operación %q (venta, alquiler o alquiler-temporario)", q.Operation)
 	}
 	var segs []string
 	if q.PropertyType != "" {
 		if !propertyTypes[q.PropertyType] {
-			return "", invalid("tipo %q (opciones: %s)", q.PropertyType, strings.Join(PropertyTypes(), ", "))
+			return nil, invalid("tipo %q (opciones: %s)", q.PropertyType, strings.Join(PropertyTypes(), ", "))
 		}
 		segs = append(segs, q.PropertyType)
 	}
@@ -99,46 +113,60 @@ func SearchURL(q Query, page int) (string, error) {
 		}
 		seg, err := countSegment(*c.count, c.one, c.many)
 		if err != nil {
-			return "", err
+			return nil, err
 		}
 		segs = append(segs, seg)
 	}
 	if q.Location != "" {
 		if !locationRe.MatchString(q.Location) {
-			return "", invalid("ubicación %q (usá la ruta del sitio, p. ej. capital-federal/palermo)", q.Location)
+			return nil, invalid("ubicación %q (usá la ruta del sitio, p. ej. capital-federal/palermo)", q.Location)
 		}
 		segs = append(segs, q.Location)
 	}
+	return segs, nil
+}
+
+// searchFilters arma lo que va después de la ruta: página, orden y precio.
+func searchFilters(q Query, page int) (string, error) {
 	sort, ok := sorts[q.Sort]
 	if !ok {
 		return "", invalid("orden %q (relevance, price_asc o price_desc)", q.Sort)
 	}
-	suffix := ""
+	filters := ""
 	if page > 1 {
-		suffix = fmt.Sprintf("_Desde_%d", (page-1)*PageSize+1)
+		filters = fmt.Sprintf("_Desde_%d", (page-1)*PageSize+1)
 	}
-	suffix += sort
-	if q.Price != nil {
-		p := *q.Price
-		if p.Min < 0 || p.Max <= 0 || p.Max < p.Min {
-			return "", invalid("rango de precio %d-%d", p.Min, p.Max)
-		}
-		cur := p.Currency
-		if cur == "" {
-			cur = CurrencyARS
-			if q.Operation == OperationSale {
-				cur = CurrencyUSD
-			}
-		}
-		if cur != CurrencyARS && cur != CurrencyUSD {
-			return "", invalid("moneda %q (ARS o USD)", p.Currency)
-		}
-		suffix += fmt.Sprintf("_PriceRange_%d%s-%d%s", p.Min, cur, p.Max, cur)
+	price, err := priceFilter(q)
+	if err != nil {
+		return "", err
 	}
-	if suffix != "" {
-		suffix += noIndex
+	if filters += sort + price; filters != "" {
+		filters += noIndex
 	}
-	return searchBaseURL + "/" + strings.Join(segs, "/") + "/" + suffix, nil
+	return filters, nil
+}
+
+// priceFilter arma el filtro de precio; sin moneda, dólares para venta y
+// pesos para alquiler.
+func priceFilter(q Query) (string, error) {
+	if q.Price == nil {
+		return "", nil
+	}
+	p := *q.Price
+	if p.Min < 0 || p.Max <= 0 || p.Max < p.Min {
+		return "", invalid("rango de precio %d-%d", p.Min, p.Max)
+	}
+	cur := p.Currency
+	if cur == "" {
+		cur = CurrencyARS
+		if q.Operation == OperationSale {
+			cur = CurrencyUSD
+		}
+	}
+	if cur != CurrencyARS && cur != CurrencyUSD {
+		return "", invalid("moneda %q (ARS o USD)", p.Currency)
+	}
+	return fmt.Sprintf("_PriceRange_%d%s-%d%s", p.Min, cur, p.Max, cur), nil
 }
 
 func countSegment(c Count, one, many string) (string, error) {
