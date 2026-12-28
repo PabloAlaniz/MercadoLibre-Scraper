@@ -15,12 +15,16 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from typing import TYPE_CHECKING
 
 from mlscraper.application.use_cases.search_properties import STOPPED_BLOCKED, STOPPED_PAGE_CAP
 from mlscraper.bootstrap import create_property_services
 from mlscraper.domain.ports import PageFetchError
 from mlscraper.inmuebles import BlockedError, Count, InmueblesError, PriceRange, Query
 from mlscraper.interfaces.cli.pace_args import EXIT_BLOCKED, EXIT_ERROR, add_pace_arguments, fail, pace_of, warn
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 
 def count(text: str) -> Count:
@@ -45,7 +49,7 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv=None) -> int:
+def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     incomplete = False
     try:

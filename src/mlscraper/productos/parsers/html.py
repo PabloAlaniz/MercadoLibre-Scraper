@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from bs4 import BeautifulSoup
+from bs4 import BeautifulSoup, Tag
 
 from mlscraper.productos import reading
 from mlscraper.productos.model import PARSER_HTML, Product
@@ -10,6 +10,12 @@ from mlscraper.productos.urls import canonical_url, ids_from_url
 from mlscraper.shared.embedded import text_of
 from mlscraper.shared.errors import NoDataError
 from mlscraper.shared.records import Price
+
+
+def _attr(node: Tag | None, name: str) -> str:
+    """Valor de un atributo, o "" si falta."""
+    value = node.get(name) if node is not None else None
+    return value if isinstance(value, str) else ""
 
 
 class HtmlParser:
@@ -24,8 +30,7 @@ class HtmlParser:
         if title is None:
             raise NoDataError("la página no muestra una ficha")
         product = Product(parser=self.name, title=reading.clean(title.get_text(" ")))
-        canonical = soup.select_one('link[rel="canonical"]')
-        product.url = canonical_url(canonical.get("href", "") if canonical else "") or canonical_url(page_url)
+        product.url = canonical_url(_attr(soup.select_one('link[rel="canonical"]'), "href")) or canonical_url(page_url)
         product.id, product.product_id = ids_from_url(product.url)
         product.id = product.id or product.product_id
         if not product.id:
@@ -33,7 +38,7 @@ class HtmlParser:
         amount = soup.select_one('meta[itemprop="price"]')
         symbol = soup.select_one(".ui-pdp-price__second-line .andes-money-amount__currency-symbol")
         try:
-            number = float(amount.get("content", "")) if amount else None
+            number = float(_attr(amount, "content")) if amount else None
         except ValueError:
             number = None
         if number is not None:
@@ -46,7 +51,7 @@ class HtmlParser:
         product.condition = reading.condition(parts[0]) if parts else ""
         description = soup.select_one(".ui-pdp-description__content")
         product.description = reading.lines(description.get_text("\n")) if description else ""
-        attributes = {}
+        attributes: dict[str, str] = {}
         for row in soup.select(".andes-table__row"):
             label, value = row.select_one("th"), row.select_one("td")
             if label and value:

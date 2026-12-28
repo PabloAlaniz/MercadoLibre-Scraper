@@ -21,7 +21,9 @@ class RequestsPageFetcher:
     often to ask. A redirect to one of the site's verification pages (login
     or captcha) raises BlockedError; any other failure, PageFetchError."""
 
-    def __init__(self, session: requests.Session | None = None, timeout: float = 30.0, headers: dict | None = None) -> None:
+    def __init__(
+        self, session: requests.Session | None = None, timeout: float = 30.0, headers: dict[str, str] | None = None
+    ) -> None:
         self._session = session or requests.Session()
         self._timeout = timeout
         self._headers = dict(DEFAULT_HEADERS if headers is None else headers)

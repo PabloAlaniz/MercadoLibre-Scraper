@@ -51,7 +51,7 @@ Sin cambiar comportamiento, un paso por vez:
 
 1. Formato obligatorio y todas las reglas del linter, con una lista corta de
    excepciones en `pyproject.toml`. Hecho.
-2. Tipos en todo el paquete, verificados en CI.
+2. Tipos en todo el paquete, verificados en CI con mypy estricto. Hecho.
 3. Dependencias: los casos de uso piden puertos y no lectores concretos.
 4. Funciones más chicas, tope de complejidad y errores que no se pierden.
 5. Linter para el módulo Go.

@@ -32,17 +32,17 @@ _PROPERTY_TYPES = {
 }
 
 
-def clean(text) -> str:
+def clean(text: str | None) -> str:
     """Une los espacios (también los duros) y recorta los extremos."""
     return _SPACES_RE.sub(" ", text or "").strip()
 
 
-def lines(text) -> str:
+def lines(text: str | None) -> str:
     """Limpia un texto conservando un párrafo por línea."""
     return "\n".join(line for line in (clean(part) for part in (text or "").split("\n")) if line)
 
 
-def number(text) -> float | None:
+def number(text: str | None) -> float | None:
     """Primer número de un texto: «1.200» es 1200 y «45,5», 45.5."""
     m = _NUMBER_RE.search(text or "")
     if not m:
@@ -50,7 +50,7 @@ def number(text) -> float | None:
     return float(m.group(0).replace(".", "").replace(",", "."))
 
 
-def headline(text) -> tuple[str, str]:
+def headline(text: str | None) -> tuple[str, str]:
     """Separa «Departamento en alquiler» en tipo y operación."""
     low = clean(text).lower()
     kind, operation = low, ""
@@ -65,11 +65,11 @@ def headline(text) -> tuple[str, str]:
     return _PROPERTY_TYPES.get(kind, kind), operation
 
 
-def _parts(text: str) -> list:
+def _parts(text: str) -> list[str]:
     return [p for p in (clean(part) for part in text.split(",")) if p]
 
 
-def card_location(text) -> Location:
+def card_location(text: str | None) -> Location:
     """Ubicación de una tarjeta: ciudad al final, antes el barrio y el resto la dirección."""
     loc = Location(text=clean(text))
     match _parts(loc.text):
@@ -82,7 +82,7 @@ def card_location(text) -> Location:
     return loc
 
 
-def detail_location(text) -> Location:
+def detail_location(text: str | None) -> Location:
     """Ubicación de una ficha, que termina en ciudad y provincia."""
     loc = Location(text=clean(text))
     match _parts(loc.text):
@@ -95,7 +95,7 @@ def detail_location(text) -> Location:
     return loc
 
 
-def card_attribute(features: Features, text) -> None:
+def card_attribute(features: Features, text: str | None) -> None:
     """Lee «5 ambs.», «2 baños», «400 m² totales», «35 m² cubiertos»."""
     low = clean(text).lower()
     value = number(low)

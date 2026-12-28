@@ -99,7 +99,7 @@ _PLACES = {
 }
 
 
-def locations() -> list:
+def locations() -> list[str]:
     """Ubicaciones conocidas, listas para Query.location: cada zona y, debajo,
     sus ciudades o barrios ("cordoba", "cordoba/villa-carlos-paz"), en orden
     alfabético. Una búsqueda acepta cualquier ruta del sitio, no solo estas."""

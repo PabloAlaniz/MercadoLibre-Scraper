@@ -41,7 +41,7 @@ class SearchPropertiesUseCase:
         self.page_cap = page_cap
 
     def execute(self, query: Query, max_pages: int = 1) -> SearchResult:
-        def read(body: bytes, url: str):
+        def read(body: bytes, url: str) -> tuple[list[Listing], int]:
             page = self.reader.parse_listing_page(body, url)
             return page.listings, page.paging.pages
 

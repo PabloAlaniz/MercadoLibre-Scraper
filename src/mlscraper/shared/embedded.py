@@ -9,6 +9,8 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
+    from mlscraper.shared.typing import Body, JsonObject
+
 _STATE_MARKER = "_n.ctx.r="
 _STREAM_MARKER = '_n.ctx.s["nr"].q('
 _LINE_ID_RE = re.compile(r"^\d+:")
@@ -17,7 +19,7 @@ _BAREWORD_RE = re.compile(r'"(?:[^"\\]|\\.)*"|(?<![\w.])[A-Za-z_$@][A-Za-z0-9_$@
 _LD_RE = re.compile(r'<script[^>]*type="application/ld\+json"[^>]*>(.*?)</script>', re.DOTALL)
 
 
-def text_of(body) -> str:
+def text_of(body: Body | None) -> str:
     if isinstance(body, bytes):
         return body.decode("utf-8", errors="replace")
     return body or ""
@@ -32,11 +34,15 @@ def dig(obj: Any, *keys: str) -> Any:
     return obj
 
 
-def as_list(value: Any) -> list:
+def as_list(value: Any) -> list[Any]:
     return value if isinstance(value, list) else []
 
 
-def initial_state(body) -> dict | None:
+def as_dict(value: Any) -> JsonObject:
+    return value if isinstance(value, dict) else {}
+
+
+def initial_state(body: Body) -> JsonObject | None:
     """El estado de la página (_n.ctx.r → appProps.pageProps.initialState)."""
     text = text_of(body)
     i = text.find(_STATE_MARKER)
@@ -50,7 +56,7 @@ def initial_state(body) -> dict | None:
     return state if isinstance(state, dict) else None
 
 
-def stream_documents(body) -> Iterator[dict]:
+def stream_documents(body: Body) -> Iterator[JsonObject]:
     """Los objetos que la página carga por partes, con llamadas
     `_n.ctx.s["nr"].q("…")`. Cada llamada lleva una o más líneas, con o sin un
     número adelante (`0:{…}`), en una serialización que no es JSON puro: usa
@@ -79,13 +85,12 @@ def stream_documents(body) -> Iterator[dict]:
                 yield doc
 
 
-def _as_json_word(match: re.Match) -> str:
-    if match.group(0).startswith('"'):
-        return match.group(0)
-    return match.group(0) if match.group(0) in ("true", "false", "null") else "null"
+def _as_json_word(match: re.Match[str]) -> str:
+    word = match.group(0)
+    return word if word.startswith('"') or word in ("true", "false", "null") else "null"
 
 
-def ld_documents(body) -> Iterator[dict]:
+def ld_documents(body: Body) -> Iterator[JsonObject]:
     """Los bloques application/ld+json que son un objeto."""
     for match in _LD_RE.finditer(text_of(body)):
         try:

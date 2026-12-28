@@ -11,7 +11,7 @@ license = { file = "LICENSE" }
 requires-python = ">=3.11"
 dependencies = [
     "requests>=2.31.0",
-    "beautifulsoup4>=4.12.0",
+    "beautifulsoup4>=4.13.0",
     "pandas>=2.0.0",
 ]
 
@@ -21,7 +21,7 @@ dashboard = [
     "Flask>=3.0.0",
     "dash-bootstrap-components>=1.5.0",
 ]
-dev = ["pytest>=8.0", "ruff==0.17.8"]
+dev = ["pytest>=8.0", "ruff==0.17.8", "mypy>=1.19", "types-requests", "pandas-stubs"]
 
 [project.scripts]
 ml-inmuebles = "mlscraper.interfaces.cli.inmuebles:main"
@@ -32,10 +32,23 @@ ml-dashboard = "mlscraper.interfaces.dashboard.__main__:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
+"mlscraper" = ["py.typed"]
 "mlscraper.interfaces.dashboard" = ["templates/*.html"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
+
+[tool.mypy]
+strict = true
+files = ["src/mlscraper"]
+
+[[tool.mypy.overrides]]
+module = ["plotly.*", "dash_bootstrap_components.*"] # no publican tipos
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["mlscraper.interfaces.dashboard.*"] # los tipos de dash cambian entre versiones
+warn_unused_ignores = false
 
 [tool.ruff]
 line-length = 130
@@ -51,8 +64,8 @@ ignore = [
     "RUF001", "RUF002", "RUF003", # el texto en español usa «», – y ²
     "UP042",                      # StrEnum cambia cómo se imprime un valor
     "EM", "TRY003",               # el mensaje de un error se escribe donde se lanza
-    # Pendientes (docs/roadmap.md): se activan al anotar tipos y al partir funciones.
-    "ANN",
+    "ANN401",                     # el JSON del sitio no tiene tipo: Any es lo honesto
+    # Pendientes (docs/roadmap.md): se activan al partir funciones.
     "BLE001", "S112",
     "C901", "PLR0912", "PLR0913", "PLR0917",
 ]

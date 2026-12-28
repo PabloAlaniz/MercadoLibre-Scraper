@@ -1,6 +1,9 @@
 """Callbacks del dashboard."""
 
+from __future__ import annotations
+
 import logging
+from typing import TYPE_CHECKING, Any
 
 import pandas as pd
 from dash.dependencies import Input, Output, State
@@ -8,10 +11,16 @@ from dash.dependencies import Input, Output, State
 from mlscraper.interfaces.dashboard import layout as ui
 from mlscraper.productos import Query, ScraperError
 
+if TYPE_CHECKING:
+    from dash import Dash
+
+    from mlscraper.bootstrap import ProductServices
+    from mlscraper.interfaces.dashboard.presenter import DashPresenter
+
 logger = logging.getLogger(__name__)
 
 
-def register_callbacks(app, services, presenter) -> None:
+def register_callbacks(app: Dash, services: ProductServices, presenter: DashPresenter) -> None:
     @app.callback(
         [
             Output("scrape-message", "children"),
@@ -23,8 +32,9 @@ def register_callbacks(app, services, presenter) -> None:
         [Input("btn-scrape", "n_clicks")],
         [State("input-product", "value"), State("input-vertical", "value")],
     )
-    def run_search(n_clicks, text, vertical):
-        if not n_clicks or not (text or "").strip():
+    def run_search(n_clicks: int | None, text: str | None, vertical: str | None) -> tuple[Any, ...]:
+        text = text or ""
+        if not n_clicks or not text.strip():
             return "", False, [], [], None
         try:
             result = services.search_products.execute(Query(text=text, vertical=vertical or "productos"))

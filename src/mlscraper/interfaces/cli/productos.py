@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from typing import TYPE_CHECKING
 
 from mlscraper.application.services.product_rows import product_rows
 from mlscraper.application.use_cases.search_products import STOPPED_BLOCKED, STOPPED_PAGE_CAP
@@ -23,6 +24,9 @@ from mlscraper.domain.ports import PageFetchError
 from mlscraper.interfaces.cli.pace_args import EXIT_BLOCKED, EXIT_ERROR, add_pace_arguments, fail, pace_of, warn
 from mlscraper.productos import BlockedError, Query, ScraperError
 from mlscraper.productos.urls import slug
+
+if TYPE_CHECKING:
+    from collections.abc import Sequence
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -39,7 +43,7 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv=None) -> int:
+def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     if not args.detail and not args.text.strip():
         fail(ValueError("falta el texto de la búsqueda (o --detail)"))

@@ -3,12 +3,16 @@
 from __future__ import annotations
 
 import re
+from typing import TYPE_CHECKING
 
 from mlscraper.productos import reading, urls
 from mlscraper.productos.model import MAX_PAGES, PARSER_STREAM, Page, Product
-from mlscraper.shared.embedded import as_list, dig, stream_documents
+from mlscraper.shared.embedded import as_dict, as_list, dig, stream_documents
 from mlscraper.shared.errors import NoDataError
 from mlscraper.shared.records import Paging, Price
+
+if TYPE_CHECKING:
+    from mlscraper.shared.typing import JsonObject
 
 _PLACEHOLDER_RE = re.compile(r"\{(\w+)\}")
 _TOTAL_RE = re.compile(r"^([\d.]+)\s+resultados?$")
@@ -31,7 +35,7 @@ class StreamParser:
         return Page(products=[p for p in products if p.id], paging=_paging(response), parser=self.name)
 
 
-def _paging(response: dict) -> Paging:
+def _paging(response: JsonObject) -> Paging:
     total = 0
     for component in as_list(dig(response, "sidebar", "components")):
         match = _TOTAL_RE.match(str(dig(component, "text") or "").strip())
@@ -47,8 +51,8 @@ def _paging(response: dict) -> Paging:
     )
 
 
-def _product(card: dict) -> Product:
-    meta = card.get("metadata") if isinstance(card.get("metadata"), dict) else {}
+def _product(card: JsonObject) -> Product:
+    meta = as_dict(card.get("metadata"))
     product = Product(
         id=str(meta.get("id") or ""),
         product_id=str(meta.get("product_id") or ""),
@@ -80,7 +84,7 @@ def _url(product: Product, raw: str) -> str:
         return ""
 
 
-def _text(node) -> str:
+def _text(node: object) -> str:
     """El texto de un nodo, con sus `{claves}` reemplazadas por el texto del
     valor que nombran (los íconos quedan vacíos)."""
     if isinstance(node, list):
@@ -89,19 +93,19 @@ def _text(node) -> str:
         return ""
     values = {v.get("key"): v for v in as_list(node.get("values")) if isinstance(v, dict)}
 
-    def fill(match: re.Match) -> str:
+    def fill(match: re.Match[str]) -> str:
         value = values.get(match.group(1), {})
-        inner = value.get(value.get("type"))
+        inner = value.get(str(value.get("type")))
         return _text(inner) if isinstance(inner, dict) else ""
 
     return " ".join(_PLACEHOLDER_RE.sub(fill, str(node.get("text") or "")).split())
 
 
-def _read_title(product: Product, data) -> None:
+def _read_title(product: Product, data: object) -> None:
     product.title = str(dig(data, "text") or "").strip()
 
 
-def _read_price(product: Product, data) -> None:
+def _read_price(product: Product, data: object) -> None:
     amount = dig(data, "current_price", "value")
     if isinstance(amount, (int, float)):
         product.price = Price(amount=amount, currency=str(dig(data, "current_price", "currency") or ""))
@@ -115,25 +119,25 @@ def _read_price(product: Product, data) -> None:
                 product.previous_price = previous["value"]
 
 
-def _read_seller(product: Product, data) -> None:
+def _read_seller(product: Product, data: object) -> None:
     product.seller = _text(data)
     product.official_store = any(dig(v, "key") == _OFFICIAL_STORE_ICON for v in as_list(dig(data, "values")))
 
 
-def _read_shipping(product: Product, data) -> None:
+def _read_shipping(product: Product, data: object) -> None:
     product.shipping = _text(data)
     product.free_shipping = "gratis" in product.shipping.lower()
 
 
-def _read_condition(product: Product, data) -> None:
+def _read_condition(product: Product, data: object) -> None:
     product.condition = reading.condition(dig(data, "text"))
 
 
-def _read_attributes(product: Product, data) -> None:
+def _read_attributes(product: Product, data: object) -> None:
     reading.apply_year_km(product, [t for t in as_list(dig(data, "texts")) if isinstance(t, str)])
 
 
-def _read_location(product: Product, data) -> None:
+def _read_location(product: Product, data: object) -> None:
     product.location = str(dig(data, "text") or "").strip()
 
 

@@ -2,6 +2,7 @@
 
 import logging
 from pathlib import Path
+from typing import Any
 
 import pandas as pd
 
@@ -15,7 +16,7 @@ class CsvProductExporter:
         self.data_directory = data_directory
         self.csv_separator = csv_separator
 
-    def export(self, data: list[dict], name: str) -> None:
+    def export(self, data: list[dict[str, Any]], name: str) -> None:
         try:
             directory = Path(self.data_directory)
             directory.mkdir(parents=True, exist_ok=True)

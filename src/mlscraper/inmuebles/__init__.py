@@ -7,6 +7,7 @@ compartidas con la implementación Go, en spec/inmuebles.
 
 from mlscraper.inmuebles import reading
 from mlscraper.inmuebles.chain import DetailChain, ListingChain
+from mlscraper.inmuebles.locations import locations
 from mlscraper.inmuebles.model import (
     MAX_PAGES,
     PAGE_SIZE,
@@ -33,7 +34,6 @@ from mlscraper.inmuebles.urls import (
     is_site_url,
     is_verification_url,
     listing_id,
-    locations,
     search_operation,
     search_page_url,
     search_url,

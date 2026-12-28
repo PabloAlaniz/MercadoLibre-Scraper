@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import Any
 
 from mlscraper.shared.errors import BlockedError, InvalidPaceError, InvalidQueryError, NoDataError, ScraperError
 from mlscraper.shared.records import Paging, Price, Record
@@ -43,7 +44,7 @@ class Features(Record):
     bathrooms: int | None = None
     parking_spaces: int | None = None
     age_years: int | None = None
-    other: dict = field(default_factory=dict)
+    other: dict[str, str] = field(default_factory=dict)
 
 
 @dataclass
@@ -72,15 +73,15 @@ class Listing(Record):
     price: Price | None = None
     expenses: Price | None = None
     features: Features = field(default_factory=Features)
-    amenities: list = field(default_factory=list)
+    amenities: list[str] = field(default_factory=list)
     location: Location = field(default_factory=Location)
     seller: str = ""
-    photos: list = field(default_factory=list)
+    photos: list[str] = field(default_factory=list)
     description: str = ""
     parser: str = ""
     fallback: bool = False
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         out = super().to_dict()
         if not self.fallback:
             out.pop("fallback", None)
@@ -93,12 +94,12 @@ class Page(Record):
 
     _always = ("listings", "paging")
 
-    listings: list = field(default_factory=list)
+    listings: list[Listing] = field(default_factory=list)
     paging: Paging = field(default_factory=Paging)
     parser: str = ""
     fallback: bool = False
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         out = super().to_dict()
         if not self.fallback:
             out.pop("fallback", None)

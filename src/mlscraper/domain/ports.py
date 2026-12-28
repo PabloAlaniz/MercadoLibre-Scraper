@@ -8,7 +8,7 @@ changing their inheritance — duck typing with static checking.
 
 from __future__ import annotations
 
-from typing import Protocol
+from typing import Any, Protocol
 
 
 class ExchangeRatePort(Protocol):
@@ -22,7 +22,7 @@ class ExchangeRatePort(Protocol):
 class ProductExporterPort(Protocol):
     """Interface for exporting product data."""
 
-    def export(self, data: list[dict], name: str) -> None:
+    def export(self, data: list[dict[str, Any]], name: str) -> None:
         """Export rows of product data under `name` (e.g., to a CSV file)."""
         ...
 

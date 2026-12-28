@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from mlscraper.productos import reading
 from mlscraper.productos.model import PARSER_JSONLD, Product
 from mlscraper.productos.urls import canonical_url, ids_from_url
@@ -64,7 +66,7 @@ class JsonLdParser:
         return product
 
 
-def _number(value) -> float:
+def _number(value: Any) -> float:
     if isinstance(value, bool) or value is None:
         raise TypeError(value)
     number = float(value)

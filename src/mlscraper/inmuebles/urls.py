@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from urllib.parse import quote, urlsplit
+from typing import Any, TypeVar
+from urllib.parse import SplitResult, quote, urlsplit
 
-from mlscraper.inmuebles.locations import locations  # noqa: F401  (se exporta desde acá)
 from mlscraper.inmuebles.model import (
     CURRENCY_ARS,
     CURRENCY_USD,
@@ -41,6 +41,9 @@ _SEARCH_HOST = f"inmuebles.{SITE_DOMAIN}"
 _VERIFICATION_PATHS = ("/gz/account-verification", "/captcha/wall")
 
 
+_T = TypeVar("_T")
+
+
 @dataclass(frozen=True)
 class Count:
     """Filtra por una cantidad: exactamente `exact`, o `min` o más. Uno solo."""
@@ -71,9 +74,11 @@ class Query:
     sort: str = ""
 
     @classmethod
-    def from_dict(cls, data: dict) -> Query:
-        def sub(kind, value):
-            return kind(**value) if isinstance(value, dict) else value
+    def from_dict(cls, data: dict[str, Any]) -> Query:
+        def sub(kind: type[_T], value: object) -> _T | None:
+            if isinstance(value, dict):
+                return kind(**value)
+            return value if isinstance(value, kind) else None
 
         return cls(
             operation=data.get("operation", ""),
@@ -136,7 +141,7 @@ def search_url(query: Query, page: int = 1) -> str:
     return f"{SEARCH_BASE_URL}/{'/'.join(segments)}/{suffix}"
 
 
-def _split(raw_url: str):
+def _split(raw_url: str) -> tuple[SplitResult | None, str]:
     try:
         parts = urlsplit((raw_url or "").strip())
         host = (parts.hostname or "").lower()
@@ -145,7 +150,7 @@ def _split(raw_url: str):
     return parts, host
 
 
-def _split_search_url(raw_url: str):
+def _split_search_url(raw_url: str) -> tuple[str, str] | None:
     """Ruta y filtros (sin página ni _NoIndex_True) de una URL de búsqueda
     del sitio, o None si no lo es."""
     parts, host = _split(raw_url)
@@ -226,7 +231,7 @@ def listing_id(raw_url: str) -> str | None:
     if not is_site_url(raw_url):
         return None
     parts, _ = _split(raw_url)
-    if "%2f" in parts.path.lower():
+    if parts is None or "%2f" in parts.path.lower():
         return None
     m = _DETAIL_PATH_RE.match(parts.path)
     return f"MLA{m.group(1)}" if m else None
@@ -251,4 +256,6 @@ def canonical_url(raw: str) -> str:
     if not is_site_url(raw):
         return ""
     parts, _ = _split(raw)
+    if parts is None:
+        return ""
     return f"https://{parts.netloc.lower()}{quote(parts.path, safe='/%-._~!$&()*+,;=:@' + chr(39))}"

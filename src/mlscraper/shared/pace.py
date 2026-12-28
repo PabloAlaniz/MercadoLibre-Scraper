@@ -8,6 +8,7 @@ sitio bloquea (ver `is_verification_url`). Los tiempos van en segundos.
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
+from typing import Any
 
 from mlscraper.shared.errors import InvalidPaceError
 
@@ -127,12 +128,12 @@ _PROFILES = {
 }
 
 
-def pace_profiles() -> list:
+def pace_profiles() -> list[str]:
     """Nombres de los perfiles, del más rápido al más cauto."""
     return list(_PROFILES)
 
 
-def pace_profile(name: str, **changes) -> Pace:
+def pace_profile(name: str, **changes: Any) -> Pace:
     """Un perfil por su nombre: "off" (sin esperas ni reintentos, para
     pruebas), "rapido", "normal" o "cauto". `changes` pisa campos sueltos; el
     resultado se valida."""

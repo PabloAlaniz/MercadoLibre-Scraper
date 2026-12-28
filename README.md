@@ -198,13 +198,14 @@ print(product.title, product.brand, product.attributes, product.photos)
 
 ## 🧪 Tests
 
-Las herramientas de desarrollo (pytest y ruff) se instalan aparte y su
+Las herramientas de desarrollo (pytest, ruff y mypy) se instalan aparte y su
 configuración está en `pyproject.toml`:
 
 ```bash
 pip install -e ".[dev]"
 ruff check .
 ruff format --check .
+mypy
 ```
 
 Ejecutar los tests (no hacen pedidos al sitio: leen las páginas de `spec/`):
@@ -246,7 +247,7 @@ Lo hecho, lo que sigue y lo pendiente están en [docs/roadmap.md](docs/roadmap.m
 lsof -ti:5003 | xargs kill -9
 
 # O cambiar el puerto en interfaces/dashboard/settings.py
-SERVER_CONFIG = {"port": 5004}
+PORT = 5004
 ```
 
 ### No se devuelven resultados
