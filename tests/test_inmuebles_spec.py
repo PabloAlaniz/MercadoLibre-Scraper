@@ -1,0 +1,170 @@
+"""El núcleo de inmuebles contra las pruebas compartidas con Go (spec/inmuebles)."""
+import gzip
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+from inmuebles import (
+    PAGE_SIZE,
+    InvalidQueryError,
+    NoDataError,
+    NotListingError,
+    Query,
+    detail_url,
+    is_site_url,
+    listing_id,
+    locations,
+    search_url,
+)
+from inmuebles.parsers import HtmlParser, JsonLdParser, StateParser, default_reader
+
+SPEC = Path(__file__).resolve().parent.parent / "spec" / "inmuebles"
+FIXTURES = json.loads((SPEC / "fixtures.json").read_text(encoding="utf-8"))["fixtures"]
+URLS = json.loads((SPEC / "urls.json").read_text(encoding="utf-8"))
+
+LISTING_PARSERS = {"state": StateParser(), "jsonld": JsonLdParser()}
+DETAIL_PARSERS = {"state": StateParser(), "jsonld": JsonLdParser(), "html": HtmlParser()}
+
+
+def body(name: str) -> bytes:
+    raw = (SPEC / "fixtures" / name).read_bytes()
+    return gzip.decompress(raw) if name.endswith(".gz") else raw
+
+
+def expected(fixture: dict, parser: str) -> dict:
+    name = re.sub(r"\.html(\.gz)?$", "", fixture["file"]) + f".{parser}.json"
+    want = json.loads((SPEC / "expected" / name).read_text(encoding="utf-8"))
+    if want.get("fallback") is False:
+        del want["fallback"]
+    return want
+
+
+def check(fixture: dict, parser: str, call):
+    want = expected(fixture, parser)
+    if want.get("error") == "no_data":
+        with pytest.raises(NoDataError):
+            call()
+        return None
+    result = call()
+    assert result.to_dict() == want
+    return result
+
+
+def of_kind(kind: str) -> list:
+    return [f for f in FIXTURES if f["kind"] == kind]
+
+
+@pytest.mark.parametrize("fixture", of_kind("listing"), ids=lambda f: f["file"])
+@pytest.mark.parametrize("parser", sorted(LISTING_PARSERS))
+def test_listing_parser(fixture, parser):
+    assert LISTING_PARSERS[parser].name == parser
+    check(fixture, parser, lambda: LISTING_PARSERS[parser].parse_listing_page(body(fixture["file"]), fixture["url"]))
+
+
+@pytest.mark.parametrize("fixture", of_kind("listing"), ids=lambda f: f["file"])
+def test_listing_chain(fixture):
+    page = check(fixture, "chain", lambda: default_reader().parse_listing_page(body(fixture["file"]), fixture["url"]))
+    if page is None:
+        return
+    # Garantías de la especificación (sección 6).
+    ids = [listing.id for listing in page.listings]
+    assert len(set(ids)) == len(ids) <= PAGE_SIZE
+    assert all(listing_id(listing.url) == listing.id for listing in page.listings)
+    assert page.paging.total >= len(ids) and page.paging.pages >= 1 and page.paging.page >= 1
+
+
+@pytest.mark.parametrize("fixture", of_kind("detail"), ids=lambda f: f["file"])
+@pytest.mark.parametrize("parser", sorted(DETAIL_PARSERS))
+def test_detail_parser(fixture, parser):
+    check(fixture, parser, lambda: DETAIL_PARSERS[parser].parse_detail(body(fixture["file"]), fixture["url"]))
+
+
+@pytest.mark.parametrize("fixture", of_kind("detail"), ids=lambda f: f["file"])
+def test_detail_chain(fixture):
+    check(fixture, "chain", lambda: default_reader().parse_detail(body(fixture["file"]), fixture["url"]))
+
+
+@pytest.mark.parametrize("fixture", [f for f in FIXTURES if f["file"].endswith(".gz")], ids=lambda f: f["file"])
+def test_fallback_without_state(fixture):
+    """Sin el estado embebido responde la capa siguiente, y lo avisa."""
+    broken = body(fixture["file"]).replace(b"_n.ctx.r=", b"_n.ctx.x=")
+    reader = default_reader()
+    if fixture["kind"] == "listing":
+        page = reader.parse_listing_page(broken, fixture["url"])
+        assert (page.parser, page.fallback, len(page.listings)) == ("jsonld", True, PAGE_SIZE)
+        return
+    listing = reader.parse_detail(broken, fixture["url"])
+    assert (listing.parser, listing.fallback) == ("jsonld", True)
+    # Lo que el JSON-LD no trae lo completa el HTML.
+    assert listing.features.rooms is not None and listing.description
+    assert listing.location.lat is not None and listing.price is not None
+
+
+GARBAGE = [
+    b"", b"<html>", b"_n.ctx.r=", b"_n.ctx.r={", b'_n.ctx.r={"appProps":null}', b"_n.ctx.r=[1]",
+    b'_n.ctx.r={"appProps":{"pageProps":{"initialState":{"results":[{"polycard":null},{},3]}}}}',
+    b'_n.ctx.r={"appProps":{"pageProps":{"initialState":{"id":7,"components":[]}}}}',
+    b'<script type="application/ld+json">{"@graph":[{"offers":null},7]}</script>',
+    b'<script type="application/ld+json">[1,2]</script><h1 class="ui-pdp-title"></h1>',
+]
+
+
+@pytest.mark.parametrize("data", GARBAGE)
+def test_garbage_never_crashes(data):
+    reader = default_reader()
+    try:
+        page = reader.parse_listing_page(data, "https://inmuebles.mercadolibre.com.ar/alquiler/")
+    except NoDataError:
+        pass
+    else:
+        assert page.listings == []
+    with pytest.raises(NoDataError):
+        reader.parse_detail(data, "https://departamento.mercadolibre.com.ar/MLA-2293165695-x-_JM")
+
+
+def test_page_size():
+    assert URLS["page_size"] == PAGE_SIZE
+
+
+@pytest.mark.parametrize("case", URLS["search"], ids=lambda c: c["url"].split(".ar/")[1])
+def test_search_url(case):
+    url = search_url(Query.from_dict(case["query"]), case["page"])
+    assert url == case["url"]
+    assert is_site_url(url) and listing_id(url) is None
+
+
+@pytest.mark.parametrize("case", URLS["invalid_search"], ids=lambda c: c["reason"])
+def test_invalid_search(case):
+    with pytest.raises(InvalidQueryError):
+        search_url(Query.from_dict(case["query"]), case.get("page", 1))
+
+
+@pytest.mark.parametrize("case", URLS["detail"], ids=lambda c: c["url"])
+def test_listing_id(case):
+    assert listing_id(case["url"]) == case["id"]
+
+
+@pytest.mark.parametrize("url", URLS["not_detail"])
+def test_not_detail(url):
+    assert listing_id(url) is None
+
+
+@pytest.mark.parametrize("case", URLS["detail_from_id"], ids=lambda c: c["id"])
+def test_detail_url(case):
+    assert detail_url(case["id"]) == case["url"]
+    assert listing_id(case["url"]) == case["id"]
+
+
+@pytest.mark.parametrize("bad", ["", "123", "MLA12", "MLB2293165695", "MLA2293165695/x", None])
+def test_detail_url_rejects(bad):
+    with pytest.raises(NotListingError):
+        detail_url(bad)
+
+
+def test_locations():
+    want = json.loads((SPEC / "locations.json").read_text(encoding="utf-8"))["locations"]
+    assert locations() == want
+    locations().append("x")
+    assert locations() == want

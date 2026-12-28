@@ -50,3 +50,11 @@ class ProductExporterPort(Protocol):
     def export(self, data: list[dict], product_name: str) -> None:
         """Export product data (e.g., to CSV)."""
         ...
+
+
+class PageFetcherPort(Protocol):
+    """Interface for downloading a public page."""
+
+    def fetch(self, url: str) -> bytes:
+        """Return the body of the page at `url`."""
+        ...

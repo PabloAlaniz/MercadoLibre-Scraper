@@ -98,7 +98,8 @@ spec/inmuebles/
   urls.json        búsquedas y fichas con la URL o el id que les corresponde
   locations.json   ubicaciones conocidas (hoy: Capital Federal y sus barrios)
 go/                módulo Go `github.com/pabloalaniz/mercadolibre-scraper/go`: el núcleo, sin red
-(raíz)             el código Python actual; se reorganiza en la fase de paridad
+inmuebles/         paquete Python: el mismo núcleo, sin red (dominio, URLs, cadenas, parsers)
+(raíz)             la aplicación Python: casos de uso, adaptador HTTP y `cli_inmuebles.py`
 docs/
 ```
 
@@ -260,7 +261,8 @@ mismo título, descripción, características, comodidades y expensas.
 
 1. **Módulo Go**: `github.com/pabloalaniz/mercadolibre-scraper/go`.
 2. **Idioma**: código y archivos de `spec/` en inglés; documentación en español.
-3. **Python**: queda en la raíz hasta la fase de paridad.
+3. **Python**: el núcleo va en el paquete `inmuebles/`; los casos de uso y el
+   adaptador HTTP, en las capas que ya tenía la aplicación.
 4. **Ubicaciones**: se arranca con Capital Federal y sus barrios.
 5. **Parser `html` del listado**: después de `state` y `jsonld`.
 6. **Licencia**: MIT, en el archivo `LICENSE`.
