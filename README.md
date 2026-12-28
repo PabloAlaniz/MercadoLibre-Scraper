@@ -63,6 +63,25 @@ Imprime un JSON por línea. Con `--csv` guarda además los resultados en
 `data/<búsqueda>.csv`. Las opciones de ritmo (`--pace`, `--min-delay`, …) y
 los códigos de salida son los mismos que en [inmuebles](#-inmuebles).
 
+### Historial de precios
+
+Con `--save`, `ml-productos` y `ml-inmuebles` guardan lo que encontró cada
+corrida en un archivo SQLite de tu máquina (`~/.mlscraper/history.db`; la
+variable `MLSCRAPER_HOME` cambia la carpeta). Repetir la misma búsqueda otro
+día permite comparar: qué publicaciones son nuevas, cuáles se retiraron y
+cuáles cambiaron de precio.
+
+```python
+from mlscraper.bootstrap import create_price_history
+
+history = create_price_history()
+for summary in history.searches():
+    comparison = history.latest_changes(summary.search.key)
+    bajaron = [c for c in comparison.changes if c.kind == "down"]
+```
+
+Nada de esto sale de tu máquina.
+
 ### Dashboard web
 
 ```bash

@@ -20,9 +20,11 @@ from typing import TYPE_CHECKING
 from mlscraper.application.ports import ExportError, PageFetchError
 from mlscraper.application.services.product_rows import product_rows
 from mlscraper.bootstrap import ProductServices, create_product_services
+from mlscraper.interfaces.cli.history import add_save_argument, save_run
 from mlscraper.interfaces.cli.pace_args import EXIT_BLOCKED, EXIT_ERROR, add_pace_arguments, fail, pace_of, report_stop, warn
 from mlscraper.productos import BlockedError, Product, Query, ScraperError
-from mlscraper.productos.urls import slug
+from mlscraper.productos.urls import search_url, slug
+from mlscraper.shared.history import SavedSearch
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -38,15 +40,35 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--pages", type=int, default=1, help="páginas a traer (48 resultados cada una)")
     parser.add_argument("--limit", type=int, default=0, help="cortar al llegar a esta cantidad de resultados")
     parser.add_argument("--csv", action="store_true", help="además, guardar los resultados en data/<búsqueda>.csv")
+    add_save_argument(parser)
     add_pace_arguments(parser)
     return parser
 
 
+def _query(args: argparse.Namespace) -> Query:
+    return Query(text=args.text, vertical=args.vertical, condition=args.condition, sort=args.sort)
+
+
 def _search(services: ProductServices, args: argparse.Namespace) -> tuple[list[Product], bool]:
     """Los productos de la búsqueda y si quedó incompleta por un bloqueo."""
-    query = Query(text=args.text, vertical=args.vertical, condition=args.condition, sort=args.sort)
-    result = services.search_products.execute(query, max_pages=args.pages, max_items=args.limit)
+    result = services.search_products.execute(_query(args), max_pages=args.pages, max_items=args.limit)
     return result.products, report_stop(result.stopped, result.pages)
+
+
+def _saved_search(args: argparse.Namespace) -> SavedSearch:
+    query = _query(args)
+    label = " ".join(part for part in (query.text.strip(), query.condition) if part)
+    return SavedSearch(key=search_url(query, 1), vertical=query.vertical, label=label)
+
+
+def _keep(services: ProductServices, args: argparse.Namespace, products: list[Product], *, complete: bool) -> bool:
+    """Exporta y guarda lo que se haya pedido. Devuelve False si algo falló."""
+    ok = True
+    if args.csv and products:
+        ok = _export(services, products, slug(args.text))
+    if args.save:
+        ok = save_run(_saved_search(args), products, complete=complete) and ok
+    return ok
 
 
 def _export(services: ProductServices, products: list[Product], name: str) -> bool:
@@ -78,7 +100,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         return EXIT_ERROR
     for product in products:
         print(json.dumps(product.to_dict(), ensure_ascii=False))
-    if args.csv and not args.detail and products and not _export(services, products, slug(args.text)):
+    if not args.detail and not _keep(services, args, products, complete=not incomplete):
         return EXIT_ERROR
     return EXIT_BLOCKED if incomplete else 0
 

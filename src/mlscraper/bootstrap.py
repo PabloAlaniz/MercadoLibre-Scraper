@@ -11,14 +11,16 @@ from typing import TYPE_CHECKING
 
 from mlscraper.application.services.paced_fetcher import PacedFetcher
 from mlscraper.application.services.price_conversion import PriceConversionService
+from mlscraper.application.services.price_history import PriceHistoryService
 from mlscraper.application.use_cases.get_product_detail import GetProductDetailUseCase
 from mlscraper.application.use_cases.get_property_detail import GetPropertyDetailUseCase
 from mlscraper.application.use_cases.search_products import SearchProductsUseCase
 from mlscraper.application.use_cases.search_properties import SearchPropertiesUseCase
-from mlscraper.config import CSV_SEPARATOR, DATA_DIRECTORY
+from mlscraper.config import CSV_SEPARATOR, DATA_DIRECTORY, history_path
 from mlscraper.infrastructure.adapters.csv_exporter import CsvProductExporter
 from mlscraper.infrastructure.adapters.dolarapi_client import DolarApiExchangeRate
 from mlscraper.infrastructure.adapters.requests_page_fetcher import RequestsPageFetcher
+from mlscraper.infrastructure.adapters.sqlite_history import SqliteHistory
 from mlscraper.infrastructure.logging_setup import setup_logging
 from mlscraper.inmuebles import parsers as property_parsers
 from mlscraper.inmuebles.urls import SEARCH_BASE_URL
@@ -28,6 +30,7 @@ from mlscraper.shared.pace import DEFAULT_PACE, Pace, pace_profile
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from pathlib import Path
 
     from mlscraper.application.ports import ProductExporterPort
 
@@ -95,9 +98,16 @@ def create_product_services(
     )
 
 
+def create_price_history(path: Path | None = None) -> PriceHistoryService:
+    """The price history, kept in a SQLite file on this machine (default:
+    the one `config.history_path()` names)."""
+    return PriceHistoryService(store=SqliteHistory(path or history_path()))
+
+
 __all__ = [
     "ProductServices",
     "PropertyServices",
+    "create_price_history",
     "create_product_services",
     "create_property_services",
     "setup_logging",

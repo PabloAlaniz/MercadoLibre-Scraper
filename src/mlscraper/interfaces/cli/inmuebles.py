@@ -19,8 +19,10 @@ from typing import TYPE_CHECKING
 
 from mlscraper.application.ports import PageFetchError
 from mlscraper.bootstrap import PropertyServices, create_property_services
-from mlscraper.inmuebles import BlockedError, Count, InmueblesError, Listing, PriceRange, Query
+from mlscraper.inmuebles import BlockedError, Count, InmueblesError, Listing, PriceRange, Query, search_url
+from mlscraper.interfaces.cli.history import add_save_argument, save_run
 from mlscraper.interfaces.cli.pace_args import EXIT_BLOCKED, EXIT_ERROR, add_pace_arguments, fail, pace_of, report_stop, warn
+from mlscraper.shared.history import SavedSearch
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -29,6 +31,9 @@ if TYPE_CHECKING:
 def count(text: str) -> Count:
     """ "2" es exactamente 2; "3+" es 3 o más."""
     return Count(min=int(text[:-1])) if text.endswith("+") else Count(exact=int(text))
+
+
+VERTICAL = "inmuebles"
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -44,14 +49,14 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--currency", default="", help="ARS | USD")
     parser.add_argument("--sort", default="price_asc", help="relevance | price_asc | price_desc")
     parser.add_argument("--pages", type=int, default=1, help="páginas a traer (48 avisos cada una)")
+    add_save_argument(parser)
     add_pace_arguments(parser)
     return parser
 
 
-def _search(services: PropertyServices, args: argparse.Namespace) -> tuple[list[Listing], bool]:
-    """Los avisos de la búsqueda y si quedó incompleta por un bloqueo."""
+def _query(args: argparse.Namespace) -> Query:
     price = PriceRange(min=args.price_min, max=args.price_max, currency=args.currency) if args.price_max else None
-    query = Query(
+    return Query(
         operation=args.operation,
         property_type=args.property_type,
         location=args.location,
@@ -60,8 +65,18 @@ def _search(services: PropertyServices, args: argparse.Namespace) -> tuple[list[
         price=price,
         sort=args.sort,
     )
-    result = services.search_properties.execute(query, max_pages=args.pages)
+
+
+def _search(services: PropertyServices, args: argparse.Namespace) -> tuple[list[Listing], bool]:
+    """Los avisos de la búsqueda y si quedó incompleta por un bloqueo."""
+    result = services.search_properties.execute(_query(args), max_pages=args.pages)
     return result.listings, report_stop(result.stopped, result.pages)
+
+
+def _saved_search(args: argparse.Namespace) -> SavedSearch:
+    query = _query(args)
+    label = " ".join(part for part in (query.property_type, query.operation, query.location) if part)
+    return SavedSearch(key=search_url(query, 1), vertical=VERTICAL, label=label)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -81,6 +96,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return EXIT_ERROR
     for listing in listings:
         print(json.dumps(listing.to_dict(), ensure_ascii=False))
+    if args.save and not args.detail and not save_run(_saved_search(args), listings, complete=not incomplete):
+        return EXIT_ERROR
     return EXIT_BLOCKED if incomplete else 0
 
 
