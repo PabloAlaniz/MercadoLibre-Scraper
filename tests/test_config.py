@@ -18,11 +18,3 @@ def test_config_constants_from_file():
 
     assert config.DATA_DIRECTORY == "data"
     assert config.CSV_SEPARATOR == ";"
-
-
-def test_scraper_config_defaults():
-    config = _load_real_config()
-
-    assert config.SCRAPER_CONFIG["base_url"].startswith("https://listado.mercadolibre.com")
-    assert config.SCRAPER_CONFIG["page_increment"] == 50
-    assert config.SCRAPER_CONFIG["max_pages"] == 100

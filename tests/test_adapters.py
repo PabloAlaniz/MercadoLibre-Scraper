@@ -4,52 +4,6 @@ import tempfile
 from unittest.mock import Mock, patch
 
 
-class TestNullProgressNotifier:
-    """NullProgressNotifier should silently discard all notifications."""
-
-    def test_notify_progress_does_nothing(self):
-        from mlscraper.infrastructure.adapters.null_notifier import NullProgressNotifier
-
-        notifier = NullProgressNotifier()
-        # Should not raise
-        notifier.notify_progress(5, 10)
-
-    def test_satisfies_protocol(self):
-        from mlscraper.infrastructure.adapters.null_notifier import NullProgressNotifier
-
-        notifier = NullProgressNotifier()
-        assert hasattr(notifier, 'notify_progress')
-        assert callable(notifier.notify_progress)
-
-
-class TestSocketIOProgressNotifier:
-    """SocketIOProgressNotifier should emit events via socketio."""
-
-    def test_notify_progress_emits_event(self):
-        from mlscraper.interfaces.dashboard.notifier import SocketIOProgressNotifier
-
-        mock_socketio = Mock()
-        notifier = SocketIOProgressNotifier(mock_socketio)
-
-        notifier.notify_progress(3, 10)
-
-        mock_socketio.emit.assert_called_once_with(
-            'scrape_status', {'progress': 3, 'total': 10}
-        )
-
-    def test_multiple_notifications(self):
-        from mlscraper.interfaces.dashboard.notifier import SocketIOProgressNotifier
-
-        mock_socketio = Mock()
-        notifier = SocketIOProgressNotifier(mock_socketio)
-
-        notifier.notify_progress(1, 5)
-        notifier.notify_progress(2, 5)
-        notifier.notify_progress(3, 5)
-
-        assert mock_socketio.emit.call_count == 3
-
-
 class TestDolarApiExchangeRate:
     """DolarApiExchangeRate should fetch from dolarapi.com."""
 
@@ -67,7 +21,7 @@ class TestDolarApiExchangeRate:
             rate = client.get_usd_to_ars_rate()
 
             assert rate == 1200.0
-            mock_get.assert_called_once_with("https://dolarapi.com/v1/dolares/blue")
+            mock_get.assert_called_once_with("https://dolarapi.com/v1/dolares/blue", timeout=10)
 
     def test_get_rate_returns_none_on_error(self):
         import requests

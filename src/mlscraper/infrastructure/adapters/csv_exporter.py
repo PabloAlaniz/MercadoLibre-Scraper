@@ -14,10 +14,10 @@ class CsvProductExporter:
         self.data_directory = data_directory
         self.csv_separator = csv_separator
 
-    def export(self, data: list[dict], product_name: str) -> None:
+    def export(self, data: list[dict], name: str) -> None:
         try:
-            filename = f"{product_name.replace(' ', '-')}.csv"
-            logger.info(f"Preparando para exportar datos del producto: {product_name}")
+            filename = f"{name.replace(' ', '-')}.csv"
+            logger.info(f"Preparando para exportar datos del producto: {name}")
 
             if not os.path.exists(self.data_directory):
                 os.makedirs(self.data_directory)

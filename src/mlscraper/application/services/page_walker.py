@@ -1,0 +1,70 @@
+"""Service: walk the result pages of a search, whatever is being searched."""
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from typing import TYPE_CHECKING, Any
+
+from mlscraper.shared.errors import BlockedError
+
+if TYPE_CHECKING:
+    from mlscraper.domain.ports import PageFetcherPort
+
+STOPPED_BLOCKED = "blocked"
+STOPPED_PAGE_CAP = "page_cap"
+
+
+@dataclass
+class Walk:
+    """What a walk read. `complete` is False when it stopped before the pages
+    that were asked for: `stopped` says why ("blocked": the site blocked and
+    the retries ran out; "page_cap": the per-run page cap)."""
+
+    items: list = field(default_factory=list)
+    pages: int = 0
+    complete: bool = True
+    stopped: str = ""
+
+
+def walk_pages(
+    fetcher: PageFetcherPort,
+    url_for: Callable[[int], str],
+    read: Callable[[bytes, str], tuple[list, int]],
+    max_pages: int = 1,
+    page_cap: int = 0,
+    max_items: int = 0,
+) -> Walk:
+    """Read pages 1..max_pages. `url_for(n)` gives the URL of page n and
+    `read(body, url)` its items and how many pages the search has. Items are
+    told apart by their `id`. `page_cap` limits the pages of one run whatever
+    the caller asks for and `max_items` the items kept (0: no limit). If the
+    site blocks, what was already read is returned."""
+    if max_pages < 1:
+        raise ValueError("max_pages empieza en 1")
+    limit = min(max_pages, page_cap) if page_cap else max_pages
+    walk = Walk()
+    seen: set[Any] = set()
+    page_number = 1
+    while True:
+        url = url_for(page_number)
+        try:
+            body = fetcher.fetch(url)
+        except BlockedError:
+            walk.complete, walk.stopped = False, STOPPED_BLOCKED
+            return walk
+        items, total_pages = read(body, url)
+        walk.pages = page_number
+        for item in items:
+            if item.id not in seen:
+                seen.add(item.id)
+                walk.items.append(item)
+        if max_items and len(walk.items) >= max_items:
+            del walk.items[max_items:]
+            return walk
+        if not items or page_number >= total_pages:
+            return walk
+        if page_number >= limit:
+            if limit < max_pages:
+                walk.complete, walk.stopped = False, STOPPED_PAGE_CAP
+            return walk
+        page_number += 1

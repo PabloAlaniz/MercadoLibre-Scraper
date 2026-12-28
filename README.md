@@ -1,41 +1,27 @@
 # MercadoLibre Scraper 🛒
 
 [![CI](https://github.com/PabloAlaniz/MercadoLibre-Scraper/actions/workflows/ci.yml/badge.svg)](https://github.com/PabloAlaniz/MercadoLibre-Scraper/actions/workflows/ci.yml)
-[![Python 3.x](https://img.shields.io/badge/python-3.x-blue.svg)](https://www.python.org/)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-Herramienta de web scraping para MercadoLibre con dashboard interactivo (Dash) e interfaz de línea de comandos (CLI). Soporta 18 países de Latinoamérica con scrapers especializados por categoría (productos generales, autos e inmuebles).
+Scraper de MercadoLibre Argentina: inmuebles, productos y vehículos. Se usa como librería de Python, por línea de comandos o desde un dashboard web. El núcleo de inmuebles también está como módulo Go.
 
 ## ✨ Características
 
-- **Clean Architecture** — Dominio, aplicación, infraestructura y presentación desacoplados
-- **Multi-retailer ready** — Container configurable para agregar nuevos retailers sin modificar el core
-- **Soporte multi-país** — 18 países de LATAM (AR, MX, BR, CL, CO, etc.)
-- **Interfaz dual:**
-  - 🎨 Dashboard web interactivo (Dash + Flask + SocketIO)
-  - 💻 Interfaz de línea de comandos (CLI)
-- **Scrapers especializados:**
-  - Productos generales (`MercadoLibreScraper`)
-  - Autos (`CarScraper` → `CarProductDetail`)
-  - Inmuebles (`PropertyScraper` → `PropertyProductDetail`)
-- **Jerarquía de entidades** — `ProductDetail` base con extensiones `CarProductDetail` y `PropertyProductDetail`
-- **Value Objects** — `Money`, `Kilometers`, `SquareMeters` con parsing y conversión
-- **Exportación a CSV** con separador configurable
-- **Conversión de moneda** — USD ↔ ARS via DolarAPI
-- **Tests** — 127 unit + 23 integration
-- **CI/CD** — GitHub Actions con ejecución automática de tests
+- **Tres búsquedas**: inmuebles, productos y vehículos, con resultados y fichas tipados.
+- **Lectura por capas con respaldo**: cada página se lee de más de una manera (datos embebidos, JSON-LD, HTML); si una falla, responde la siguiente.
+- **Núcleos sin red**: armar URLs y leer páginas no baja nada; se puede usar con cualquier cliente HTTP.
+- **Ritmo de pedidos configurable**: espera entre pedidos como lo haría una persona y, si el sitio bloquea, espera más y reintenta.
+- **Tres interfaces**: `ml-inmuebles`, `ml-productos` y `ml-dashboard`.
+- **Exportación a CSV** y precios en pesos y en dólares (DolarAPI).
+- **Capas con reglas verificadas por un test** (ver [Capas](#-capas)).
 
 ## 📋 Requisitos
 
 - Python 3.11 o superior
 - Dependencias (se instalan con el paquete, ver `pyproject.toml`):
-  - `requests` — Requests HTTP a MercadoLibre
-  - `beautifulsoup4` — Parsing de HTML
-  - `pandas` — Creación y manipulación de DataFrames
-  - `tqdm` — Barras de progreso
-  - `dash` + `Flask` — Interfaz web
-  - `flask-socketio` — Notificaciones de progreso en tiempo real
-  - `dash-bootstrap-components` — Componentes UI
+  - `requests`, `beautifulsoup4` y `pandas`
+  - Para el dashboard (extra `dashboard`): `dash`, `Flask` y `dash-bootstrap-components`
 
 ## 🚀 Instalación
 
@@ -65,42 +51,28 @@ ml-inmuebles --help
 
 ## 💡 Uso
 
-### Dashboard web (Dash)
-
-1. Iniciar el dashboard:
-```bash
-ml-dashboard
-```
-
-2. Abrir el navegador en:
-```
-http://localhost:5003
-```
-
-3. **En la interfaz web:**
-   - Seleccionar el país desde el dropdown
-   - Ingresar el nombre del producto
-   - Configurar la cantidad máxima de productos a escrapear
-   - Hacer clic en "Buscar"
-   - Ver resultados en gráficos y tablas
-
-<p align="center"><img src="docs/home-v2.png"/></br>Dashboard Home</p>
-
-### Interfaz de línea de comandos (CLI)
+### Productos y vehículos
 
 ```bash
-ml-productos
+ml-productos "notebook gamer" --condition usado --sort price_asc --pages 2
+ml-productos "toyota corolla" --vertical autos --csv
+ml-productos --detail https://auto.mercadolibre.com.ar/MLA-2446960783-toyota-corolla-_JM
 ```
 
-**Seguir las indicaciones interactivas:**
-```
-País (ar/mx/br): ar
-Producto: notebook gamer
-Límite (default 100): 50
-Se encontraron 50 productos.
+Imprime un JSON por línea. Con `--csv` guarda además los resultados en
+`data/<búsqueda>.csv`. Las opciones de ritmo (`--pace`, `--min-delay`, …) y
+los códigos de salida son los mismos que en [inmuebles](#-inmuebles).
+
+### Dashboard web
+
+```bash
+pip install -e ".[dashboard]"
+ml-dashboard          # http://localhost:5003
 ```
 
-Los resultados se exportan a `data/[nombre_producto].csv`.
+Busca productos o autos y muestra los resultados en una tabla que se puede
+ordenar y filtrar, con los precios en pesos y en dólares. Para autos suma un
+gráfico de precio según kilómetros y año.
 
 ## 📁 Arquitectura del proyecto
 
@@ -113,11 +85,10 @@ MercadoLibre-Scraper/
 │   ├── inmuebles/            # Núcleo de inmuebles, sin red: modelo, URLs, ritmo, parsers
 │   ├── productos/            # Núcleo de productos y vehículos, sin red: modelo, URLs, parsers
 │   ├── shared/               # Lo común a los dos núcleos: errores, registros, datos embebidos
-│   ├── domain/               # Entidades, value objects y puertos
+│   ├── domain/               # Puertos
 │   ├── application/          # Casos de uso y servicios
 │   ├── infrastructure/
-│   │   ├── adapters/         # HTTP, CSV, cotización, notificadores
-│   │   └── scrapers/         # Scraper de productos y autos
+│   │   └── adapters/         # HTTP, CSV, cotización
 │   ├── interfaces/
 │   │   ├── cli/              # ml-inmuebles, ml-productos
 │   │   └── dashboard/        # ml-dashboard (Dash)
@@ -131,45 +102,11 @@ MercadoLibre-Scraper/
 
 ## 🔧 Configuración
 
-El scraper de productos se configura en `src/mlscraper/config.py`, y el
-servidor del dashboard (`SERVER_CONFIG`), en
-`src/mlscraper/interfaces/dashboard/settings.py`:
+- `src/mlscraper/config.py`: carpeta y separador de los CSV.
+- `src/mlscraper/interfaces/dashboard/settings.py`: puerto del dashboard.
+- El ritmo de pedidos se elige por corrida, con las opciones de cada comando.
 
-```python
-SCRAPER_CONFIG = {
-    'base_url': 'https://listado.mercadolibre.com.{domain}/',
-    'page_increment': 50,
-    'max_pages': 100
-}
-
-DATA_DIRECTORY = "data"
-CSV_SEPARATOR = ";"
-```
-
-## 🌎 Países soportados
-
-El scraper soporta 18 países de Latinoamérica:
-
-| Código | País            | Dominio |
-|--------|-----------------|---------|
-| AR     | Argentina       | .ar     |
-| BO     | Bolivia         | .bo     |
-| BR     | Brasil          | .br     |
-| CL     | Chile           | .cl     |
-| CO     | Colombia        | .co     |
-| CR     | Costa Rica      | .cr     |
-| DO     | Rep. Dominicana | .do     |
-| EC     | Ecuador         | .ec     |
-| GT     | Guatemala       | .gt     |
-| HN     | Honduras        | .hn     |
-| MX     | México          | .mx     |
-| NI     | Nicaragua       | .ni     |
-| PA     | Panamá          | .pa     |
-| PY     | Paraguay        | .py     |
-| PE     | Perú            | .pe     |
-| SV     | El Salvador     | .sv     |
-| UY     | Uruguay         | .uy     |
-| VE     | Venezuela       | .ve     |
+Solo se cubre MercadoLibre Argentina.
 
 ## 🏠 Inmuebles
 
@@ -232,11 +169,10 @@ from mlscraper.inmuebles.parsers import default_reader
 page = default_reader().parse_listing_page(body, url)
 ```
 
-## 📦 Productos y vehículos (núcleo nuevo)
+## 📦 Productos y vehículos como librería
 
 `mlscraper.productos` arma las URLs de búsqueda y lee las páginas de
-resultados y las fichas, sin red. Todavía no lo usan la CLI ni el dashboard, que siguen
-con el scraper anterior (ver `docs/roadmap.md`).
+resultados y las fichas, sin red.
 
 ```python
 from mlscraper.productos import Query, search_url
@@ -271,22 +207,10 @@ pip install -e ".[dev]"
 ruff check .
 ```
 
-Ejecutar tests unitarios (excluye integration por defecto):
+Ejecutar los tests (no hacen pedidos al sitio: leen las páginas de `spec/`):
 
 ```bash
-pytest tests/ -v
-```
-
-Ejecutar tests de integración (realizan requests reales a MercadoLibre):
-
-```bash
-pytest tests/ -v -m integration
-```
-
-Ejecutar todos los tests:
-
-```bash
-pytest tests/ -v -m ""
+pytest
 ```
 
 ## 🧱 Capas
@@ -304,18 +228,7 @@ falla si un módulo importa una capa que no le corresponde:
 
 ## 🗺️ Roadmap
 
-- [x] Sort para el orden de los resultados
-- [x] Scraper secundario que trae info extra de cada producto
-- [x] Tests unitarios e integración (127 + 23)
-- [x] CI/CD pipeline (GitHub Actions)
-- [x] Clean Architecture (refactor completo)
-- [ ] Input para elegir la cantidad de páginas a escrapear
-- [ ] Gráfico de barras con la distribución del precio
-- [ ] Export a Excel (xlsx)
-- [ ] Docker support
-- [ ] API REST para scraping on-demand
-- [ ] Scheduled scraping (cron jobs)
-- [ ] Base de datos (PostgreSQL/SQLite)
+Lo hecho, lo que sigue y lo pendiente están en [docs/roadmap.md](docs/roadmap.md).
 
 ## 📝 Notas
 
@@ -337,13 +250,9 @@ SERVER_CONFIG = {"port": 5004}
 ```
 
 ### No se devuelven resultados
-**Problema:** El scraper retorna lista vacía o 0 productos
 
-**Posibles causas:**
-1. **MercadoLibre cambió su estructura HTML** → Actualizar selectores CSS en `MercadoLibreScraper`
-2. **Rate limiting/bloqueo** → Agregar delays entre requests, rotar user agents
-3. **Dominio de país inválido** → Verificar que el código de país exista en la tabla de países soportados
-4. **Problemas de red** → Verificar conexión a internet
+- **El comando sale con código 3**: el sitio bloqueó la búsqueda. Probar más tarde con un perfil más lento (`--pace cauto`).
+- **Sale con 0 y sin resultados**: puede que el sitio haya cambiado sus páginas. Los parsers están en `src/mlscraper/*/parsers/`.
 
 ### ModuleNotFoundError
 **Problema:** `ModuleNotFoundError: No module named 'dash'` (u otras dependencias)

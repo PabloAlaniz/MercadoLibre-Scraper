@@ -15,7 +15,7 @@ class DolarApiExchangeRate:
 
     def get_usd_to_ars_rate(self) -> float | None:
         try:
-            response = requests.get(self.URL)
+            response = requests.get(self.URL, timeout=10)
             response.raise_for_status()
             data = response.json()
             return data['venta']

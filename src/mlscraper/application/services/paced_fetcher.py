@@ -6,7 +6,8 @@ import time
 from collections.abc import Callable
 from typing import TYPE_CHECKING
 
-from mlscraper.inmuebles import BlockedError, Pace
+from mlscraper.shared.errors import BlockedError
+from mlscraper.shared.pace import Pace
 
 if TYPE_CHECKING:
     from mlscraper.domain.ports import PageFetcherPort

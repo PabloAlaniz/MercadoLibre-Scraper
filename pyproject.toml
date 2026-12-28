@@ -19,7 +19,6 @@ dependencies = [
 dashboard = [
     "dash>=2.14.0",
     "Flask>=3.0.0",
-    "flask-socketio>=5.3.6",
     "dash-bootstrap-components>=1.5.0",
 ]
 dev = ["pytest>=8.0", "ruff==0.17.8"]
@@ -37,8 +36,6 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
-markers = ["integration: tests que hacen requests reales a MercadoLibre"]
-addopts = '-m "not integration"'
 
 [tool.ruff]
 line-length = 130
@@ -51,15 +48,6 @@ ignore = [
     "RUF001", "RUF002", "RUF003", # el texto en español usa «», – y ²
     "UP042",                      # StrEnum cambia cómo se imprime un valor
 ]
-
-# Código anterior al núcleo de inmuebles: se reescribe (docs/roadmap.md), así
-# que no se retoca para el linter.
-[tool.ruff.lint.per-file-ignores]
-"src/mlscraper/infrastructure/scrapers/**" = ["B904", "C408", "RUF059"]
-"src/mlscraper/interfaces/dashboard/**" = ["E501", "SIM118"]
-"tests/test_integration.py" = ["B017"]
-"tests/test_mercadolibre_scraper.py" = ["F841"]
-"tests/test_presentation.py" = ["RUF059"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["mlscraper"]

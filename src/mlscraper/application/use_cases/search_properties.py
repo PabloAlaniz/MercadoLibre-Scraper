@@ -4,15 +4,13 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
-from mlscraper.inmuebles import BlockedError, Query, search_url
+from mlscraper.application.services.page_walker import STOPPED_BLOCKED, STOPPED_PAGE_CAP, walk_pages
+from mlscraper.inmuebles import Query, search_url
 
 if TYPE_CHECKING:
     from mlscraper.domain.ports import PageFetcherPort
     from mlscraper.inmuebles import Listing
     from mlscraper.inmuebles.parsers import Reader
-
-STOPPED_BLOCKED = "blocked"
-STOPPED_PAGE_CAP = "page_cap"
 
 
 @dataclass
@@ -42,29 +40,12 @@ class SearchPropertiesUseCase:
         self.page_cap = page_cap
 
     def execute(self, query: Query, max_pages: int = 1) -> SearchResult:
-        if max_pages < 1:
-            raise ValueError("max_pages empieza en 1")
-        limit = min(max_pages, self.page_cap) if self.page_cap else max_pages
-        result = SearchResult()
-        seen: set[str] = set()
-        page_number = 1
-        while True:
-            url = search_url(query, page_number)
-            try:
-                body = self.fetcher.fetch(url)
-            except BlockedError:
-                result.complete, result.stopped = False, STOPPED_BLOCKED
-                return result
+        def read(body: bytes, url: str):
             page = self.reader.parse_listing_page(body, url)
-            result.pages = page_number
-            for listing in page.listings:
-                if listing.id not in seen:
-                    seen.add(listing.id)
-                    result.listings.append(listing)
-            if not page.listings or page_number >= page.paging.pages:
-                return result
-            if page_number >= limit:
-                if limit < max_pages:
-                    result.complete, result.stopped = False, STOPPED_PAGE_CAP
-                return result
-            page_number += 1
+            return page.listings, page.paging.pages
+
+        walk = walk_pages(self.fetcher, lambda n: search_url(query, n), read, max_pages=max_pages, page_cap=self.page_cap)
+        return SearchResult(listings=walk.items, pages=walk.pages, complete=walk.complete, stopped=walk.stopped)
+
+
+__all__ = ["STOPPED_BLOCKED", "STOPPED_PAGE_CAP", "SearchPropertiesUseCase", "SearchResult"]
