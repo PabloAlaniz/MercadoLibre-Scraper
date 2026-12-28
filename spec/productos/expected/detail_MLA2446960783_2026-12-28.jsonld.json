@@ -1,0 +1,25 @@
+{
+  "id": "MLA2446960783",
+  "title": "Toyota Corolla 1.8 Xli Cvt 140cv",
+  "url": "https://auto.mercadolibre.com.ar/MLA-2446960783-toyota-corolla-18-xli-cvt-140cv-_JM",
+  "price": {
+    "amount": 13800,
+    "currency": "USD"
+  },
+  "condition": "usado",
+  "image_url": "https://http2.mlstatic.com/D_NQ_NP_903630-MLA124646029557_122026-O.webp",
+  "brand": "Toyota",
+  "photos": [
+    "https://http2.mlstatic.com/D_NQ_NP_903630-MLA124646029557_122026-O.webp"
+  ],
+  "attributes": {
+    "Marca": "Toyota",
+    "Color": "Blanco",
+    "Tipo de combustible": "Nafta",
+    "Transmisión": "Automática",
+    "Tipo de carrocería": "Sedán",
+    "Puertas": "4",
+    "Motor": "1.8"
+  },
+  "parser": "jsonld"
+}

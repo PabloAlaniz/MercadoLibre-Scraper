@@ -3,17 +3,14 @@ from __future__ import annotations
 
 import re
 
-from mlscraper.productos import urls
-from mlscraper.productos.model import CONDITION_NEW, CONDITION_USED, MAX_PAGES, PARSER_STREAM, Page, Product
+from mlscraper.productos import reading, urls
+from mlscraper.productos.model import MAX_PAGES, PARSER_STREAM, Page, Product
 from mlscraper.shared.embedded import as_list, dig, stream_documents
 from mlscraper.shared.errors import NoDataError
 from mlscraper.shared.records import Paging, Price
 
 _PLACEHOLDER_RE = re.compile(r"\{(\w+)\}")
 _TOTAL_RE = re.compile(r"^([\d.]+)\s+resultados?$")
-_YEAR_RE = re.compile(r"^(19|20)\d{2}$")
-_KM_RE = re.compile(r"^([\d.]+)\s*km$", re.IGNORECASE)
-_CONDITIONS = {"nuevo": CONDITION_NEW, "usado": CONDITION_USED}
 _OFFICIAL_STORE_ICON = "icon_cockade"
 
 
@@ -62,7 +59,7 @@ def _product(card: dict) -> Product:
     pictures = as_list(dig(card, "pictures", "pictures"))
     picture = dig(pictures[0], "id") if pictures else None
     if isinstance(picture, str) and picture:
-        product.image_url = f"https://http2.mlstatic.com/D_NQ_NP_{picture}-O.webp"
+        product.image_url = reading.photo_url(picture)
     for component in as_list(card.get("components")):
         kind = dig(component, "type")
         reader = _COMPONENTS.get(kind)
@@ -128,16 +125,11 @@ def _read_shipping(product: Product, data) -> None:
 
 
 def _read_condition(product: Product, data) -> None:
-    product.condition = _CONDITIONS.get(str(dig(data, "text") or "").strip().lower(), "")
+    product.condition = reading.condition(dig(data, "text"))
 
 
 def _read_attributes(product: Product, data) -> None:
-    for text in as_list(dig(data, "texts")):
-        text = str(text).strip()
-        if _YEAR_RE.match(text):
-            product.year = int(text)
-        elif match := _KM_RE.match(text):
-            product.km = int(match.group(1).replace(".", ""))
+    reading.apply_year_km(product, [t for t in as_list(dig(data, "texts")) if isinstance(t, str)])
 
 
 def _read_location(product: Product, data) -> None:

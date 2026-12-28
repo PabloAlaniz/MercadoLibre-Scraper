@@ -4,6 +4,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from dataclasses import dataclass
+from urllib.parse import urlsplit
 
 from mlscraper.productos.model import (
     CONDITION_NEW,
@@ -31,6 +32,8 @@ _SORTS = {"": "", SORT_RELEVANCE: "", SORT_PRICE_ASC: "_OrderId_PRICE", SORT_PRI
 _CONDITIONS = {"": "", CONDITION_NEW: "_ITEM*CONDITION_2230284", CONDITION_USED: "_ITEM*CONDITION_2230581"}
 _NO_INDEX = "_NoIndex_True"
 _ID_RE = re.compile(r"^MLA(\d{6,})$")
+_ITEM_PATH_RE = re.compile(r"/MLA-(\d{6,})-[^/]*_JM$")
+_PRODUCT_PATH_RE = re.compile(r"/p/(MLA\d{6,})$")
 
 
 @dataclass(frozen=True)
@@ -76,3 +79,23 @@ def item_url(item_id: str, product_id: str = "") -> str:
     if not match:
         raise InvalidQueryError(f"id {item_id!r}: se espera MLA seguido de números")
     return f"{ITEM_BASE_URL}/MLA-{match.group(1)}-_JM"
+
+
+def canonical_url(raw_url: str) -> str:
+    """La URL sin parámetros ni fragmento, o "" si no es del sitio."""
+    parts = urlsplit((raw_url or "").strip())
+    host = (parts.hostname or "").lower()
+    if parts.scheme not in ("http", "https") or not (host == SITE_DOMAIN or host.endswith("." + SITE_DOMAIN)):
+        return ""
+    return f"https://{host}{parts.path}"
+
+
+def ids_from_url(raw_url: str) -> tuple[str, str]:
+    """(id de la publicación, id del producto de catálogo) que nombra la URL
+    de una ficha; "" el que no nombra."""
+    path = urlsplit(canonical_url(raw_url)).path
+    if match := _ITEM_PATH_RE.search(path):
+        return f"MLA{match.group(1)}", ""
+    if match := _PRODUCT_PATH_RE.search(path):
+        return "", match.group(1)
+    return "", ""

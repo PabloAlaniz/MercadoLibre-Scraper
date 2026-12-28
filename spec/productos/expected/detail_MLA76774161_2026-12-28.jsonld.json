@@ -1,0 +1,24 @@
+{
+  "id": "MLA76774161",
+  "product_id": "MLA76774161",
+  "title": "Notebook Gamer HyperX OMEN HP 15-ga0009la Intel Core i7 16GB RAM 512GB SSD RTX 5070 Windows 11 Home",
+  "url": "https://www.mercadolibre.com.ar/notebook-gamer-hyperx-omen-hp-15-ga0009la-intel-core-i7-16gb-ram-512gb-ssd-rtx-5070-windows-11-home/p/MLA76774161",
+  "price": {
+    "amount": 4785485.17,
+    "currency": "ARS"
+  },
+  "condition": "nuevo",
+  "image_url": "https://http2.mlstatic.com/D_NQ_NP_955932-MLA114584522604_082026-O.webp",
+  "brand": "HP",
+  "description": "Capacidad de disco SSD: 512 GB. | Memoria RAM: 16 GB. | Conexión wifi y bluetooth.",
+  "photos": [
+    "https://http2.mlstatic.com/D_NQ_NP_955932-MLA114584522604_082026-O.webp"
+  ],
+  "attributes": {
+    "Marca": "HP",
+    "Color": "Negro"
+  },
+  "rating": 5,
+  "reviews": 7,
+  "parser": "jsonld"
+}
