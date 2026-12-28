@@ -1,0 +1,40 @@
+"""Núcleo de los avisos inmobiliarios de MercadoLibre Argentina.
+
+No usa la red: leer una página recibe bytes y devuelve datos. La
+especificación está en docs/especificacion-inmuebles.md y las pruebas
+compartidas con la implementación Go, en spec/inmuebles.
+"""
+from inmuebles import reading
+from inmuebles.chain import DetailChain, ListingChain
+from inmuebles.model import (
+    PAGE_SIZE,
+    Features,
+    InmueblesError,
+    InvalidQueryError,
+    Listing,
+    Location,
+    NoDataError,
+    NotListingError,
+    Page,
+    Paging,
+    Price,
+)
+from inmuebles.ports import DetailParser, ListingPageParser
+from inmuebles.urls import (
+    Count,
+    PriceRange,
+    Query,
+    canonical_url,
+    detail_url,
+    is_site_url,
+    listing_id,
+    locations,
+    search_url,
+)
+
+__all__ = [
+    "PAGE_SIZE", "Count", "DetailChain", "DetailParser", "Features", "InmueblesError",
+    "InvalidQueryError", "Listing", "ListingChain", "ListingPageParser", "Location",
+    "NoDataError", "NotListingError", "Page", "Paging", "Price", "PriceRange", "Query",
+    "canonical_url", "detail_url", "is_site_url", "listing_id", "locations", "reading", "search_url",
+]

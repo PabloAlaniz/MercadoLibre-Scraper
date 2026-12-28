@@ -1,0 +1,64 @@
+"""CLI de inmuebles: busca avisos y los imprime como JSON, uno por línea.
+
+    python cli_inmuebles.py --operation alquiler --type departamentos \\
+        --location capital-federal/palermo --rooms 2 --pages 2
+    python cli_inmuebles.py --detail MLA2293165695
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+
+import requests
+
+from inmuebles import Count, InmueblesError, PriceRange, Query
+from properties_container import create_property_services
+
+
+def count(text: str) -> Count:
+    """"2" es exactamente 2; "3+" es 3 o más."""
+    return Count(min=int(text[:-1])) if text.endswith("+") else Count(exact=int(text))
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(description="Avisos de inmuebles de MercadoLibre Argentina.")
+    parser.add_argument("--detail", metavar="ID_O_URL", help="leer la ficha de un aviso y terminar")
+    parser.add_argument("--operation", default="alquiler", help="venta | alquiler | alquiler-temporario")
+    parser.add_argument("--type", default="", dest="property_type", help="departamentos, casas, ph, terrenos-lotes, oficinas")
+    parser.add_argument("--location", default="", help="ruta del sitio, p. ej. capital-federal/palermo")
+    parser.add_argument("--rooms", type=count, help="ambientes: 2 (exacto) o 3+ (3 o más)")
+    parser.add_argument("--bedrooms", type=count, help="dormitorios: 1 (exacto) o 2+ (2 o más)")
+    parser.add_argument("--price-min", type=int, default=0)
+    parser.add_argument("--price-max", type=int, default=0)
+    parser.add_argument("--currency", default="", help="ARS | USD")
+    parser.add_argument("--sort", default="price_asc", help="relevance | price_asc | price_desc")
+    parser.add_argument("--pages", type=int, default=1, help="páginas a traer (48 avisos cada una)")
+    return parser
+
+
+def main(argv=None) -> int:
+    args = build_parser().parse_args(argv)
+    services = create_property_services()
+    try:
+        if args.detail:
+            listings = [services.get_property_detail.execute(args.detail)]
+        else:
+            price = None
+            if args.price_max:
+                price = PriceRange(min=args.price_min, max=args.price_max, currency=args.currency)
+            query = Query(
+                operation=args.operation, property_type=args.property_type, location=args.location,
+                rooms=args.rooms, bedrooms=args.bedrooms, price=price, sort=args.sort,
+            )
+            listings = services.search_properties.execute(query, max_pages=args.pages)
+    except (InmueblesError, requests.RequestException) as error:
+        print(f"error: {error}", file=sys.stderr)
+        return 1
+    for listing in listings:
+        print(json.dumps(listing.to_dict(), ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

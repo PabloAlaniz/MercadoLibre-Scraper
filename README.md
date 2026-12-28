@@ -203,14 +203,51 @@ El scraper soporta 18 países de Latinoamérica:
 | UY     | Uruguay         | .uy     |
 | VE     | Venezuela       | .ve     |
 
-## 🏠 Núcleo de inmuebles (Go)
+## 🏠 Inmuebles
 
 El conocimiento de MercadoLibre Inmuebles (URLs de búsqueda, lectura de
 listados y fichas) está especificado en
 [docs/especificacion-inmuebles.md](docs/especificacion-inmuebles.md) y tiene
-una implementación en Go, sin red, pensada para usarse como librería desde
-otros proyectos: ver [go/README.md](go/README.md). Go y Python se prueban
-contra los mismos archivos de `spec/inmuebles`.
+dos implementaciones que se prueban contra los mismos archivos de
+`spec/inmuebles`:
+
+- **Python**: el paquete `inmuebles/`.
+- **Go**: el módulo de [go/](go/README.md), pensado para usarse como librería
+  desde otros proyectos.
+
+El núcleo no usa la red: recibe los bytes de una página y devuelve datos.
+Cada página se lee por capas: primero el JSON embebido, si falta el JSON-LD y
+después el HTML.
+
+```bash
+# 2 ambientes en alquiler en Palermo, dos páginas, un aviso JSON por línea
+python cli_inmuebles.py --operation alquiler --type departamentos \
+    --location capital-federal/palermo --rooms 2 --pages 2
+
+# La ficha de un aviso, por id o por URL
+python cli_inmuebles.py --detail MLA2293165695
+```
+
+Desde código:
+
+```python
+from inmuebles import Count, Query
+from properties_container import create_property_services
+
+services = create_property_services()
+query = Query(operation="venta", property_type="departamentos",
+              location="capital-federal/palermo", rooms=Count(min=3))
+for listing in services.search_properties.execute(query, max_pages=1):
+    print(listing.id, listing.title, listing.price)
+```
+
+Para leer páginas que ya bajaste, sin red:
+
+```python
+from inmuebles.parsers import default_reader
+
+page = default_reader().parse_listing_page(body, url)
+```
 
 ## 🧪 Tests
 
