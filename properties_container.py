@@ -5,14 +5,16 @@ dashboard dependencies.
 """
 from __future__ import annotations
 
-import random
-import time
+from collections.abc import Callable
 from dataclasses import dataclass
 
+from application.services.paced_fetcher import PacedFetcher
 from application.use_cases.get_property_detail import GetPropertyDetailUseCase
 from application.use_cases.search_properties import SearchPropertiesUseCase
 from infrastructure.adapters.requests_page_fetcher import RequestsPageFetcher
+from inmuebles import DEFAULT_PACE, Pace, pace_profile
 from inmuebles.parsers import default_reader
+from inmuebles.urls import SEARCH_BASE_URL
 
 
 @dataclass
@@ -23,16 +25,22 @@ class PropertyServices:
     get_property_detail: GetPropertyDetailUseCase
 
 
-def create_property_services(min_pause: float = 4.0, max_pause: float = 9.0) -> PropertyServices:
+def create_property_services(
+    pace: Pace | None = None,
+    notify: Callable[[str], None] | None = None,
+    warm_up: bool = True,
+) -> PropertyServices:
     """Wire requests for the network, the `inmuebles` core for URLs and
-    parsing, and a random pause between result pages."""
-    fetcher = RequestsPageFetcher()
+    parsing, and a pace policy (default: the "normal" profile) that waits
+    between requests and retries when the site blocks. `notify` receives a
+    line each time it waits because of a block. With `warm_up`, the first
+    request of the session visits the site's real-estate home."""
+    pace = pace_profile(DEFAULT_PACE) if pace is None else pace
+    fetcher = PacedFetcher(
+        RequestsPageFetcher(), pace, notify=notify, warm_up_url=SEARCH_BASE_URL + "/" if warm_up else ""
+    )
     reader = default_reader()
-
-    def pause() -> None:
-        time.sleep(random.uniform(min_pause, max_pause))
-
     return PropertyServices(
-        search_properties=SearchPropertiesUseCase(fetcher=fetcher, reader=reader, pause=pause),
+        search_properties=SearchPropertiesUseCase(fetcher=fetcher, reader=reader, page_cap=pace.max_pages),
         get_property_detail=GetPropertyDetailUseCase(fetcher=fetcher, reader=reader),
     )

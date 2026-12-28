@@ -12,6 +12,7 @@ from inmuebles.model import (
     BlockedError,
     Features,
     InmueblesError,
+    InvalidPaceError,
     InvalidQueryError,
     Listing,
     Location,
@@ -21,6 +22,7 @@ from inmuebles.model import (
     Paging,
     Price,
 )
+from inmuebles.pace import DEFAULT_PACE, Pace, pace_profile, pace_profiles
 from inmuebles.ports import DetailParser, ListingPageParser
 from inmuebles.urls import (
     Count,
@@ -39,6 +41,7 @@ from inmuebles.urls import (
 )
 
 __all__ = [
+    "DEFAULT_PACE",
     "MAX_PAGES",
     "PAGE_SIZE",
     "BlockedError",
@@ -47,6 +50,7 @@ __all__ = [
     "DetailParser",
     "Features",
     "InmueblesError",
+    "InvalidPaceError",
     "InvalidQueryError",
     "Listing",
     "ListingChain",
@@ -54,6 +58,7 @@ __all__ = [
     "Location",
     "NoDataError",
     "NotListingError",
+    "Pace",
     "Page",
     "Paging",
     "Price",
@@ -65,6 +70,8 @@ __all__ = [
     "is_verification_url",
     "listing_id",
     "locations",
+    "pace_profile",
+    "pace_profiles",
     "reading",
     "search_operation",
     "search_page_url",

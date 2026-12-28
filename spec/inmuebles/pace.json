@@ -1,0 +1,48 @@
+{
+  "unit": "seconds",
+  "profiles": {
+    "off":    { "min_delay": 0, "max_delay": 0,  "rest_every": 0,  "rest_min": 0,  "rest_max": 0,   "max_pages": 0,  "max_retries": 0, "block_wait": 0,   "block_backoff": 1, "max_block_wait": 0,    "slowdown": 1 },
+    "rapido": { "min_delay": 2, "max_delay": 4,  "rest_every": 20, "rest_min": 15, "rest_max": 30,  "max_pages": 0,  "max_retries": 2, "block_wait": 300, "block_backoff": 3, "max_block_wait": 3600, "slowdown": 2 },
+    "normal": { "min_delay": 4, "max_delay": 9,  "rest_every": 10, "rest_min": 30, "rest_max": 60,  "max_pages": 0,  "max_retries": 3, "block_wait": 300, "block_backoff": 3, "max_block_wait": 3600, "slowdown": 2 },
+    "cauto":  { "min_delay": 8, "max_delay": 20, "rest_every": 5,  "rest_min": 60, "rest_max": 120, "max_pages": 20, "max_retries": 3, "block_wait": 900, "block_backoff": 3, "max_block_wait": 7200, "slowdown": 2 }
+  },
+  "default_profile": "normal",
+  "delay": [
+    { "profile": "normal", "done": 0,  "blocked": false, "rnd": 0.5,  "want": 0,    "why": "antes del primer pedido no se espera" },
+    { "profile": "normal", "done": 1,  "blocked": false, "rnd": 0,    "want": 4,    "why": "el mínimo" },
+    { "profile": "normal", "done": 1,  "blocked": false, "rnd": 0.5,  "want": 6.5 },
+    { "profile": "normal", "done": 9,  "blocked": false, "rnd": 0.2,  "want": 5 },
+    { "profile": "normal", "done": 10, "blocked": false, "rnd": 0,    "want": 30,   "why": "descanso cada 10 pedidos" },
+    { "profile": "normal", "done": 20, "blocked": false, "rnd": 0.5,  "want": 45 },
+    { "profile": "normal", "done": 3,  "blocked": true,  "rnd": 0.5,  "want": 13,   "why": "después de un bloqueo, al doble" },
+    { "profile": "normal", "done": 10, "blocked": true,  "rnd": 0,    "want": 60 },
+    { "profile": "normal", "done": 1,  "blocked": false, "rnd": 7,    "want": 9,    "why": "el azar se acota a 0..1" },
+    { "profile": "normal", "done": 1,  "blocked": false, "rnd": -1,   "want": 4 },
+    { "profile": "cauto",  "done": 5,  "blocked": false, "rnd": 0.25, "want": 75 },
+    { "profile": "rapido", "done": 7,  "blocked": false, "rnd": 0.5,  "want": 3 },
+    { "profile": "off",    "done": 50, "blocked": true,  "rnd": 0.9,  "want": 0 }
+  ],
+  "block_wait": [
+    { "profile": "normal", "attempt": 1, "want": 300 },
+    { "profile": "normal", "attempt": 2, "want": 900 },
+    { "profile": "normal", "attempt": 3, "want": 2700 },
+    { "profile": "normal", "attempt": 4, "want": null, "why": "se acabaron los reintentos" },
+    { "profile": "normal", "attempt": 0, "want": null },
+    { "profile": "cauto",  "attempt": 3, "want": 7200, "why": "8100 supera el tope de espera" },
+    { "profile": "rapido", "attempt": 2, "want": 900 },
+    { "profile": "rapido", "attempt": 3, "want": null },
+    { "profile": "off",    "attempt": 1, "want": null }
+  ],
+  "invalid": [
+    { "reason": "pausa negativa",                     "change": { "min_delay": -1 } },
+    { "reason": "pausa máxima menor que la mínima",   "change": { "max_delay": 1 } },
+    { "reason": "descanso máximo menor que el mínimo", "change": { "rest_max": 5 } },
+    { "reason": "descanso cada una cantidad negativa", "change": { "rest_every": -1 } },
+    { "reason": "tope de páginas negativo",           "change": { "max_pages": -1 } },
+    { "reason": "reintentos negativos",               "change": { "max_retries": -1 } },
+    { "reason": "reintentos sin espera",              "change": { "block_wait": 0 } },
+    { "reason": "retroceso menor que 1",              "change": { "block_backoff": 0.5 } },
+    { "reason": "tope de espera menor que la espera", "change": { "max_block_wait": 10 } },
+    { "reason": "más lento menor que 1",              "change": { "slowdown": 0.5 } }
+  ]
+}

@@ -40,9 +40,13 @@ abajo en esta lista.
 ### 2.2 El núcleo no usa la red
 
 Leer una página recibe bytes y devuelve datos. Bajar la página, esperar entre
-pedidos, reintentar y detectar bloqueos es trabajo de quien usa el núcleo: en
-Python, un adaptador HTTP de este repo; en portero, sus propios fetchers. Así
-el núcleo se prueba sin red y cada consumidor conserva su política de pedidos.
+pedidos y reintentar es trabajo de quien usa el núcleo: en Python, la
+aplicación de este repo; en portero, sus propios fetchers. Así el núcleo se
+prueba sin red.
+
+El núcleo sí sabe **cuánto** conviene esperar: la política de ritmo
+(sección 4.5) es solo datos y cuentas. Quien baja páginas le pregunta cuánto
+esperar y duerme él.
 
 ### 2.3 Principios
 
@@ -99,6 +103,7 @@ spec/inmuebles/
   fixtures.json    qué es cada fixture (listado o ficha) y su URL
   expected/        el resultado esperado de cada fixture, por parser
   urls.json        búsquedas y fichas con la URL o el id que les corresponde
+  pace.json        perfiles de ritmo y cuánto se espera en cada caso
   locations.json   ubicaciones conocidas: las zonas del sitio y sus ciudades o barrios
 go/                módulo Go `github.com/pabloalaniz/mercadolibre-scraper/go`: el núcleo, sin red
 inmuebles/         paquete Python: el mismo núcleo, sin red (dominio, URLs, cadenas, parsers)
@@ -197,7 +202,48 @@ final (casos en `verification` y `not_verification`). El núcleo no baja
 páginas: quien las baja usa esta función para informar el bloqueo
 (`ErrBlocked` / `BlockedError`).
 
-### 4.5 Ficha
+### 4.5 Ritmo de pedidos
+
+`Pace` es la política para no caer en el bloqueo y para salir de él. No baja
+páginas ni duerme: responde dos preguntas.
+
+- **Cuánto esperar antes del próximo pedido** (`Delay` / `delay`): una pausa
+  sorteada entre un mínimo y un máximo; cada N pedidos, un descanso más
+  largo; después de un bloqueo, todo multiplicado por un factor el resto de
+  la corrida. Antes del primer pedido no se espera.
+- **Cuánto esperar antes de volver a pedir una página bloqueada**
+  (`BlockWaitFor` / `block_wait_for`): una espera que crece en cada
+  reintento, con tope; cuando se acaban los reintentos, se corta y se
+  devuelve lo leído.
+
+El azar entra como un número entre 0 y 1 que pasa quien llama; así las
+cuentas son las mismas en los dos lenguajes y se prueban con casos fijos
+(`pace.json`).
+
+Perfiles, en segundos:
+
+| Perfil | Pausa | Descanso | Tope de páginas | Reintentos | Espera ante bloqueo |
+| --- | --- | --- | --- | --- | --- |
+| `off` | 0 | no | no | 0 | no |
+| `rapido` | 2 a 4 | 15 a 30 cada 20 pedidos | no | 2 | 5 y 15 min |
+| `normal` (por defecto) | 4 a 9 | 30 a 60 cada 10 pedidos | no | 3 | 5, 15 y 45 min |
+| `cauto` | 8 a 20 | 60 a 120 cada 5 pedidos | 20 | 3 | 15, 45 y 120 min |
+
+Cada valor se puede cambiar. Una política sin sentido (máximo menor que el
+mínimo, reintentos sin espera…) da el error «ritmo inválido».
+
+Lo que se vio el 28/12/2026, desde una IP residencial: unas 40 páginas en
+pocos minutos con 3 segundos fijos entre pedidos terminaron en el captcha, y
+dos horas después la IP seguía bloqueada. Los perfiles son más lentos que
+eso, pero **ninguno está medido contra el sitio**: son un punto de partida
+prudente. Las esperas ante un bloqueo sirven para uno corto; de uno como el
+de ese día no se sale reintentando en la misma corrida.
+
+La aplicación Python la aplica con `PacedFetcher`, que envuelve al adaptador
+HTTP: espera, reintenta y, la primera vez, visita la portada. El adaptador
+usa una sola sesión con cookies y manda la página anterior como `Referer`.
+
+### 4.6 Ficha
 
 ```text
 https://{tipo}.mercadolibre.com.ar/MLA-{número}-{slug}-_JM
@@ -325,6 +371,9 @@ mismo título, descripción, características, comodidades y expensas.
 6. **Licencia**: MIT, en el archivo `LICENSE`.
 
 ## 10. Pendiente de relevar
+
+- El ritmo que el sitio tolera: los perfiles de la sección 4.5 no están
+  medidos.
 
 - La lectura de la ubicación de una tarjeta fuera de Capital Federal (ver las
   reglas de lectura): hoy `city` y `neighborhood` no siguen la jerarquía del
