@@ -1,14 +1,13 @@
 """Use case: search for products on MercadoLibre."""
 from __future__ import annotations
 
+import logging
 from typing import TYPE_CHECKING
-
-from mlscraper.infrastructure.log_config import get_logger
 
 if TYPE_CHECKING:
     from mlscraper.domain.ports import ProductExporterPort, ScraperPort
 
-logger = get_logger(__name__)
+logger = logging.getLogger(__name__)
 
 
 class SearchProductsUseCase:

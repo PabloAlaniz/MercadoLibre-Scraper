@@ -1,15 +1,14 @@
 """Use case: get detailed information for a list of product URLs."""
 from __future__ import annotations
 
+import logging
 import threading
 from typing import TYPE_CHECKING
-
-from mlscraper.infrastructure.log_config import get_logger
 
 if TYPE_CHECKING:
     from mlscraper.domain.ports import ScraperPort
 
-logger = get_logger(__name__)
+logger = logging.getLogger(__name__)
 
 
 class GetProductDetailsUseCase:

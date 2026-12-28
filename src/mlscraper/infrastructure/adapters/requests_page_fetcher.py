@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import requests
 
+from mlscraper.domain.ports import PageFetchError
 from mlscraper.inmuebles import BlockedError, is_verification_url
 
 DEFAULT_HEADERS = {
@@ -17,7 +18,7 @@ class RequestsPageFetcher:
     that keeps the site's cookies, and each request carries the previous page
     as Referer. A timeout, no waiting and no retries: the caller decides how
     often to ask. A redirect to one of the site's verification pages (login
-    or captcha) raises BlockedError."""
+    or captcha) raises BlockedError; any other failure, PageFetchError."""
 
     def __init__(self, session: requests.Session | None = None, timeout: float = 30.0, headers: dict | None = None):
         self._session = session or requests.Session()
@@ -29,8 +30,11 @@ class RequestsPageFetcher:
         headers = dict(self._headers)
         if self._last_url:
             headers["Referer"] = self._last_url
-        response = self._session.get(url, headers=headers, timeout=self._timeout)
-        response.raise_for_status()
+        try:
+            response = self._session.get(url, headers=headers, timeout=self._timeout)
+            response.raise_for_status()
+        except requests.RequestException as error:
+            raise PageFetchError(str(error)) from error
         final_url = getattr(response, "url", "") or url
         if is_verification_url(final_url):
             raise BlockedError(f"el sitio pidió una verificación en vez de responder {url}")

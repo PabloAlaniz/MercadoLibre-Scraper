@@ -26,7 +26,7 @@ class TestSocketIOProgressNotifier:
     """SocketIOProgressNotifier should emit events via socketio."""
 
     def test_notify_progress_emits_event(self):
-        from mlscraper.infrastructure.adapters.socketio_notifier import SocketIOProgressNotifier
+        from mlscraper.interfaces.dashboard.notifier import SocketIOProgressNotifier
 
         mock_socketio = Mock()
         notifier = SocketIOProgressNotifier(mock_socketio)
@@ -38,7 +38,7 @@ class TestSocketIOProgressNotifier:
         )
 
     def test_multiple_notifications(self):
-        from mlscraper.infrastructure.adapters.socketio_notifier import SocketIOProgressNotifier
+        from mlscraper.interfaces.dashboard.notifier import SocketIOProgressNotifier
 
         mock_socketio = Mock()
         notifier = SocketIOProgressNotifier(mock_socketio)

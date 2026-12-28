@@ -1,16 +1,16 @@
 import json
+import logging
 
 import pandas as pd
 from dash.dependencies import Input, Output, State
 
-from mlscraper.infrastructure.log_config import get_logger
 from mlscraper.interfaces.dashboard import layout as ui
 from mlscraper.utils import extract_url_from_markdown
 
-logger = get_logger(__name__)
+logger = logging.getLogger(__name__)
 
 
-def register_callbacks(app, services):
+def register_callbacks(app, services, presenter):
     @app.callback(
         [Output("scrape-message", "children"),
          Output("scrape-message", "is_open"),
@@ -30,7 +30,7 @@ def register_callbacks(app, services):
             else:
                 message = f"No se encontraron datos para {input_product_name}."
             msg_open = True
-            data, columns = services.presenter.prepare_table_data(data or [])
+            data, columns = presenter.prepare_table_data(data or [])
             trigger = 'updated'
             json_data = json.dumps(data)
             logger.info(f"Cantidad de datos: {len(data)}")
@@ -53,7 +53,7 @@ def register_callbacks(app, services):
             table_data = json.loads(json_data)
             urls = [extract_url_from_markdown(row['post_link']) for row in table_data]
             products = services.get_product_details.execute(urls)
-            products, columns = services.presenter.process_and_convert_products(products)
+            products, columns = presenter.process_and_convert_products(products)
             return products, columns, {'display': 'none'}
         else:
             return [], [], {'display': 'block'}

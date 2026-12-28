@@ -1,18 +1,18 @@
 """Dash presentation layer — formats scraping data for Dash DataTable display."""
 from __future__ import annotations
 
+import logging
 from typing import TYPE_CHECKING
 
 import pandas as pd
 from dash.dash_table import FormatTemplate
 
-from mlscraper.infrastructure.log_config import get_logger
 from mlscraper.utils import format_link_to_markdown, format_price_for_display
 
 if TYPE_CHECKING:
     from mlscraper.domain.ports import ExchangeRatePort
 
-logger = get_logger(__name__)
+logger = logging.getLogger(__name__)
 
 
 class DashPresenter:
