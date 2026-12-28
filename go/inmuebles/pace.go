@@ -83,23 +83,26 @@ func badPace(format string, a ...any) error {
 // Validate indica si la política tiene sentido; si no, devuelve
 // ErrInvalidPace con el motivo.
 func (p Pace) Validate() error {
-	switch {
-	case p.MinDelay < 0 || p.RestMin < 0 || p.BlockWait < 0 || p.MaxBlockWait < 0:
-		return badPace("las esperas no pueden ser negativas")
-	case p.MaxDelay < p.MinDelay:
-		return badPace("la pausa máxima (%s) es menor que la mínima (%s)", p.MaxDelay, p.MinDelay)
-	case p.RestMax < p.RestMin:
-		return badPace("el descanso máximo (%s) es menor que el mínimo (%s)", p.RestMax, p.RestMin)
-	case p.RestEvery < 0 || p.MaxPages < 0 || p.MaxRetries < 0:
-		return badPace("las cantidades no pueden ser negativas")
-	case p.MaxRetries > 0 && p.BlockWait == 0:
-		return badPace("para reintentar hace falta una espera ante el bloqueo")
-	case p.BlockBackoff != 0 && p.BlockBackoff < 1:
-		return badPace("el retroceso (%v) tiene que ser 1 o más", p.BlockBackoff)
-	case p.MaxBlockWait != 0 && p.MaxBlockWait < p.BlockWait:
-		return badPace("el tope de espera (%s) es menor que la espera (%s)", p.MaxBlockWait, p.BlockWait)
-	case p.Slowdown != 0 && p.Slowdown < 1:
-		return badPace("después de un bloqueo no se puede ir más rápido (%v)", p.Slowdown)
+	problems := []struct {
+		wrong  bool
+		reason string
+	}{
+		{p.MinDelay < 0 || p.RestMin < 0 || p.BlockWait < 0 || p.MaxBlockWait < 0, "las esperas no pueden ser negativas"},
+		{p.MaxDelay < p.MinDelay, fmt.Sprintf("la pausa máxima (%s) es menor que la mínima (%s)", p.MaxDelay, p.MinDelay)},
+		{p.RestMax < p.RestMin, fmt.Sprintf("el descanso máximo (%s) es menor que el mínimo (%s)", p.RestMax, p.RestMin)},
+		{p.RestEvery < 0 || p.MaxPages < 0 || p.MaxRetries < 0, "las cantidades no pueden ser negativas"},
+		{p.MaxRetries > 0 && p.BlockWait == 0, "para reintentar hace falta una espera ante el bloqueo"},
+		{p.BlockBackoff != 0 && p.BlockBackoff < 1, fmt.Sprintf("el retroceso (%v) tiene que ser 1 o más", p.BlockBackoff)},
+		{
+			p.MaxBlockWait != 0 && p.MaxBlockWait < p.BlockWait,
+			fmt.Sprintf("el tope de espera (%s) es menor que la espera (%s)", p.MaxBlockWait, p.BlockWait),
+		},
+		{p.Slowdown != 0 && p.Slowdown < 1, fmt.Sprintf("después de un bloqueo no se puede ir más rápido (%v)", p.Slowdown)},
+	}
+	for _, problem := range problems {
+		if problem.wrong {
+			return badPace("%s", problem.reason)
+		}
 	}
 	return nil
 }

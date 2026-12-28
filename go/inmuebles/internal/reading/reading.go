@@ -142,50 +142,63 @@ type Spec struct{ Label, Value string }
 // a Features, las expensas a Expenses, los «Sí» a Amenities (ordenadas), los
 // «No» se descartan y el resto queda en Features.Other.
 func ApplySpecs(li *inmuebles.Listing, specs []Spec) {
-	f := &li.Features
 	for _, s := range specs {
-		label, value := Clean(s.Label), Clean(s.Value)
-		if label == "" || value == "" {
-			continue
-		}
-		low, lowValue := strings.ToLower(label), strings.ToLower(value)
-		v, isNum := Number(value)
-		n := int(v)
-		switch {
-		case low == "superficie total" && isNum:
-			f.TotalAreaM2 = &v
-		case low == "superficie cubierta" && isNum:
-			f.CoveredAreaM2 = &v
-		case low == "ambientes" && isNum:
-			f.Rooms = &n
-		case low == "dormitorios" && isNum:
-			f.Bedrooms = &n
-		case low == "baños" && isNum:
-			f.Bathrooms = &n
-		case low == "cocheras" && isNum:
-			f.ParkingSpaces = &n
-		case low == "antigüedad" && isNum:
-			f.AgeYears = &n
-		case low == "antigüedad" && strings.Contains(lowValue, "estrenar"):
-			zero := 0
-			f.AgeYears = &zero
-		case low == "expensas" && isNum && v != 0:
-			cur := inmuebles.CurrencyARS
-			if strings.Contains(value, "USD") || strings.Contains(value, "US$") {
-				cur = inmuebles.CurrencyUSD
-			}
-			li.Expenses = &inmuebles.Price{Amount: v, Currency: cur}
-		case lowValue == "sí":
-			li.Amenities = append(li.Amenities, label)
-		case lowValue == "no":
-		default:
-			if f.Other == nil {
-				f.Other = map[string]string{}
-			}
-			f.Other[label] = value
+		if label, value := Clean(s.Label), Clean(s.Value); label != "" && value != "" {
+			applySpec(li, label, value)
 		}
 	}
 	sort.Strings(li.Amenities)
+}
+
+func applySpec(li *inmuebles.Listing, label, value string) {
+	f := &li.Features
+	low, lowValue := strings.ToLower(label), strings.ToLower(value)
+	v, isNum := Number(value)
+	switch {
+	case isNum && applyMeasure(f, low, v):
+	case low == "antigüedad" && strings.Contains(lowValue, "estrenar"):
+		zero := 0
+		f.AgeYears = &zero
+	case low == "expensas" && isNum && v != 0:
+		cur := inmuebles.CurrencyARS
+		if strings.Contains(value, "USD") || strings.Contains(value, "US$") {
+			cur = inmuebles.CurrencyUSD
+		}
+		li.Expenses = &inmuebles.Price{Amount: v, Currency: cur}
+	case lowValue == "sí":
+		li.Amenities = append(li.Amenities, label)
+	case lowValue == "no":
+	default:
+		if f.Other == nil {
+			f.Other = map[string]string{}
+		}
+		f.Other[label] = value
+	}
+}
+
+// applyMeasure guarda una medida o una cantidad de la tabla. Devuelve false
+// si la fila no es una de ellas.
+func applyMeasure(f *inmuebles.Features, low string, v float64) bool {
+	n := int(v)
+	switch low {
+	case "superficie total":
+		f.TotalAreaM2 = &v
+	case "superficie cubierta":
+		f.CoveredAreaM2 = &v
+	case "ambientes":
+		f.Rooms = &n
+	case "dormitorios":
+		f.Bedrooms = &n
+	case "baños":
+		f.Bathrooms = &n
+	case "cocheras":
+		f.ParkingSpaces = &n
+	case "antigüedad":
+		f.AgeYears = &n
+	default:
+		return false
+	}
+	return true
 }
 
 // PhotoURL arma la URL de una foto a partir de su id.

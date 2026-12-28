@@ -59,25 +59,11 @@ func (p JSONLD) ParseListingPage(body []byte, pageURL string) (inmuebles.Page, e
 	seen := map[string]bool{}
 	for _, doc := range ldDocs(body) {
 		for _, it := range doc.Graph {
-			if it.Offers == nil {
+			li, ok := p.listing(it)
+			if !ok || seen[li.ID] {
 				continue
 			}
-			u := inmuebles.CanonicalURL(it.Offers.URL)
-			id, ok := inmuebles.ListingID(u)
-			if !ok || seen[id] {
-				continue
-			}
-			seen[id] = true
-			li := inmuebles.Listing{ID: id, URL: u, Title: reading.Clean(it.Name), Parser: p.Name()}
-			if it.Offers.Price != 0 {
-				li.Price = &inmuebles.Price{Amount: it.Offers.Price, Currency: it.Offers.Currency}
-			}
-			if it.Address != nil {
-				li.Location = inmuebles.Location{City: reading.Clean(it.Address.Locality), State: reading.Clean(it.Address.Region)}
-			}
-			if strings.HasPrefix(it.Image, "http") {
-				li.Photos = []string{strings.Replace(it.Image, "http://", "https://", 1)}
-			}
+			seen[li.ID] = true
 			page.Listings = append(page.Listings, li)
 		}
 	}
@@ -97,6 +83,29 @@ func (p JSONLD) ParseListingPage(body []byte, pageURL string) (inmuebles.Page, e
 		}
 	}
 	return page, nil
+}
+
+// listing lee un aviso del listado; false si el item no es un aviso.
+func (p JSONLD) listing(it ldItem) (inmuebles.Listing, bool) {
+	if it.Offers == nil {
+		return inmuebles.Listing{}, false
+	}
+	u := inmuebles.CanonicalURL(it.Offers.URL)
+	id, ok := inmuebles.ListingID(u)
+	if !ok {
+		return inmuebles.Listing{}, false
+	}
+	li := inmuebles.Listing{ID: id, URL: u, Title: reading.Clean(it.Name), Parser: p.Name()}
+	if it.Offers.Price != 0 {
+		li.Price = &inmuebles.Price{Amount: it.Offers.Price, Currency: it.Offers.Currency}
+	}
+	if it.Address != nil {
+		li.Location = inmuebles.Location{City: reading.Clean(it.Address.Locality), State: reading.Clean(it.Address.Region)}
+	}
+	if strings.HasPrefix(it.Image, "http") {
+		li.Photos = []string{strings.Replace(it.Image, "http://", "https://", 1)}
+	}
+	return li, true
 }
 
 // ParseDetail implementa inmuebles.DetailParser.

@@ -3,7 +3,6 @@ package parsers
 import (
 	"bytes"
 	"regexp"
-	"strconv"
 	"strings"
 
 	"golang.org/x/net/html"
@@ -35,33 +34,11 @@ func (p HTML) ParseListingPage(body []byte, _ string) (inmuebles.Page, error) {
 	page := inmuebles.Page{Parser: p.Name()}
 	seen := map[string]bool{}
 	for _, card := range findAll(doc, "poly-card") {
-		link := find(card, "poly-component__title")
-		if link == nil || link.DataAtom != atom.A {
+		li, ok := p.card(card)
+		if !ok || seen[li.ID] {
 			continue
 		}
-		u := inmuebles.CanonicalURL(attr(link, "href"))
-		id, ok := inmuebles.ListingID(u)
-		if !ok || seen[id] {
-			continue
-		}
-		seen[id] = true
-		li := inmuebles.Listing{ID: id, URL: u, Title: reading.Clean(nodeText(link)), Parser: p.Name()}
-		li.PropertyType, li.Operation = reading.Headline(nodeText(find(card, "poly-component__headline")))
-		for _, pill := range findAll(card, "poly-pill__pill") {
-			li.Development = li.Development || strings.EqualFold(reading.Clean(nodeText(pill)), "emprendimiento")
-		}
-		li.Price = cardPrice(card)
-		for _, item := range findAll(card, "poly-attributes_list__item") {
-			reading.CardAttribute(&li.Features, nodeText(item))
-		}
-		if loc := find(card, "poly-component__location"); loc != nil {
-			li.Location = reading.CardLocation(nodeText(loc))
-		}
-		if pic := find(card, "poly-component__picture"); pic != nil && pic.DataAtom == atom.Img {
-			if m := photoRe.FindStringSubmatch(attr(pic, "src")); m != nil {
-				li.Photos = []string{reading.PhotoURL(m[1])}
-			}
-		}
+		seen[li.ID] = true
 		page.Listings = append(page.Listings, li)
 	}
 	if len(page.Listings) == 0 {
@@ -78,6 +55,37 @@ func (p HTML) ParseListingPage(body []byte, _ string) (inmuebles.Page, error) {
 		page.Paging.Page = int(v)
 	}
 	return page, nil
+}
+
+// card lee una tarjeta del listado; false si no es la de un aviso.
+func (p HTML) card(card *html.Node) (inmuebles.Listing, bool) {
+	link := find(card, "poly-component__title")
+	if link == nil || link.DataAtom != atom.A {
+		return inmuebles.Listing{}, false
+	}
+	u := inmuebles.CanonicalURL(attr(link, "href"))
+	id, ok := inmuebles.ListingID(u)
+	if !ok {
+		return inmuebles.Listing{}, false
+	}
+	li := inmuebles.Listing{ID: id, URL: u, Title: reading.Clean(nodeText(link)), Parser: p.Name()}
+	li.PropertyType, li.Operation = reading.Headline(nodeText(find(card, "poly-component__headline")))
+	for _, pill := range findAll(card, "poly-pill__pill") {
+		li.Development = li.Development || strings.EqualFold(reading.Clean(nodeText(pill)), "emprendimiento")
+	}
+	li.Price = cardPrice(card)
+	for _, item := range findAll(card, "poly-attributes_list__item") {
+		reading.CardAttribute(&li.Features, nodeText(item))
+	}
+	if loc := find(card, "poly-component__location"); loc != nil {
+		li.Location = reading.CardLocation(nodeText(loc))
+	}
+	if pic := find(card, "poly-component__picture"); pic != nil && pic.DataAtom == atom.Img {
+		if m := photoRe.FindStringSubmatch(attr(pic, "src")); m != nil {
+			li.Photos = []string{reading.PhotoURL(m[1])}
+		}
+	}
+	return li, true
 }
 
 // cardPrice lee el precio vigente de una tarjeta, con «US$» o «$».
@@ -141,49 +149,52 @@ func attr(n *html.Node, key string) string {
 	return ""
 }
 
+// detailNodes son las partes de una ficha que se leen del marcado.
+type detailNodes struct {
+	title, subtitle, description *html.Node
+	specs                        []reading.Spec
+}
+
+// collect recorre el documento y se queda con el primer título, subtítulo y
+// descripción, y con todas las filas de tablas.
+func (d *detailNodes) collect(n *html.Node) {
+	if n.Type == html.ElementNode {
+		switch {
+		case d.title == nil && n.DataAtom == atom.H1 && hasClass(n, "ui-pdp-title"):
+			d.title = n
+		case d.subtitle == nil && hasClass(n, "ui-pdp-subtitle"):
+			d.subtitle = n
+		case d.description == nil && hasClass(n, "ui-pdp-description__content"):
+			d.description = n
+		case n.DataAtom == atom.Tr:
+			d.specs = append(d.specs, reading.Spec{Label: cellText(n, atom.Th), Value: cellText(n, atom.Td)})
+		}
+	}
+	for c := n.FirstChild; c != nil; c = c.NextSibling {
+		d.collect(c)
+	}
+}
+
 // ParseDetail implementa inmuebles.DetailParser.
 func (p HTML) ParseDetail(body []byte, pageURL string) (inmuebles.Listing, error) {
 	doc, err := html.Parse(bytes.NewReader(body))
 	if err != nil {
 		return inmuebles.Listing{}, inmuebles.ErrNoData
 	}
-	var title, subtitle, description *html.Node
-	var specs []reading.Spec
-	var walk func(n *html.Node)
-	walk = func(n *html.Node) {
-		if n.Type == html.ElementNode {
-			switch {
-			case title == nil && n.DataAtom == atom.H1 && hasClass(n, "ui-pdp-title"):
-				title = n
-			case subtitle == nil && hasClass(n, "ui-pdp-subtitle"):
-				subtitle = n
-			case description == nil && hasClass(n, "ui-pdp-description__content"):
-				description = n
-			case n.DataAtom == atom.Tr:
-				specs = append(specs, reading.Spec{Label: cellText(n, atom.Th), Value: cellText(n, atom.Td)})
-			}
-		}
-		for c := n.FirstChild; c != nil; c = c.NextSibling {
-			walk(c)
-		}
-	}
-	walk(doc)
-	li := inmuebles.Listing{Title: reading.Clean(nodeText(title)), Parser: p.Name()}
+	var nodes detailNodes
+	nodes.collect(doc)
+	li := inmuebles.Listing{Title: reading.Clean(nodeText(nodes.title)), Parser: p.Name()}
 	if li.Title == "" {
 		return inmuebles.Listing{}, inmuebles.ErrNoData
 	}
 	li.URL = inmuebles.CanonicalURL(pageURL)
 	li.ID, _ = inmuebles.ListingID(li.URL)
-	headline, _, _ := strings.Cut(nodeText(subtitle), "|")
+	headline, _, _ := strings.Cut(nodeText(nodes.subtitle), "|")
 	li.PropertyType, li.Operation = reading.Headline(headline)
-	li.Description = reading.Lines(nodeText(description))
-	reading.ApplySpecs(&li, specs)
+	li.Description = reading.Lines(nodeText(nodes.description))
+	reading.ApplySpecs(&li, nodes.specs)
 	if m := geoRe.FindSubmatch(body); m != nil {
-		lat, errLat := strconv.ParseFloat(string(m[1]), 64)
-		lon, errLon := strconv.ParseFloat(string(m[2]), 64)
-		if errLat == nil && errLon == nil {
-			li.Location.Lat, li.Location.Lon = &lat, &lon
-		}
+		li.Location.Lat, li.Location.Lon = coordinates(string(m[1]), string(m[2]))
 	}
 	return li, nil
 }

@@ -45,16 +45,16 @@ tiene estructura. Se ordena en cinco pasos, un PR cada uno:
 
 Hechos los pasos 1 a 4. Falta el 5.
 
-## En curso: endurecer
+## Hecho: endurecer
 
-Sin cambiar comportamiento, un paso por vez:
-
-1. Formato obligatorio y todas las reglas del linter, con una lista corta de
-   excepciones en `pyproject.toml`. Hecho.
-2. Tipos en todo el paquete, verificados en CI con mypy estricto. Hecho.
-3. Dependencias: los casos de uso piden puertos y no lectores concretos. Hecho.
-4. Funciones más chicas, tope de complejidad y errores que no se pierden. Hecho.
-5. Linter para el módulo Go.
+- Formato obligatorio y todas las reglas del linter, con una lista corta de
+  excepciones en `pyproject.toml`.
+- Tipos en todo el paquete, verificados en CI con mypy estricto.
+- Los casos de uso piden puertos y no lectores concretos; el test de
+  arquitectura lo verifica.
+- Tope de complejidad por función, una sola cadena de lectura por capas y
+  errores que no se pierden.
+- golangci-lint para el módulo Go.
 
 ## Pendiente de productos y vehículos
 
