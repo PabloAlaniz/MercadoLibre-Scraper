@@ -40,7 +40,7 @@ type urlVectors struct {
 		Operation string `json:"operation"`
 		Want      string `json:"want"`
 	} `json:"search_page"`
-	NotSearch         []string `json:"not_search"`
+	NotSearch  []string `json:"not_search"`
 	SearchSort []struct {
 		URL  string `json:"url"`
 		Sort string `json:"sort"`
