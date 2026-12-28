@@ -30,6 +30,7 @@ class PacedFetcher:
         self,
         fetcher: PageFetcherPort,
         pace: Pace,
+        *,
         sleep: Callable[[float], None] = time.sleep,
         rnd: Callable[[], float] = random.random,
         notify: Callable[[str], None] | None = None,

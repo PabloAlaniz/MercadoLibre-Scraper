@@ -58,7 +58,7 @@ def create_layout() -> Component:
 
 
 def create_scatter_plot(
-    data: pd.DataFrame, x_col: str, y_col: str, color_col: str, labels: dict[str, str], title: str
+    data: pd.DataFrame, *, x_col: str, y_col: str, color_col: str, labels: dict[str, str], title: str
 ) -> Component:
     if x_col not in data.columns or y_col not in data.columns or color_col not in data.columns:
         return html.Div("Faltan columnas para el gráfico.", style={"color": "red"})

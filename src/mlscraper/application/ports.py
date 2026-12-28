@@ -20,8 +20,13 @@ class ExchangeRatePort(Protocol):
         ...
 
 
+class ExportError(Exception):
+    """The data could not be saved."""
+
+
 class ProductExporterPort(Protocol):
-    """Interface for exporting product data."""
+    """Interface for exporting product data. Raises ExportError when the
+    data cannot be saved."""
 
     def export(self, data: list[dict[str, Any]], name: str) -> None:
         """Export rows of product data under `name` (e.g., to a CSV file)."""

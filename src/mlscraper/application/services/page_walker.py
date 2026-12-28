@@ -37,10 +37,18 @@ class Walk(Generic[T]):
     stopped: str = ""
 
 
+def _keep_new(kept: list[T], seen: set[str], items: list[T]) -> None:
+    for item in items:
+        if item.id not in seen:
+            seen.add(item.id)
+            kept.append(item)
+
+
 def walk_pages(
     fetcher: PageFetcherPort,
     url_for: Callable[[int], str],
     read: Callable[[bytes, str], tuple[list[T], int]],
+    *,
     max_pages: int = 1,
     page_cap: int = 0,
     max_items: int = 0,
@@ -55,8 +63,7 @@ def walk_pages(
     limit = min(max_pages, page_cap) if page_cap else max_pages
     walk: Walk[T] = Walk()
     seen: set[str] = set()
-    page_number = 1
-    while True:
+    for page_number in range(1, limit + 1):
         url = url_for(page_number)
         try:
             body = fetcher.fetch(url)
@@ -65,17 +72,12 @@ def walk_pages(
             return walk
         items, total_pages = read(body, url)
         walk.pages = page_number
-        for item in items:
-            if item.id not in seen:
-                seen.add(item.id)
-                walk.items.append(item)
+        _keep_new(walk.items, seen, items)
         if max_items and len(walk.items) >= max_items:
             del walk.items[max_items:]
             return walk
         if not items or page_number >= total_pages:
             return walk
-        if page_number >= limit:
-            if limit < max_pages:
-                walk.complete, walk.stopped = False, STOPPED_PAGE_CAP
-            return walk
-        page_number += 1
+    if limit < max_pages:
+        walk.complete, walk.stopped = False, STOPPED_PAGE_CAP
+    return walk

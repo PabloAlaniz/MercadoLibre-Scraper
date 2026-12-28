@@ -101,10 +101,8 @@ def _count_segment(count: Count, one: str, many: str) -> str:
     raise InvalidQueryError(f"{many}: se admite un valor exacto o un mínimo, entre 1 y {_MAX_COUNT}")
 
 
-def search_url(query: Query, page: int = 1) -> str:
-    """URL de la página `page` (desde 1) de una búsqueda."""
-    if not isinstance(page, int) or page < 1:
-        raise InvalidQueryError(f"la página empieza en 1 ({page})")
+def _path_segments(query: Query) -> list[str]:
+    """Los segmentos de la ruta: tipo, operación, dormitorios, ambientes y ubicación."""
     if query.operation not in OPERATIONS:
         raise InvalidQueryError(f"operación {query.operation!r} (venta, alquiler o alquiler-temporario)")
     segments = []
@@ -121,21 +119,37 @@ def search_url(query: Query, page: int = 1) -> str:
         if not _LOCATION_RE.match(query.location):
             raise InvalidQueryError(f"ubicación {query.location!r} (usá la ruta del sitio, p. ej. capital-federal/palermo)")
         segments.append(query.location)
+    return segments
+
+
+def _price_filter(query: Query) -> str:
+    """El filtro de precio; sin moneda, dólares para venta y pesos para alquiler."""
+    p = query.price
+    if p is None:
+        return ""
+    if p.min < 0 or p.max <= 0 or p.max < p.min:
+        raise InvalidQueryError(f"rango de precio {p.min}-{p.max}")
+    currency = p.currency or (CURRENCY_USD if query.operation == OPERATION_SALE else CURRENCY_ARS)
+    if currency not in (CURRENCY_ARS, CURRENCY_USD):
+        raise InvalidQueryError(f"moneda {p.currency!r} (ARS o USD)")
+    return f"_PriceRange_{p.min}{currency}-{p.max}{currency}"
+
+
+def _filters(query: Query, page: int) -> str:
+    """Lo que va después de la ruta: página, orden y precio."""
     if query.sort not in _SORTS:
         raise InvalidQueryError(f"orden {query.sort!r} (relevance, price_asc o price_desc)")
-    suffix = f"_Desde_{(page - 1) * PAGE_SIZE + 1}" if page > 1 else ""
-    suffix += _SORTS[query.sort]
-    if query.price is not None:
-        p = query.price
-        if p.min < 0 or p.max <= 0 or p.max < p.min:
-            raise InvalidQueryError(f"rango de precio {p.min}-{p.max}")
-        currency = p.currency or (CURRENCY_USD if query.operation == OPERATION_SALE else CURRENCY_ARS)
-        if currency not in (CURRENCY_ARS, CURRENCY_USD):
-            raise InvalidQueryError(f"moneda {p.currency!r} (ARS o USD)")
-        suffix += f"_PriceRange_{p.min}{currency}-{p.max}{currency}"
-    if suffix:
-        suffix += _NO_INDEX
-    return f"{SEARCH_BASE_URL}/{'/'.join(segments)}/{suffix}"
+    offset = f"_Desde_{(page - 1) * PAGE_SIZE + 1}" if page > 1 else ""
+    filters = offset + _SORTS[query.sort] + _price_filter(query)
+    return filters + _NO_INDEX if filters else ""
+
+
+def search_url(query: Query, page: int = 1) -> str:
+    """URL de la página `page` (desde 1) de una búsqueda."""
+    if not isinstance(page, int) or page < 1:
+        raise InvalidQueryError(f"la página empieza en 1 ({page})")
+    segments = _path_segments(query)
+    return f"{SEARCH_BASE_URL}/{'/'.join(segments)}/{_filters(query, page)}"
 
 
 def _split_search_url(raw_url: str) -> tuple[str, str] | None:

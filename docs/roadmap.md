@@ -53,7 +53,7 @@ Sin cambiar comportamiento, un paso por vez:
    excepciones en `pyproject.toml`. Hecho.
 2. Tipos en todo el paquete, verificados en CI con mypy estricto. Hecho.
 3. Dependencias: los casos de uso piden puertos y no lectores concretos. Hecho.
-4. Funciones más chicas, tope de complejidad y errores que no se pierden.
+4. Funciones más chicas, tope de complejidad y errores que no se pierden. Hecho.
 5. Linter para el módulo Go.
 
 ## Pendiente de productos y vehículos

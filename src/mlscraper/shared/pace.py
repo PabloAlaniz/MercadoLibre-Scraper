@@ -45,22 +45,37 @@ class Pace:
 
     def validate(self) -> Pace:
         """Devuelve la misma política, o InvalidPaceError con el motivo."""
-        if min(self.min_delay, self.rest_min, self.block_wait, self.max_block_wait) < 0:
-            raise InvalidPaceError("las esperas no pueden ser negativas")
-        if self.max_delay < self.min_delay:
-            raise InvalidPaceError(f"la pausa máxima ({self.max_delay}) es menor que la mínima ({self.min_delay})")
-        if self.rest_max < self.rest_min:
-            raise InvalidPaceError(f"el descanso máximo ({self.rest_max}) es menor que el mínimo ({self.rest_min})")
-        if min(self.rest_every, self.max_pages, self.max_retries) < 0:
-            raise InvalidPaceError("las cantidades no pueden ser negativas")
-        if self.max_retries > 0 and self.block_wait == 0:
-            raise InvalidPaceError("para reintentar hace falta una espera ante el bloqueo")
-        if self.block_backoff != 0 and self.block_backoff < 1:
-            raise InvalidPaceError(f"el retroceso ({self.block_backoff}) tiene que ser 1 o más")
-        if self.max_block_wait != 0 and self.max_block_wait < self.block_wait:
-            raise InvalidPaceError(f"el tope de espera ({self.max_block_wait}) es menor que la espera ({self.block_wait})")
-        if self.slowdown != 0 and self.slowdown < 1:
-            raise InvalidPaceError(f"después de un bloqueo no se puede ir más rápido ({self.slowdown})")
+        problems = [
+            (min(self.min_delay, self.rest_min, self.block_wait, self.max_block_wait) < 0, "las esperas no pueden ser negativas"),
+            (
+                self.max_delay < self.min_delay,
+                f"la pausa máxima ({self.max_delay}) es menor que la mínima ({self.min_delay})",
+            ),
+            (
+                self.rest_max < self.rest_min,
+                f"el descanso máximo ({self.rest_max}) es menor que el mínimo ({self.rest_min})",
+            ),
+            (min(self.rest_every, self.max_pages, self.max_retries) < 0, "las cantidades no pueden ser negativas"),
+            (
+                self.max_retries > 0 and self.block_wait == 0,
+                "para reintentar hace falta una espera ante el bloqueo",
+            ),
+            (
+                self.block_backoff != 0 and self.block_backoff < 1,
+                f"el retroceso ({self.block_backoff}) tiene que ser 1 o más",
+            ),
+            (
+                self.max_block_wait != 0 and self.max_block_wait < self.block_wait,
+                f"el tope de espera ({self.max_block_wait}) es menor que la espera ({self.block_wait})",
+            ),
+            (
+                self.slowdown != 0 and self.slowdown < 1,
+                f"después de un bloqueo no se puede ir más rápido ({self.slowdown})",
+            ),
+        ]
+        for wrong, reason in problems:
+            if wrong:
+                raise InvalidPaceError(reason)
         return self
 
     def delay(self, done: int, *, blocked: bool, rnd: float) -> float:

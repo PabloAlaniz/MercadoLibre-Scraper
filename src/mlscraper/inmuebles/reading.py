@@ -119,33 +119,34 @@ _SPEC_AREAS = {"superficie total": "total_area_m2", "superficie cubierta": "cove
 _SPEC_COUNTS = {"ambientes": "rooms", "dormitorios": "bedrooms", "baños": "bathrooms", "cocheras": "parking_spaces"}
 
 
+def _apply_spec(listing: Listing, label: str, value: str) -> None:
+    features = listing.features
+    low, low_value, num = label.lower(), value.lower(), number(value)
+    if low in _SPEC_AREAS and num is not None:
+        setattr(features, _SPEC_AREAS[low], num)
+    elif low in _SPEC_COUNTS and num is not None:
+        setattr(features, _SPEC_COUNTS[low], int(num))
+    elif low == "antigüedad" and num is not None:
+        features.age_years = int(num)
+    elif low == "antigüedad" and "estrenar" in low_value:
+        features.age_years = 0
+    elif low == "expensas" and num:
+        currency = CURRENCY_USD if "USD" in value or "US$" in value else CURRENCY_ARS
+        listing.expenses = Price(amount=num, currency=currency)
+    elif low_value == "sí":
+        listing.amenities.append(label)
+    elif low_value != "no":
+        features.other[label] = value
+
+
 def apply_specs(listing: Listing, specs: Iterable[tuple[str, str]]) -> None:
     """Vuelca la tabla de características: medidas a features, expensas a
     expenses, los «Sí» a amenities (ordenadas), los «No» se descartan y el
     resto queda en features.other."""
-    features = listing.features
     for raw_label, raw_value in specs:
         label, value = clean(raw_label), clean(raw_value)
-        if not label or not value:
-            continue
-        low, low_value, num = label.lower(), value.lower(), number(value)
-        if low in _SPEC_AREAS and num is not None:
-            setattr(features, _SPEC_AREAS[low], num)
-        elif low in _SPEC_COUNTS and num is not None:
-            setattr(features, _SPEC_COUNTS[low], int(num))
-        elif low == "antigüedad" and num is not None:
-            features.age_years = int(num)
-        elif low == "antigüedad" and "estrenar" in low_value:
-            features.age_years = 0
-        elif low == "expensas" and num:
-            currency = CURRENCY_USD if "USD" in value or "US$" in value else CURRENCY_ARS
-            listing.expenses = Price(amount=num, currency=currency)
-        elif low_value == "sí":
-            listing.amenities.append(label)
-        elif low_value == "no":
-            pass
-        else:
-            features.other[label] = value
+        if label and value:
+            _apply_spec(listing, label, value)
     listing.amenities.sort()
 
 

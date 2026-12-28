@@ -67,7 +67,7 @@ def _product(card: JsonObject) -> Product:
         product.image_url = reading.photo_url(picture)
     for component in as_list(card.get("components")):
         kind = dig(component, "type")
-        reader = _COMPONENTS.get(kind)
+        reader = _COMPONENTS.get(kind) if isinstance(kind, str) else None
         if reader and kind in component:
             reader(product, component[kind])
     return product

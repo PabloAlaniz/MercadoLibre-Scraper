@@ -6,6 +6,7 @@ import argparse
 import sys
 from typing import TYPE_CHECKING
 
+from mlscraper.application.services.page_walker import STOPPED_BLOCKED, STOPPED_PAGE_CAP
 from mlscraper.shared.pace import DEFAULT_PACE, Pace, pace_profile, pace_profiles
 
 if TYPE_CHECKING:
@@ -46,3 +47,14 @@ def warn(message: str) -> None:
 
 def fail(error: Exception) -> None:
     print(f"error: {error}", file=sys.stderr)
+
+
+def report_stop(stopped: str, pages: int) -> bool:
+    """Avisa por qué una búsqueda cortó antes de tiempo. Devuelve True si
+    quedó incompleta por un bloqueo."""
+    if stopped == STOPPED_BLOCKED:
+        warn(f"el sitio bloqueó la búsqueda: quedó incompleta, con {pages} páginas leídas")
+        return True
+    if stopped == STOPPED_PAGE_CAP:
+        warn(f"el perfil de ritmo corta en {pages} páginas por corrida; quedan más")
+    return False

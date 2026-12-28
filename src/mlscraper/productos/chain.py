@@ -6,7 +6,7 @@ from dataclasses import fields
 from typing import TYPE_CHECKING
 
 from mlscraper.productos.model import Page, Product
-from mlscraper.shared.errors import NoDataError
+from mlscraper.shared.chain import first_reading, merged_reading
 from mlscraper.shared.records import is_empty
 
 if TYPE_CHECKING:
@@ -22,14 +22,9 @@ class ListingChain:
         self.parsers = list(parsers)
 
     def parse_listing_page(self, body: bytes, page_url: str) -> Page:
-        for i, parser in enumerate(self.parsers):
-            try:
-                page = parser.parse_listing_page(body, page_url)
-            except Exception:
-                continue
-            page.fallback = i > 0
-            return page
-        raise NoDataError("ningún parser reconoció la página de resultados")
+        return first_reading(
+            self.parsers, lambda parser: parser.parse_listing_page(body, page_url), what="la página de resultados"
+        )
 
 
 class DetailChain:
@@ -40,20 +35,7 @@ class DetailChain:
         self.parsers = list(parsers)
 
     def parse_detail(self, body: bytes, page_url: str) -> Product:
-        out = None
-        for i, parser in enumerate(self.parsers):
-            try:
-                product = parser.parse_detail(body, page_url)
-            except Exception:
-                continue
-            if out is None:
-                out = product
-                out.fallback = i > 0
-            else:
-                _fill(out, product)
-        if out is None:
-            raise NoDataError("ningún parser reconoció la ficha")
-        return out
+        return merged_reading(self.parsers, lambda parser: parser.parse_detail(body, page_url), fill=_fill, what="la ficha")
 
 
 _NOT_FILLED = ("parser", "fallback", "official_store", "free_shipping", "sponsored")
