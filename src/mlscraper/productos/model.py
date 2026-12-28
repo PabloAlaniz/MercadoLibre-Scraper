@@ -16,12 +16,16 @@ CONDITION_NEW = "nuevo"
 CONDITION_USED = "usado"
 
 PARSER_STREAM = "stream"
+PARSER_STATE = "state"
+PARSER_JSONLD = "jsonld"
+PARSER_HTML = "html"
 
 
 @dataclass
 class Product(Record):
-    """Un resultado de una búsqueda. Los vehículos son productos con año,
-    kilómetros y ubicación."""
+    """Un producto, como resultado de una búsqueda o leído de su ficha. Los
+    vehículos son productos con año, kilómetros y ubicación. La ficha suma
+    descripción, fotos, características, categorías y opiniones."""
 
     id: str = ""
     product_id: str = ""
@@ -42,10 +46,20 @@ class Product(Record):
     year: int | None = None
     km: int | None = None
     location: str = ""
+    brand: str = ""
+    model: str = ""
+    description: str = ""
+    photos: list = field(default_factory=list)
+    attributes: dict = field(default_factory=dict)
+    categories: list = field(default_factory=list)
+    rating: float | None = None
+    reviews: int | None = None
+    parser: str = ""
+    fallback: bool = False
 
     def to_dict(self) -> dict:
         out = super().to_dict()
-        for flag in ("official_store", "free_shipping", "sponsored"):
+        for flag in ("official_store", "free_shipping", "sponsored", "fallback"):
             if not out.get(flag):
                 out.pop(flag, None)
         return out

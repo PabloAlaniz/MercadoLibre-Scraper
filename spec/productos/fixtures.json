@@ -16,9 +16,24 @@
       "url": "https://autos.mercadolibre.com.ar/toyota/corolla"
     },
     {
+      "file": "detail_MLA76774161_2026-12-28.html.gz",
+      "kind": "detail",
+      "url": "https://www.mercadolibre.com.ar/notebook-gamer-hyperx-omen-hp-15-ga0009la-intel-core-i7-16gb-ram-512gb-ssd-rtx-5070-windows-11-home/p/MLA76774161"
+    },
+    {
+      "file": "detail_MLA2446960783_2026-12-28.html.gz",
+      "kind": "detail",
+      "url": "https://auto.mercadolibre.com.ar/MLA-2446960783-toyota-corolla-18-xli-cvt-140cv-_JM"
+    },
+    {
       "file": "sin_datos.html",
       "kind": "listing",
       "url": "https://listado.mercadolibre.com.ar/notebook-gamer"
+    },
+    {
+      "file": "sin_datos.html",
+      "kind": "detail",
+      "url": "https://auto.mercadolibre.com.ar/MLA-2446960783-x-_JM"
     }
   ]
 }

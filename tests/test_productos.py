@@ -6,16 +6,31 @@ from pathlib import Path
 import pytest
 
 from mlscraper.productos import InvalidQueryError, NoDataError, Page, Query, item_url, search_url
-from mlscraper.productos.chain import ListingChain
+from mlscraper.productos.chain import DetailChain, ListingChain
 from mlscraper.productos.model import MAX_PAGES, PAGE_SIZE, Product
-from mlscraper.productos.parsers import StreamParser, default_listing_reader
+from mlscraper.productos.parsers import (
+    HtmlParser,
+    JsonLdParser,
+    StateParser,
+    StreamParser,
+    default_listing_reader,
+    default_reader,
+)
+from mlscraper.productos.urls import canonical_url, ids_from_url
 from mlscraper.shared.embedded import stream_documents
 from mlscraper.shared.records import Paging, Price
 
 SPEC = Path(__file__).resolve().parent.parent / "spec" / "productos"
 FIXTURES = json.loads((SPEC / "fixtures.json").read_text(encoding="utf-8"))["fixtures"]
 URLS = json.loads((SPEC / "urls.json").read_text(encoding="utf-8"))
-PARSERS = {"stream": StreamParser()}
+LISTING_PARSERS = {"stream": StreamParser()}
+DETAIL_PARSERS = {"state": StateParser(), "jsonld": JsonLdParser(), "html": HtmlParser()}
+
+
+def parse(fixture: dict, parser: str):
+    if fixture["kind"] == "listing":
+        return LISTING_PARSERS[parser].parse_listing_page(read(fixture["file"]), fixture["url"])
+    return DETAIL_PARSERS[parser].parse_detail(read(fixture["file"]), fixture["url"])
 
 
 def read(name: str) -> bytes:
@@ -28,7 +43,7 @@ def expected(fixture: dict, parser: str):
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
 
 
-CASES = [(fx, name) for fx in FIXTURES for name in PARSERS]
+CASES = [(fx, name) for fx in FIXTURES for name in (LISTING_PARSERS if fx["kind"] == "listing" else DETAIL_PARSERS)]
 
 
 @pytest.mark.parametrize("fixture,parser", CASES, ids=[f"{fx['file']}:{name}" for fx, name in CASES])
@@ -36,17 +51,17 @@ def test_parser_reads_what_the_spec_expects(fixture, parser):
     want = expected(fixture, parser)
     if want is None:
         with pytest.raises(NoDataError):
-            PARSERS[parser].parse_listing_page(read(fixture["file"]), fixture["url"])
+            parse(fixture, parser)
         return
-    assert PARSERS[parser].parse_listing_page(read(fixture["file"]), fixture["url"]).to_dict() == want
+    assert parse(fixture, parser).to_dict() == want
 
 
 def test_every_page_with_results_has_an_expected_file():
-    assert sum(expected(fx, name) is not None for fx, name in CASES) == 3
+    assert sum(expected(fx, name) is not None for fx, name in CASES) == 3 + 2 * 3
 
 
 def test_default_reader_reads_every_fixture():
-    for fixture in FIXTURES:
+    for fixture in [fx for fx in FIXTURES if fx["kind"] == "listing"]:
         want = expected(fixture, "stream")
         if want is None:
             with pytest.raises(NoDataError):
@@ -58,7 +73,8 @@ def test_default_reader_reads_every_fixture():
 
 
 def test_fixtures_cover_the_cases_that_matter():
-    pages = {fx["file"]: StreamParser().parse_listing_page(read(fx["file"]), fx["url"]) for fx in FIXTURES[:3]}
+    listings = [fx for fx in FIXTURES if fx["kind"] == "listing"][:3]
+    pages = {fx["file"]: StreamParser().parse_listing_page(read(fx["file"]), fx["url"]) for fx in listings}
     new, used, cars = pages.values()
     assert any(p.sponsored for p in new.products) and any(not p.sponsored for p in new.products)
     assert all("click1" not in p.url for p in new.products)
@@ -161,6 +177,8 @@ class FakeParser:
             raise NoDataError(self.name)
         return self.page
 
+    parse_detail = parse_listing_page
+
 
 def test_chain_falls_back_in_order():
     chain = ListingChain([FakeParser("a"), FakeParser("b", Page(parser="b")), FakeParser("c", Page(parser="c"))])
@@ -169,3 +187,117 @@ def test_chain_falls_back_in_order():
     assert page.to_dict()["fallback"] is True
     with pytest.raises(NoDataError):
         ListingChain([FakeParser("a")]).parse_listing_page(b"", "")
+
+
+DETAILS = [fx for fx in FIXTURES if fx["kind"] == "detail" and fx["file"].endswith(".gz")]
+
+
+@pytest.mark.parametrize("fixture", DETAILS, ids=lambda fx: fx["file"])
+def test_detail_chain_leads_with_state_and_parsers_agree(fixture):
+    body = read(fixture["file"])
+    product = default_reader().parse_detail(body, fixture["url"] + "?tracking=1#x")
+    assert (product.parser, product.fallback) == ("state", False)
+    assert product.url == fixture["url"] and product.photos and product.description and product.categories
+    state, jsonld, html = (p.parse_detail(body, fixture["url"]) for p in DETAIL_PARSERS.values())
+    assert state.title == jsonld.title == html.title
+    assert state.price == jsonld.price == html.price
+    assert state.brand == jsonld.brand == html.brand
+    assert state.attributes == html.attributes and state.description == html.description
+    assert (state.year, state.km) == (html.year, html.km)
+    assert jsonld.photos[0] == state.photos[0] == state.image_url
+
+
+def test_detail_cases_that_matter():
+    catalog, car = (default_reader().parse_detail(read(fx["file"]), fx["url"]) for fx in DETAILS)
+    assert (catalog.id, catalog.product_id) == ("MLA4019697760", "MLA76774161")
+    assert catalog.official_store and catalog.condition == "nuevo" and catalog.previous_price and catalog.rating
+    assert (car.id, car.product_id, car.condition) == ("MLA2446960783", "", "usado")
+    assert (car.year, car.km, car.location, car.brand, car.model) == (2015, 128000, "Capital Federal", "Toyota", "Corolla")
+    assert car.price.currency == "USD" and car.seller == "Vendedor de ejemplo"
+
+
+LAYERS = [((), "state"), (("_n.ctx.r=",), "jsonld"), (("_n.ctx.r=", "application/ld+json"), "html")]
+
+
+@pytest.mark.parametrize("without,leader", LAYERS)
+def test_detail_falls_back_layer_by_layer(without, leader):
+    fixture = DETAILS[1]
+    body = read(fixture["file"]).decode("utf-8")
+    for marker in without:
+        body = body.replace(marker, "x")
+    product = default_reader().parse_detail(body.encode(), fixture["url"])
+    assert (product.parser, product.fallback) == (leader, leader != "state")
+    assert product.id == "MLA2446960783" and product.price.amount == 13800 and product.brand == "Toyota"
+    # lo que el primero no trae lo completan los que siguen
+    assert product.description and product.attributes["Kilómetros"] == "128.000 km" and product.year == 2015
+
+
+@pytest.mark.parametrize("parser", DETAIL_PARSERS.values(), ids=lambda p: p.name)
+@pytest.mark.parametrize("body", [
+    b"",
+    b"<html><body><h1>otra cosa</h1></body></html>",
+    b'<script>_n.ctx.r={"appProps":{"pageProps":{"initialState":{"id":"","components":{}}}}};</script>',
+    b'<script>_n.ctx.r={roto</script><script type="application/ld+json">{roto</script>',
+    b'<script type="application/ld+json">{"@type":"Product","name":"Sin id"}</script><h1 class="ui-pdp-title">Sin id</h1>',
+    b'<script type="application/ld+json">{"@type":"BreadcrumbList"}</script>',
+])
+def test_detail_parsers_without_data(parser, body):
+    with pytest.raises(NoDataError):
+        parser.parse_detail(body, "https://example.com/x")
+    with pytest.raises(NoDataError):
+        DetailChain([parser]).parse_detail(body, "")
+
+
+def test_detail_parsers_tolerate_incomplete_data():
+    url = "https://articulo.mercadolibre.com.ar/MLA-123456789-algo-_JM"
+    state = {"id": "MLA123456789", "components": {
+        "header": {"title": " Algo  usado ", "subtitle": "Usado | 3 vendidos", "reviews": {"rating": 4.5, "amount": 0}},
+        "price": {"price": {"value": "x"}, "discount_label": {"value": 0}},
+        "gallery": {"pictures": [{"id": ""}, None, {"id": "111-MLA1_012026"}]},
+        "highlighted_specs_attrs": {"components": [None, {"type": "technical_specifications", "specs": [{"attributes": [
+            {"id": "Marca", "text": "Acme"}, {"id": "Marca", "text": "Otra"},
+            {"id": 1, "text": "x"}, {"id": "Año", "text": "s/d"},
+        ]}]}]},
+        "seller_data": {"components": [{"type": "seller_header", "title": {"text": "Tienda"}}]},
+    }}
+    body = ("<script>_n.ctx.r=" + json.dumps({"appProps": {"pageProps": {"initialState": state}}}) + ";</script>").encode()
+    product = StateParser().parse_detail(body, url + "?a=1")
+    assert product.to_dict() == {
+        "id": "MLA123456789", "title": "Algo usado", "url": url, "seller": "Tienda", "condition": "usado",
+        "image_url": "https://http2.mlstatic.com/D_NQ_NP_111-MLA1_012026-O.webp", "brand": "Acme",
+        "photos": ["https://http2.mlstatic.com/D_NQ_NP_111-MLA1_012026-O.webp"], "attributes": {"Marca": "Acme", "Año": "s/d"},
+        "parser": "state"}
+    ld = {"@type": "Product", "name": "Algo", "sku": "MLA123456789", "offers": {"price": "1500.50", "priceCurrency": "ARS"},
+          "brand": {"name": "Acme"}, "image": ["a.webp", 3], "aggregateRating": {"ratingValue": 4, "ratingCount": 0}}
+    product = JsonLdParser().parse_detail(f'<script type="application/ld+json">{json.dumps(ld)}</script>'.encode(), url)
+    assert (product.id, product.price.amount, product.brand) == ("MLA123456789", 1500.5, "Acme")
+    assert (product.photos, product.rating) == (["a.webp"], None)
+    page = f'<link rel="canonical" href="{url}"><h1 class="ui-pdp-title">Algo</h1><meta itemprop="price" content="caro">'
+    product = HtmlParser().parse_detail(page.encode(), "")
+    assert (product.id, product.price, product.condition, product.attributes) == ("MLA123456789", None, "", {})
+
+
+def test_ids_and_canonical_urls():
+    assert ids_from_url("https://auto.mercadolibre.com.ar/MLA-2446960783-toyota-_JM?x=1#y") == ("MLA2446960783", "")
+    assert ids_from_url("https://www.mercadolibre.com.ar/notebook/p/MLA76774161") == ("", "MLA76774161")
+    assert ids_from_url("https://www.mercadolibre.com.ar/algo/up/MLAU123456789") == ("", "")
+    assert ids_from_url("https://example.com/MLA-2446960783-x-_JM") == ("", "")
+    assert canonical_url("http://Auto.MercadoLibre.com.ar/x?a=1#b") == "https://auto.mercadolibre.com.ar/x"
+    for bad in ("", None, "ftp://www.mercadolibre.com.ar/x", "https://mercadolibre.com.ar.evil.test/x", "no es una url"):
+        assert canonical_url(bad) == ""
+
+
+def test_detail_chain_merges_attributes_and_keeps_flags():
+    first = Product(id="MLA1", attributes={"Marca": "A"}, parser="a")
+    second = Product(id="MLA2", title="T", attributes={"Marca": "B", "Color": "Rojo"}, official_store=True, parser="b")
+
+    class Fixed:
+        def __init__(self, product):
+            self.name, self.product = product.parser, product
+
+        def parse_detail(self, body, page_url):
+            return self.product
+
+    out = DetailChain([FakeParser("x"), Fixed(first), Fixed(second)]).parse_detail(b"", "")
+    assert (out.id, out.title, out.parser, out.fallback, out.official_store) == ("MLA1", "T", "a", True, False)
+    assert out.attributes == {"Marca": "A", "Color": "Rojo"}

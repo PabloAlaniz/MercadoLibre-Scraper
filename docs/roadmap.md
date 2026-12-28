@@ -43,9 +43,9 @@ tiene estructura. Se ordena en cinco pasos, un PR cada uno:
 ### Avance del paso 4
 
 - Hecho: módulo compartido entre los dos núcleos y `mlscraper.productos` con
-  la gramática de URLs y el parser de resultados de productos y vehículos.
-- Sigue: fichas de producto y de vehículo; después, casos de uso con ritmo,
-  la CLI y el borrado del scraper anterior.
+  la gramática de URLs, el parser de resultados y los tres parsers de fichas
+  (estado embebido, JSON-LD y HTML) de productos y vehículos.
+- Sigue: casos de uso con ritmo, la CLI y el borrado del scraper anterior.
 
 ## Pendiente de productos y vehículos
 
@@ -56,6 +56,9 @@ tiene estructura. Se ordena en cinco pasos, un PR cada uno:
 - **Sin comprobar en el sitio:** la condición «nuevo», la combinación de
   orden, condición y página en una misma URL, y la búsqueda por texto libre
   en vehículos.
+- **Fichas sin ejemplo propio:** las de publicaciones que no son de catálogo
+  (por ejemplo, las de usados). Se leen con los mismos parsers, pero no hay
+  una página de esas entre los casos de prueba.
 - **Go.** El módulo Go solo tiene inmuebles; productos y vehículos están
   solo en Python.
 - **Otros países.** Solo Argentina.

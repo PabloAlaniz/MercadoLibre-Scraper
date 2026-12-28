@@ -235,21 +235,31 @@ page = default_reader().parse_listing_page(body, url)
 ## 📦 Productos y vehículos (núcleo nuevo)
 
 `mlscraper.productos` arma las URLs de búsqueda y lee las páginas de
-resultados, sin red. Todavía no lo usan la CLI ni el dashboard, que siguen
+resultados y las fichas, sin red. Todavía no lo usan la CLI ni el dashboard, que siguen
 con el scraper anterior (ver `docs/roadmap.md`).
 
 ```python
 from mlscraper.productos import Query, search_url
-from mlscraper.productos.parsers import default_listing_reader
+from mlscraper.productos.parsers import default_reader
 
 url = search_url(Query("notebook gamer", condition="usado", sort="price_asc"), page=2)
-page = default_listing_reader().parse_listing_page(body, url)   # body: la página ya bajada
+page = default_reader().parse_listing_page(body, url)   # body: la página ya bajada
 for product in page.products:
     print(product.title, product.price.amount, product.price.currency)
 ```
 
 Para vehículos, `Query("toyota corolla", vertical="autos")`: cada resultado
 trae además año, kilómetros y ubicación.
+
+Las fichas se leen por capas (estado embebido, JSON-LD y HTML): manda la
+primera que responde y las otras completan lo que le falta.
+
+```python
+from mlscraper.productos.parsers import default_reader
+
+product = default_reader().parse_detail(body, url)
+print(product.title, product.brand, product.attributes, product.photos)
+```
 
 ## 🧪 Tests
 

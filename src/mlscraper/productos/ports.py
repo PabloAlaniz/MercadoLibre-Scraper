@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Protocol
 
-from mlscraper.productos.model import Page
+from mlscraper.productos.model import Page, Product
 
 
 class ListingPageParser(Protocol):
@@ -12,3 +12,11 @@ class ListingPageParser(Protocol):
     name: str
 
     def parse_listing_page(self, body: bytes, page_url: str) -> Page: ...
+
+
+class DetailParser(Protocol):
+    """Lee la ficha de un producto. Sin datos reconocibles lanza NoDataError."""
+
+    name: str
+
+    def parse_detail(self, body: bytes, page_url: str) -> Product: ...
