@@ -217,7 +217,8 @@ dos implementaciones que se prueban contra los mismos archivos de
 
 El núcleo no usa la red: recibe los bytes de una página y devuelve datos.
 Cada página se lee por capas: primero el JSON embebido, si falta el JSON-LD y
-después el HTML.
+después el HTML. Las ubicaciones conocidas (`locations()`) cubren las 28
+zonas del sitio y sus ciudades; una búsqueda acepta cualquier ruta del sitio.
 
 ```bash
 # 2 ambientes en alquiler en Palermo, dos páginas, un aviso JSON por línea

@@ -1,18 +1,17 @@
 """Parser `state`: el JSON embebido en la página (el más completo)."""
 from __future__ import annotations
 
-import math
 import re
 
 from inmuebles import reading
 from inmuebles.model import (
-    PAGE_SIZE,
     PARSER_STATE,
     Listing,
     NoDataError,
     Page,
     Paging,
     Price,
+    pages_for,
 )
 from inmuebles.parsers._embedded import as_list, dig, initial_state
 from inmuebles.urls import canonical_url, listing_id
@@ -53,7 +52,7 @@ class StateParser:
         total = max(_int(pagination.get("results_limit")), len(page.listings))
         page.paging = Paging(
             total=total,
-            pages=max(_int(pagination.get("page_count")), math.ceil(total / PAGE_SIZE)),
+            pages=max(_int(pagination.get("page_count")), pages_for(total)),
             page=max(_int(pagination.get("selected_page")), 1),
         )
         return page

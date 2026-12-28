@@ -3,7 +3,7 @@
 //
 //   - State: el JSON embebido en la página (el más completo).
 //   - JSONLD: los bloques application/ld+json.
-//   - HTML: el marcado de la ficha.
+//   - HTML: el marcado de la página (tarjetas del listado y ficha).
 //
 // Sumar una manera de leer es escribir otro parser y agregarlo a una cadena;
 // los existentes no cambian.
@@ -21,7 +21,7 @@ type Reader struct {
 // simple.
 func Default() Reader {
 	return Reader{
-		Listings: inmuebles.ListingChain{State{}, JSONLD{}},
+		Listings: inmuebles.ListingChain{State{}, JSONLD{}, HTML{}},
 		Details:  inmuebles.DetailChain{State{}, JSONLD{}, HTML{}},
 	}
 }
@@ -41,7 +41,12 @@ var (
 	_ inmuebles.DetailParser      = State{}
 	_ inmuebles.ListingPageParser = JSONLD{}
 	_ inmuebles.DetailParser      = JSONLD{}
+	_ inmuebles.ListingPageParser = HTML{}
 	_ inmuebles.DetailParser      = HTML{}
 )
 
-func pagesFor(total int) int { return (total + inmuebles.PageSize - 1) / inmuebles.PageSize }
+// pagesFor calcula las páginas de una búsqueda a partir del total que informa
+// la página; el sitio nunca muestra más de inmuebles.MaxPages.
+func pagesFor(total int) int {
+	return min((total+inmuebles.PageSize-1)/inmuebles.PageSize, inmuebles.MaxPages)
+}

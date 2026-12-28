@@ -43,7 +43,8 @@ listing, err := reader.ParseDetail(detailBody, page.Listings[0].URL)
 ## Paquetes
 
 - `inmuebles`: el dominio (`Listing`, `Page`, `Query`…), la gramática de URLs
-  (`SearchURL`, `SearchPageURL`, `SearchURLWithSort`, `ListingID`, `DetailURL`), las interfaces de parser y las
+  (`SearchURL`, `SearchPageURL`, `SearchURLWithSort`, `ListingID`, `DetailURL`,
+  `IsVerificationURL`), las ubicaciones conocidas (`Locations`), las interfaces de parser y las
   cadenas con respaldo (`ListingChain`, `DetailChain`). No depende de nada
   fuera de la biblioteca estándar.
 - `inmuebles/parsers`: los parsers concretos (`State`, `JSONLD`, `HTML`) y
@@ -52,6 +53,11 @@ listing, err := reader.ParseDetail(detailBody, page.Listings[0].URL)
 Cada página se lee por capas: si el JSON embebido (`state`) no está, responde
 el JSON-LD y después el HTML. `Page.Fallback` y `Listing.Fallback` avisan
 cuando no respondió la primera capa.
+
+El paquete no baja páginas. Si al bajar una el sitio te redirige a una página
+de verificación (inicio de sesión desde IPs de datacenter, o captcha después
+de muchos pedidos seguidos), `IsVerificationURL` la reconoce por la URL
+final: es un bloqueo (`ErrBlocked`), no un cambio de estructura.
 
 Para sumar otra manera de leer, implementá `inmuebles.ListingPageParser` o
 `inmuebles.DetailParser` y agregala a tu cadena:

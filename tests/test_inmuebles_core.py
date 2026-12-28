@@ -4,6 +4,7 @@ import pytest
 from application.use_cases.get_property_detail import GetPropertyDetailUseCase
 from application.use_cases.search_properties import SearchPropertiesUseCase
 from inmuebles import (
+    BlockedError,
     DetailChain,
     Features,
     Listing,
@@ -182,8 +183,8 @@ def test_get_property_detail_accepts_id_or_url():
 class FakeResponse:
     content = b"<html>"
 
-    def __init__(self, status=200):
-        self.status = status
+    def __init__(self, status=200, url=""):
+        self.status, self.url = status, url
 
     def raise_for_status(self):
         if self.status >= 400:
@@ -191,12 +192,12 @@ class FakeResponse:
 
 
 class FakeSession:
-    def __init__(self, status=200):
-        self.status, self.calls = status, []
+    def __init__(self, status=200, final_url=""):
+        self.status, self.final_url, self.calls = status, final_url, []
 
     def get(self, url, headers=None, timeout=None):
         self.calls.append((url, headers, timeout))
-        return FakeResponse(self.status)
+        return FakeResponse(self.status, self.final_url or url)
 
 
 def test_requests_page_fetcher():
@@ -208,6 +209,10 @@ def test_requests_page_fetcher():
     assert url.endswith("/alquiler/") and timeout == 5 and "User-Agent" in headers
     with pytest.raises(RuntimeError):
         RequestsPageFetcher(session=FakeSession(status=403)).fetch("https://inmuebles.mercadolibre.com.ar/alquiler/")
+    # Una redirección a la página de verificación es un bloqueo, no una página sin datos.
+    wall = "https://www.mercadolibre.com.ar/captcha/wall/web-risk-verification?go_url=x"
+    with pytest.raises(BlockedError):
+        RequestsPageFetcher(session=FakeSession(final_url=wall)).fetch("https://inmuebles.mercadolibre.com.ar/alquiler/")
 
 
 def test_cli_and_composition_root(monkeypatch, capsys):

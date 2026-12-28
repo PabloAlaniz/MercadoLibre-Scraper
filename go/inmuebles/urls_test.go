@@ -14,8 +14,11 @@ import (
 const specDir = "../../spec/inmuebles"
 
 type urlVectors struct {
-	PageSize int `json:"page_size"`
-	Search   []struct {
+	PageSize        int      `json:"page_size"`
+	MaxPages        int      `json:"max_pages"`
+	Verification    []string `json:"verification"`
+	NotVerification []string `json:"not_verification"`
+	Search          []struct {
 		Query inmuebles.Query `json:"query"`
 		Page  int             `json:"page"`
 		URL   string          `json:"url"`
@@ -72,6 +75,9 @@ func TestSearchURL(t *testing.T) {
 	loadJSON(t, "urls.json", &v)
 	if v.PageSize != inmuebles.PageSize {
 		t.Errorf("PageSize = %d, la especificación dice %d", inmuebles.PageSize, v.PageSize)
+	}
+	if v.MaxPages != inmuebles.MaxPages {
+		t.Errorf("MaxPages = %d, la especificación dice %d", inmuebles.MaxPages, v.MaxPages)
 	}
 	if len(v.Search) == 0 || len(v.InvalidSearch) == 0 {
 		t.Fatal("urls.json sin casos")
@@ -204,6 +210,27 @@ func TestSearchURLWithSort(t *testing.T) {
 	for _, c := range v.InvalidSearchSort {
 		if got, err := inmuebles.SearchURLWithSort(c.URL, c.Sort); !errors.Is(err, inmuebles.ErrInvalidQuery) {
 			t.Errorf("%s orden %q: dio %q, %v", c.URL, c.Sort, got, err)
+		}
+	}
+}
+
+func TestIsVerificationURL(t *testing.T) {
+	var v urlVectors
+	loadJSON(t, "urls.json", &v)
+	if len(v.Verification) == 0 || len(v.NotVerification) == 0 {
+		t.Fatal("urls.json sin casos de verificación")
+	}
+	for _, u := range v.Verification {
+		if !inmuebles.IsVerificationURL(u) {
+			t.Errorf("IsVerificationURL(%q) = false", u)
+		}
+		if _, ok := inmuebles.ListingID(u); ok {
+			t.Errorf("%q no es una ficha", u)
+		}
+	}
+	for _, u := range append(v.NotVerification, "https://www.mercadolibre.com.ar/%zz") {
+		if inmuebles.IsVerificationURL(u) {
+			t.Errorf("IsVerificationURL(%q) = true", u)
 		}
 	}
 }

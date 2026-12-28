@@ -1,7 +1,18 @@
 {
   "base_url": "https://inmuebles.mercadolibre.com.ar",
   "page_size": 48,
+  "max_pages": 42,
   "search": [
+    {
+      "query": { "operation": "venta", "property_type": "ph", "location": "bsas-gba-norte/vicente-lopez" },
+      "page": 1,
+      "url": "https://inmuebles.mercadolibre.com.ar/ph/venta/bsas-gba-norte/vicente-lopez/"
+    },
+    {
+      "query": { "operation": "venta", "property_type": "casas", "location": "cordoba" },
+      "page": 3,
+      "url": "https://inmuebles.mercadolibre.com.ar/casas/venta/cordoba/_Desde_97_NoIndex_True"
+    },
     {
       "query": { "operation": "alquiler", "property_type": "departamentos", "location": "capital-federal/palermo" },
       "page": 1,
@@ -117,5 +128,25 @@
   "invalid_search_sort": [
     {"url": "https://inmuebles.mercadolibre.com.ar/departamentos/alquiler/", "sort": "newest"},
     {"url": "https://departamento.mercadolibre.com.ar/MLA-2293165695-x-_JM", "sort": "price_asc"}
+  ],
+  "verification": [
+    "https://www.mercadolibre.com.ar/gz/account-verification?go=https%3A%2F%2Finmuebles.mercadolibre.com.ar%2Fdepartamentos%2Falquiler%2F&tid=x",
+    "https://www.mercadolibre.com.ar/gz/account-verification",
+    "https://www.mercadolibre.com.ar/gz/account-verification/",
+    "https://inmuebles.mercadolibre.com.ar/gz/account-verification/paso?x=1",
+    "https://www.mercadolibre.com.ar/captcha/wall/web-risk-verification?go_url=https%3A%2F%2Finmuebles.mercadolibre.com.ar%2Fph%2Fventa%2F&tid=x",
+    "https://www.mercadolibre.com.ar/captcha/wall"
+  ],
+  "not_verification": [
+    "",
+    "https://inmuebles.mercadolibre.com.ar/departamentos/alquiler/capital-federal/palermo/",
+    "https://departamento.mercadolibre.com.ar/MLA-2293165695-x-_JM",
+    "https://www.mercadolibre.com.ar/",
+    "https://www.mercadolibre.com.ar/gz/account-verification-x",
+    "https://www.mercadolibre.com.ar/gz/home",
+    "https://www.mercadolibre.com.ar/captcha/wallet",
+    "https://www.mercadolibre.com.ar/captcha",
+    "https://www.ejemplo.test/gz/account-verification",
+    "/gz/account-verification"
   ]
 }
