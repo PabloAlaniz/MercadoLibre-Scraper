@@ -65,9 +65,6 @@ ignore = [
     "UP042",                      # StrEnum cambia cómo se imprime un valor
     "EM", "TRY003",               # el mensaje de un error se escribe donde se lanza
     "ANN401",                     # el JSON del sitio no tiene tipo: Any es lo honesto
-    # Pendientes (docs/roadmap.md): se activan al partir funciones.
-    "BLE001", "S112",
-    "C901", "PLR0912", "PLR0913", "PLR0917",
 ]
 
 [tool.ruff.lint.per-file-ignores]
@@ -82,8 +79,16 @@ ignore = [
     "PLC0415", # importan dentro del test lo que el test prueba
     "PT018",   # un assert puede comprobar varias cosas
     "FBT",     # y pasan booleanos por posición
+    "PLR0917", # y fixtures
     "INP001",  # tests/ no es un paquete
 ]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 8
+
+[tool.ruff.lint.pylint]
+max-args = 6            # con no más de tres por posición: el resto va por nombre
+max-positional-args = 3
 
 [tool.ruff.lint.isort]
 known-first-party = ["mlscraper"]

@@ -5,7 +5,9 @@ from __future__ import annotations
 from dataclasses import fields
 from typing import TYPE_CHECKING
 
-from mlscraper.inmuebles.model import Listing, NoDataError, Page
+from mlscraper.inmuebles.model import Listing, Page
+from mlscraper.shared.chain import first_reading, merged_reading
+from mlscraper.shared.records import is_empty
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -20,14 +22,9 @@ class ListingChain:
         self.parsers = list(parsers)
 
     def parse_listing_page(self, body: bytes, page_url: str) -> Page:
-        for i, parser in enumerate(self.parsers):
-            try:
-                page = parser.parse_listing_page(body, page_url)
-            except Exception:
-                continue
-            page.fallback = i > 0
-            return page
-        raise NoDataError("ningún parser reconoció la página de resultados")
+        return first_reading(
+            self.parsers, lambda parser: parser.parse_listing_page(body, page_url), what="la página de resultados"
+        )
 
 
 class DetailChain:
@@ -38,24 +35,7 @@ class DetailChain:
         self.parsers = list(parsers)
 
     def parse_detail(self, body: bytes, page_url: str) -> Listing:
-        out = None
-        for i, parser in enumerate(self.parsers):
-            try:
-                listing = parser.parse_detail(body, page_url)
-            except Exception:
-                continue
-            if out is None:
-                out = listing
-                out.fallback = i > 0
-            else:
-                _fill(out, listing)
-        if out is None:
-            raise NoDataError("ningún parser reconoció la ficha")
-        return out
-
-
-def _missing(value: object) -> bool:
-    return value is None or value in ("", [], {})
+        return merged_reading(self.parsers, lambda parser: parser.parse_detail(body, page_url), fill=_fill, what="la ficha")
 
 
 def _fill(dst: Listing, src: Listing) -> None:
@@ -66,7 +46,7 @@ def _fill(dst: Listing, src: Listing) -> None:
         if f.name in ("features", "location"):
             d, s = getattr(dst, f.name), getattr(src, f.name)
             for sub in fields(d):
-                if _missing(getattr(d, sub.name)):
+                if is_empty(getattr(d, sub.name)):
                     setattr(d, sub.name, getattr(s, sub.name))
-        elif _missing(getattr(dst, f.name)):
+        elif is_empty(getattr(dst, f.name)):
             setattr(dst, f.name, getattr(src, f.name))

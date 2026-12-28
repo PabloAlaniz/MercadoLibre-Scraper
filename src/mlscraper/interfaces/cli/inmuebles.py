@@ -18,10 +18,9 @@ import sys
 from typing import TYPE_CHECKING
 
 from mlscraper.application.ports import PageFetchError
-from mlscraper.application.use_cases.search_properties import STOPPED_BLOCKED, STOPPED_PAGE_CAP
-from mlscraper.bootstrap import create_property_services
-from mlscraper.inmuebles import BlockedError, Count, InmueblesError, PriceRange, Query
-from mlscraper.interfaces.cli.pace_args import EXIT_BLOCKED, EXIT_ERROR, add_pace_arguments, fail, pace_of, warn
+from mlscraper.bootstrap import PropertyServices, create_property_services
+from mlscraper.inmuebles import BlockedError, Count, InmueblesError, Listing, PriceRange, Query
+from mlscraper.interfaces.cli.pace_args import EXIT_BLOCKED, EXIT_ERROR, add_pace_arguments, fail, pace_of, report_stop, warn
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -49,6 +48,22 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _search(services: PropertyServices, args: argparse.Namespace) -> tuple[list[Listing], bool]:
+    """Los avisos de la búsqueda y si quedó incompleta por un bloqueo."""
+    price = PriceRange(min=args.price_min, max=args.price_max, currency=args.currency) if args.price_max else None
+    query = Query(
+        operation=args.operation,
+        property_type=args.property_type,
+        location=args.location,
+        rooms=args.rooms,
+        bedrooms=args.bedrooms,
+        price=price,
+        sort=args.sort,
+    )
+    result = services.search_properties.execute(query, max_pages=args.pages)
+    return result.listings, report_stop(result.stopped, result.pages)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     incomplete = False
@@ -57,25 +72,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.detail:
             listings = [services.get_property_detail.execute(args.detail)]
         else:
-            price = None
-            if args.price_max:
-                price = PriceRange(min=args.price_min, max=args.price_max, currency=args.currency)
-            query = Query(
-                operation=args.operation,
-                property_type=args.property_type,
-                location=args.location,
-                rooms=args.rooms,
-                bedrooms=args.bedrooms,
-                price=price,
-                sort=args.sort,
-            )
-            result = services.search_properties.execute(query, max_pages=args.pages)
-            listings = result.listings
-            if result.stopped == STOPPED_BLOCKED:
-                incomplete = True
-                warn(f"el sitio bloqueó la búsqueda: quedó incompleta, con {result.pages} páginas leídas")
-            elif result.stopped == STOPPED_PAGE_CAP:
-                warn(f"el perfil de ritmo corta en {result.pages} páginas por corrida; quedan más")
+            listings, incomplete = _search(services, args)
     except BlockedError as error:
         fail(error)
         return EXIT_BLOCKED

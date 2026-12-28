@@ -17,12 +17,11 @@ import json
 import sys
 from typing import TYPE_CHECKING
 
-from mlscraper.application.ports import PageFetchError
+from mlscraper.application.ports import ExportError, PageFetchError
 from mlscraper.application.services.product_rows import product_rows
-from mlscraper.application.use_cases.search_products import STOPPED_BLOCKED, STOPPED_PAGE_CAP
-from mlscraper.bootstrap import create_product_services
-from mlscraper.interfaces.cli.pace_args import EXIT_BLOCKED, EXIT_ERROR, add_pace_arguments, fail, pace_of, warn
-from mlscraper.productos import BlockedError, Query, ScraperError
+from mlscraper.bootstrap import ProductServices, create_product_services
+from mlscraper.interfaces.cli.pace_args import EXIT_BLOCKED, EXIT_ERROR, add_pace_arguments, fail, pace_of, report_stop, warn
+from mlscraper.productos import BlockedError, Product, Query, ScraperError
 from mlscraper.productos.urls import slug
 
 if TYPE_CHECKING:
@@ -43,6 +42,22 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _search(services: ProductServices, args: argparse.Namespace) -> tuple[list[Product], bool]:
+    """Los productos de la búsqueda y si quedó incompleta por un bloqueo."""
+    query = Query(text=args.text, vertical=args.vertical, condition=args.condition, sort=args.sort)
+    result = services.search_products.execute(query, max_pages=args.pages, max_items=args.limit)
+    return result.products, report_stop(result.stopped, result.pages)
+
+
+def _export(services: ProductServices, products: list[Product], name: str) -> bool:
+    try:
+        services.exporter.export(product_rows(products), name)
+    except ExportError as error:
+        fail(error)
+        return False
+    return True
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     if not args.detail and not args.text.strip():
@@ -54,16 +69,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.detail:
             products = [services.get_product_detail.execute(args.detail)]
         else:
-            query = Query(text=args.text, vertical=args.vertical, condition=args.condition, sort=args.sort)
-            result = services.search_products.execute(query, max_pages=args.pages, max_items=args.limit)
-            products = result.products
-            if result.stopped == STOPPED_BLOCKED:
-                incomplete = True
-                warn(f"el sitio bloqueó la búsqueda: quedó incompleta, con {result.pages} páginas leídas")
-            elif result.stopped == STOPPED_PAGE_CAP:
-                warn(f"el perfil de ritmo corta en {result.pages} páginas por corrida; quedan más")
-            if args.csv and products:
-                services.exporter.export(product_rows(products), slug(args.text))
+            products, incomplete = _search(services, args)
     except BlockedError as error:
         fail(error)
         return EXIT_BLOCKED
@@ -72,6 +78,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return EXIT_ERROR
     for product in products:
         print(json.dumps(product.to_dict(), ensure_ascii=False))
+    if args.csv and not args.detail and products and not _export(services, products, slug(args.text)):
+        return EXIT_ERROR
     return EXIT_BLOCKED if incomplete else 0
 
 

@@ -259,3 +259,45 @@ def test_cli_exit_codes(monkeypatch, capsys):
 
 def test_paced_fetcher_takes_any_pace():
     assert PacedFetcher(FakeFetcher(), Pace()).fetch("u") == b""
+
+
+def test_chain_says_why_each_layer_failed(caplog):
+    from mlscraper.productos import NoDataError
+    from mlscraper.shared.chain import first_reading, merged_reading
+
+    class Layer:
+        def __init__(self, name, answer):
+            self.name, self.answer = name, answer
+
+        def read(self):
+            if isinstance(self.answer, Exception):
+                raise self.answer
+            return self.answer
+
+    layers = [Layer("a", NoDataError("sin estado")), Layer("b", KeyError("roto"))]
+    with pytest.raises(NoDataError, match=r"la ficha \(a: sin estado; b: KeyError: 'roto'\)"):
+        first_reading(layers, Layer.read, what="la ficha")
+    assert "el parser b falló" in caplog.text and "el parser a" not in caplog.text
+    with pytest.raises(NoDataError, match=r"ningún parser reconoció la página$"):
+        first_reading([], Layer.read, what="la página")
+
+    first, second = Product(id="MLA1"), Product(id="MLA2", title="Otro")
+    layers = [Layer("a", KeyError("roto")), Layer("b", first), Layer("c", second)]
+    merged = merged_reading(layers, Layer.read, fill=lambda dst, src: setattr(dst, "title", src.title), what="la ficha")
+    assert merged is first and (merged.title, merged.fallback) == ("Otro", True)
+
+
+def test_csv_export_failure_is_reported(monkeypatch, capsys, tmp_path):
+    from mlscraper.application.ports import ExportError
+    from mlscraper.application.use_cases.search_products import ProductSearchResult
+    from mlscraper.infrastructure.adapters.csv_exporter import CsvProductExporter
+
+    blocker = tmp_path / "data"
+    blocker.write_text("no es una carpeta")
+    with pytest.raises(ExportError, match="no se pudo guardar"):
+        CsvProductExporter(str(blocker), ";").export([{"id": "MLA1"}], "x")
+
+    services = FakeServices(ProductSearchResult(products=[Product(id="MLA1")], pages=1))
+    services.export = lambda rows, name: (_ for _ in ()).throw(ExportError("disco lleno"))
+    code, lines, err, _ = run_cli(monkeypatch, capsys, ["x", "--csv"], services)
+    assert (code, lines, err) == (1, [{"id": "MLA1"}], "error: disco lleno\n")

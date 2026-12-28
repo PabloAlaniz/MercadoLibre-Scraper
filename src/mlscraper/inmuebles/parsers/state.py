@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from mlscraper.inmuebles import reading
 from mlscraper.inmuebles.model import (
@@ -66,27 +66,10 @@ class StateParser:
         listing = Listing(id=lid, url=url, parser=self.name)
         for comp in as_list(card.get("components")):
             kind = dig(comp, "type")
-            text = dig(comp, kind, "text") if isinstance(kind, str) else None
-            if kind == "headline" and isinstance(text, str):
-                listing.property_type, listing.operation = reading.headline(text)
-            elif kind == "title" and isinstance(text, str):
-                listing.title = reading.clean(text)
-            elif kind == "location" and isinstance(text, str):
-                listing.location = reading.card_location(text)
-            elif kind == "pill" and isinstance(text, str):
-                listing.development = listing.development or reading.clean(text).lower() == "emprendimiento"
-            elif kind == "price":
-                current = dig(comp, "price", "current_price")
-                price = _price(dig(current, "value"), dig(current, "currency"))
-                if price:
-                    listing.price = price
-            elif kind == "attributes_list":
-                for attribute in as_list(dig(comp, "attributes_list", "texts")):
-                    if isinstance(attribute, str):
-                        reading.card_attribute(listing.features, attribute)
-        for picture in as_list(dig(card, "pictures", "pictures")):
-            if isinstance(dig(picture, "id"), str) and picture["id"]:
-                listing.photos.append(reading.photo_url(picture["id"]))
+            reader = _CARD_COMPONENTS.get(kind) if isinstance(kind, str) else None
+            if reader:
+                reader(listing, dig(comp, kind))
+        listing.photos = _photos(as_list(dig(card, "pictures", "pictures")))
         return listing
 
     def parse_detail(self, body: bytes, page_url: str) -> Listing:
@@ -105,30 +88,88 @@ class StateParser:
         listing.price = _price(dig(components, "price", "price", "value"), dig(components, "price", "price", "currency_id"))
         content = dig(components, "description", "content")
         listing.description = reading.lines(content if isinstance(content, str) else "")
-        specs = []
-        for comp in as_list(dig(components, "highlighted_specs_attrs", "components")):
-            if dig(comp, "type") != "technical_specifications":
-                continue
-            for group in as_list(dig(comp, "specs")):
-                for attribute in as_list(dig(group, "attributes")):
-                    label, value = dig(attribute, "id"), dig(attribute, "text")
-                    if isinstance(label, str) and isinstance(value, str):
-                        specs.append((label, value))
-        reading.apply_specs(listing, specs)
-        for row in as_list(dig(components, "location_and_points", "content_rows")):
-            text = dig(row, "title", "text")
-            if dig(row, "icon", "id") == "LOCATION_RE" and isinstance(text, str):
-                listing.location = reading.detail_location(text)
-        point = dig(components, "location_and_points", "map_info", "location")
-        try:
-            listing.location.lat = float(dig(point, "latitude"))
-            listing.location.lon = float(dig(point, "longitude"))
-        except (TypeError, ValueError):
-            listing.location.lat = listing.location.lon = None
+        reading.apply_specs(listing, _specs(components))
+        _read_detail_location(listing, dig(components, "location_and_points"))
         seller = dig(components, "seller_profile", "seller_name", "title", "text")
         listing.seller = reading.clean(_PLACEHOLDER_RE.sub("", seller)) if isinstance(seller, str) else ""
         gallery = dig(components, "gallery_mosaic")
-        for picture in [dig(gallery, "primary"), *as_list(dig(gallery, "secondary"))]:
-            if isinstance(dig(picture, "id"), str) and picture["id"]:
-                listing.photos.append(reading.photo_url(picture["id"]))
+        listing.photos = _photos([dig(gallery, "primary"), *as_list(dig(gallery, "secondary"))])
         return listing
+
+
+def _photos(pictures: list[Any]) -> list[str]:
+    ids = (dig(picture, "id") for picture in pictures)
+    return [reading.photo_url(photo_id) for photo_id in ids if isinstance(photo_id, str) and photo_id]
+
+
+def _text(data: object) -> str | None:
+    text = dig(data, "text")
+    return text if isinstance(text, str) else None
+
+
+def _read_headline(listing: Listing, data: object) -> None:
+    if (text := _text(data)) is not None:
+        listing.property_type, listing.operation = reading.headline(text)
+
+
+def _read_title(listing: Listing, data: object) -> None:
+    if (text := _text(data)) is not None:
+        listing.title = reading.clean(text)
+
+
+def _read_location(listing: Listing, data: object) -> None:
+    if (text := _text(data)) is not None:
+        listing.location = reading.card_location(text)
+
+
+def _read_pill(listing: Listing, data: object) -> None:
+    if (text := _text(data)) is not None:
+        listing.development = listing.development or reading.clean(text).lower() == "emprendimiento"
+
+
+def _read_price(listing: Listing, data: object) -> None:
+    current = dig(data, "current_price")
+    listing.price = _price(dig(current, "value"), dig(current, "currency")) or listing.price
+
+
+def _read_attributes(listing: Listing, data: object) -> None:
+    for attribute in as_list(dig(data, "texts")):
+        if isinstance(attribute, str):
+            reading.card_attribute(listing.features, attribute)
+
+
+_CARD_COMPONENTS = {
+    "headline": _read_headline,
+    "title": _read_title,
+    "location": _read_location,
+    "pill": _read_pill,
+    "price": _read_price,
+    "attributes_list": _read_attributes,
+}
+
+
+def _specs(components: JsonObject) -> list[tuple[str, str]]:
+    """La tabla de características de la ficha, como pares (nombre, valor)."""
+    specs = []
+    for comp in as_list(dig(components, "highlighted_specs_attrs", "components")):
+        if dig(comp, "type") != "technical_specifications":
+            continue
+        for group in as_list(dig(comp, "specs")):
+            for attribute in as_list(dig(group, "attributes")):
+                label, value = dig(attribute, "id"), dig(attribute, "text")
+                if isinstance(label, str) and isinstance(value, str):
+                    specs.append((label, value))
+    return specs
+
+
+def _read_detail_location(listing: Listing, data: object) -> None:
+    for row in as_list(dig(data, "content_rows")):
+        text = dig(row, "title", "text")
+        if dig(row, "icon", "id") == "LOCATION_RE" and isinstance(text, str):
+            listing.location = reading.detail_location(text)
+    point = dig(data, "map_info", "location")
+    try:
+        listing.location.lat = float(dig(point, "latitude"))
+        listing.location.lon = float(dig(point, "longitude"))
+    except (TypeError, ValueError):
+        listing.location.lat = listing.location.lon = None
