@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from typing import TYPE_CHECKING
 
 from mlscraper.inmuebles import reading
 from mlscraper.inmuebles.model import (
@@ -15,16 +16,19 @@ from mlscraper.inmuebles.model import (
     pages_for,
 )
 from mlscraper.inmuebles.urls import canonical_url, listing_id
-from mlscraper.shared.embedded import as_list, dig, initial_state
+from mlscraper.shared.embedded import as_dict, as_list, dig, initial_state
+
+if TYPE_CHECKING:
+    from mlscraper.shared.typing import JsonObject
 
 _PLACEHOLDER_RE = re.compile(r"\{[a-z_]+\}")
 
 
-def _int(value) -> int:
+def _int(value: object) -> int:
     return value if isinstance(value, int) and not isinstance(value, bool) else 0
 
 
-def _price(value, currency):
+def _price(value: object, currency: object) -> Price | None:
     if isinstance(value, (int, float)) and not isinstance(value, bool) and value:
         return Price(amount=value, currency=currency if isinstance(currency, str) else "")
     return None
@@ -40,7 +44,7 @@ class StateParser:
         if state is None or not isinstance(state.get("results"), list):
             raise NoDataError("la página no trae el estado del listado")
         page = Page(parser=self.name)
-        seen = set()
+        seen: set[str] = set()
         for result in state["results"]:
             card = dig(result, "polycard")
             url = canonical_url(dig(card, "metadata", "url") or "")
@@ -48,8 +52,8 @@ class StateParser:
             if not lid or lid in seen:
                 continue
             seen.add(lid)
-            page.listings.append(self._card(card, lid, url))
-        pagination = state.get("pagination") if isinstance(state.get("pagination"), dict) else {}
+            page.listings.append(self._card(as_dict(card), lid, url))
+        pagination = as_dict(state.get("pagination"))
         total = max(_int(pagination.get("results_limit")), len(page.listings))
         page.paging = Paging(
             total=total,
@@ -58,7 +62,7 @@ class StateParser:
         )
         return page
 
-    def _card(self, card: dict, lid: str, url: str) -> Listing:
+    def _card(self, card: JsonObject, lid: str, url: str) -> Listing:
         listing = Listing(id=lid, url=url, parser=self.name)
         for comp in as_list(card.get("components")):
             kind = dig(comp, "type")

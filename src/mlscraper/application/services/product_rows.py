@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from mlscraper.application.services.price_conversion import PriceConversionService
@@ -28,7 +28,7 @@ COLUMNS = (
 )
 
 
-def product_row(product: Product, conversion: PriceConversionService | None = None) -> dict:
+def product_row(product: Product, conversion: PriceConversionService | None = None) -> dict[str, Any]:
     """One row per product, always with the same columns. With `conversion`,
     the price also goes in pesos and in dollars."""
     ars, usd = conversion.both(product.price) if conversion else (None, None)
@@ -52,5 +52,5 @@ def product_row(product: Product, conversion: PriceConversionService | None = No
     }
 
 
-def product_rows(products: list[Product], conversion: PriceConversionService | None = None) -> list[dict]:
+def product_rows(products: list[Product], conversion: PriceConversionService | None = None) -> list[dict[str, Any]]:
     return [product_row(product, conversion) for product in products]

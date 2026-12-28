@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import sys
 from typing import TYPE_CHECKING
 
@@ -24,7 +25,7 @@ def add_pace_arguments(parser: argparse.ArgumentParser) -> None:
     pace.add_argument("--no-warm-up", action="store_true", help="no visitar la portada antes del primer pedido")
 
 
-def pace_of(args) -> Pace:
+def pace_of(args: argparse.Namespace) -> Pace:
     """El perfil elegido, con los valores sueltos que se hayan pasado."""
     changes = {
         name: value

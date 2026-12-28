@@ -25,9 +25,9 @@ class Record:
     """to_dict() con el formato de los archivos de spec/: sin campos vacíos,
     salvo los que la clase nombra en `_always`."""
 
-    _always: tuple = ()
+    _always: tuple[str, ...] = ()
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         out = {}
         for f in fields(self):  # type: ignore[arg-type]
             value = compact(getattr(self, f.name))

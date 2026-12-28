@@ -54,7 +54,7 @@ class DetailChain:
         return out
 
 
-def _missing(value) -> bool:
+def _missing(value: object) -> bool:
     return value is None or value in ("", [], {})
 
 

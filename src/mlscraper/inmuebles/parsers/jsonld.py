@@ -23,7 +23,7 @@ _TOTAL_RE = re.compile(r"(\d[\d.]*) resultados")
 _OFFSET_RE = re.compile(r"_Desde_(\d+)")
 
 
-def _price(offers):
+def _price(offers: object) -> Price | None:
     value = dig(offers, "price")
     if isinstance(value, (int, float)) and not isinstance(value, bool) and value:
         currency = dig(offers, "priceCurrency")
@@ -31,7 +31,7 @@ def _price(offers):
     return None
 
 
-def _str(value) -> str:
+def _str(value: object) -> str:
     return value if isinstance(value, str) else ""
 
 
@@ -40,7 +40,7 @@ class JsonLdParser:
 
     def parse_listing_page(self, body: bytes, page_url: str) -> Page:
         page = Page(parser=self.name)
-        seen = set()
+        seen: set[str] = set()
         for doc in ld_documents(body):
             for item in as_list(doc.get("@graph")):
                 offers = dig(item, "offers")

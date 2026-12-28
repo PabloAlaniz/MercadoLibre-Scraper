@@ -18,8 +18,8 @@ class DolarApiExchangeRate:
         try:
             response = requests.get(self.URL, timeout=10)
             response.raise_for_status()
-            data = response.json()
-            return data["venta"]
+            rate: float | None = response.json()["venta"]
         except requests.RequestException:
             logger.exception("Error al obtener la tasa de cambio USD")
             return None
+        return rate

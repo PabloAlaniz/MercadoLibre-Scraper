@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from typing import Any
 
 from mlscraper.shared.records import Paging, Price, Record
 
@@ -50,15 +51,15 @@ class Product(Record):
     brand: str = ""
     model: str = ""
     description: str = ""
-    photos: list = field(default_factory=list)
-    attributes: dict = field(default_factory=dict)
-    categories: list = field(default_factory=list)
+    photos: list[str] = field(default_factory=list)
+    attributes: dict[str, str] = field(default_factory=dict)
+    categories: list[str] = field(default_factory=list)
     rating: float | None = None
     reviews: int | None = None
     parser: str = ""
     fallback: bool = False
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         out = super().to_dict()
         for flag in ("official_store", "free_shipping", "sponsored", "fallback"):
             if not out.get(flag):
@@ -72,12 +73,12 @@ class Page(Record):
 
     _always = ("products", "paging")
 
-    products: list = field(default_factory=list)
+    products: list[Product] = field(default_factory=list)
     paging: Paging = field(default_factory=Paging)
     parser: str = ""
     fallback: bool = False
 
-    def to_dict(self) -> dict:
+    def to_dict(self) -> dict[str, Any]:
         out = super().to_dict()
         if not self.fallback:
             out.pop("fallback", None)

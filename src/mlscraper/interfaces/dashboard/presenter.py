@@ -2,7 +2,15 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING, Any
+
 from mlscraper.application.services.product_rows import product_rows
+
+if TYPE_CHECKING:
+    from mlscraper.application.services.price_conversion import PriceConversionService
+    from mlscraper.productos import Product
+
+Row = dict[str, Any]
 
 _COLUMNS = [
     ("title", "Título", "text"),
@@ -22,10 +30,10 @@ _COLUMNS = [
 class DashPresenter:
     """No calcula nada: pide las filas al servicio y decide qué columnas mostrar."""
 
-    def __init__(self, price_conversion) -> None:
+    def __init__(self, price_conversion: PriceConversionService) -> None:
         self.price_conversion = price_conversion
 
-    def table(self, products: list) -> tuple[list[dict], list[dict]]:
+    def table(self, products: list[Product]) -> tuple[list[Row], list[Row]]:
         """(filas, columnas) para un DataTable. Solo van las columnas con algún dato."""
         rows = product_rows(products, self.price_conversion)
         for row in rows:
@@ -40,5 +48,5 @@ class DashPresenter:
         return rows, columns
 
     @staticmethod
-    def has_vehicles(rows: list[dict]) -> bool:
+    def has_vehicles(rows: list[Row]) -> bool:
         return any(row.get("year") is not None and row.get("km") is not None for row in rows)

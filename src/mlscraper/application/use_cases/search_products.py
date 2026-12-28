@@ -40,7 +40,7 @@ class SearchProductsUseCase:
         self.page_cap = page_cap
 
     def execute(self, query: Query, max_pages: int = 1, max_items: int = 0) -> ProductSearchResult:
-        def read(body: bytes, url: str):
+        def read(body: bytes, url: str) -> tuple[list[Product], int]:
             page = self.reader.parse_listing_page(body, url)
             return page.products, page.paging.pages
 

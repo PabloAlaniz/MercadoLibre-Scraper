@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Generic, Protocol, TypeVar
 
 from mlscraper.shared.errors import BlockedError
 
@@ -12,17 +12,26 @@ if TYPE_CHECKING:
 
     from mlscraper.domain.ports import PageFetcherPort
 
+
+class Identified(Protocol):
+    """Something a search returns: it is told apart by its id."""
+
+    id: str
+
+
+T = TypeVar("T", bound=Identified)
+
 STOPPED_BLOCKED = "blocked"
 STOPPED_PAGE_CAP = "page_cap"
 
 
 @dataclass
-class Walk:
+class Walk(Generic[T]):
     """What a walk read. `complete` is False when it stopped before the pages
     that were asked for: `stopped` says why ("blocked": the site blocked and
     the retries ran out; "page_cap": the per-run page cap)."""
 
-    items: list = field(default_factory=list)
+    items: list[T] = field(default_factory=list)
     pages: int = 0
     complete: bool = True
     stopped: str = ""
@@ -31,11 +40,11 @@ class Walk:
 def walk_pages(
     fetcher: PageFetcherPort,
     url_for: Callable[[int], str],
-    read: Callable[[bytes, str], tuple[list, int]],
+    read: Callable[[bytes, str], tuple[list[T], int]],
     max_pages: int = 1,
     page_cap: int = 0,
     max_items: int = 0,
-) -> Walk:
+) -> Walk[T]:
     """Read pages 1..max_pages. `url_for(n)` gives the URL of page n and
     `read(body, url)` its items and how many pages the search has. Items are
     told apart by their `id`. `page_cap` limits the pages of one run whatever
@@ -44,8 +53,8 @@ def walk_pages(
     if max_pages < 1:
         raise ValueError("max_pages empieza en 1")
     limit = min(max_pages, page_cap) if page_cap else max_pages
-    walk = Walk()
-    seen: set[Any] = set()
+    walk: Walk[T] = Walk()
+    seen: set[str] = set()
     page_number = 1
     while True:
         url = url_for(page_number)
