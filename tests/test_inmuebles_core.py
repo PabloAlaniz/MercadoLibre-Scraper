@@ -1,22 +1,31 @@
 """Reglas de lectura, cadenas y casos de uso de inmuebles (sin red)."""
 import pytest
 
+from application.services.paced_fetcher import PacedFetcher
 from application.use_cases.get_property_detail import GetPropertyDetailUseCase
-from application.use_cases.search_properties import SearchPropertiesUseCase
+from application.use_cases.search_properties import (
+    STOPPED_BLOCKED,
+    STOPPED_PAGE_CAP,
+    SearchPropertiesUseCase,
+    SearchResult,
+)
 from inmuebles import (
     BlockedError,
     DetailChain,
     Features,
+    InvalidPaceError,
     Listing,
     ListingChain,
     Location,
     NoDataError,
     NotListingError,
+    Pace,
     Page,
     Paging,
     Price,
     Query,
     canonical_url,
+    pace_profile,
     reading,
 )
 
@@ -156,17 +165,123 @@ class FakeReader:
         return Listing(id="MLA2293165695", url=body.decode())
 
 
+QUERY = Query(operation="alquiler", location="capital-federal/palermo")
+
+
 def test_search_properties_walks_pages():
-    fetcher, pauses = FakeFetcher(), []
-    use_case = SearchPropertiesUseCase(fetcher, FakeReader(), pause=lambda: pauses.append(1))
-    query = Query(operation="alquiler", location="capital-federal/palermo")
-    assert [l.id for l in use_case.execute(query, max_pages=2)] == ["MLA1000001", "MLA1000002", "MLA1000003"]
-    assert len(fetcher.urls) == 2 and "_Desde_49" in fetcher.urls[1] and len(pauses) == 1
-    # No pide más páginas que las que tiene la búsqueda, ni espera después de la última.
-    fetcher.urls.clear(), pauses.clear()
-    assert len(use_case.execute(query, max_pages=10)) == 4 and len(fetcher.urls) == 3 and len(pauses) == 2
+    fetcher = FakeFetcher()
+    use_case = SearchPropertiesUseCase(fetcher, FakeReader())
+    result = use_case.execute(QUERY, max_pages=2)
+    assert [item.id for item in result.listings] == ["MLA1000001", "MLA1000002", "MLA1000003"]
+    assert (result.pages, result.complete, result.stopped) == (2, True, "")
+    assert len(fetcher.urls) == 2 and "_Desde_49" in fetcher.urls[1]
+    # No pide más páginas que las que tiene la búsqueda.
+    fetcher.urls.clear()
+    result = use_case.execute(QUERY, max_pages=10)
+    assert len(result.listings) == 4 and len(fetcher.urls) == 3 and result.complete
     with pytest.raises(ValueError):
-        use_case.execute(query, max_pages=0)
+        use_case.execute(QUERY, max_pages=0)
+    with pytest.raises(ValueError):
+        SearchPropertiesUseCase(fetcher, FakeReader(), page_cap=-1)
+
+
+def test_search_properties_page_cap():
+    """El tope por corrida corta antes de lo pedido y lo dice."""
+    fetcher = FakeFetcher()
+    result = SearchPropertiesUseCase(fetcher, FakeReader(), page_cap=2).execute(QUERY, max_pages=3)
+    assert (len(fetcher.urls), result.pages, result.complete, result.stopped) == (2, 2, False, STOPPED_PAGE_CAP)
+    # Si se pidió menos que el tope, no hay nada que avisar.
+    result = SearchPropertiesUseCase(FakeFetcher(), FakeReader(), page_cap=2).execute(QUERY, max_pages=1)
+    assert (result.pages, result.complete, result.stopped) == (1, True, "")
+
+
+class BlockingFetcher:
+    """Responde, salvo los pedidos cuyo número (desde 1) está en `blocked`."""
+
+    def __init__(self, blocked=()):
+        self.blocked, self.urls = set(blocked), []
+
+    def fetch(self, url):
+        self.urls.append(url)
+        if len(self.urls) in self.blocked:
+            raise BlockedError("verificación")
+        return url.encode()
+
+
+def test_search_properties_keeps_what_it_read_when_blocked():
+    fetcher = BlockingFetcher(blocked={2})
+    result = SearchPropertiesUseCase(fetcher, FakeReader()).execute(QUERY, max_pages=3)
+    assert [item.id for item in result.listings] == ["MLA1000001", "MLA1000002"]
+    assert (result.pages, result.complete, result.stopped) == (1, False, STOPPED_BLOCKED)
+
+
+PACE = Pace(min_delay=4, max_delay=9, rest_every=3, rest_min=30, rest_max=60,
+            max_retries=2, block_wait=300, block_backoff=3, max_block_wait=3600, slowdown=2)
+
+
+def paced(fetcher, pace=PACE, **kwargs):
+    waits, notes = [], []
+    return PacedFetcher(fetcher, pace, sleep=waits.append, rnd=lambda: 0.0, notify=notes.append, **kwargs), waits, notes
+
+
+def test_paced_fetcher_waits_between_requests():
+    inner = BlockingFetcher()
+    fetcher, waits, notes = paced(inner)
+    for n in range(5):
+        assert fetcher.fetch(f"u{n}") == f"u{n}".encode()
+    # Antes del primero no espera; cada 3 pedidos, un descanso.
+    assert waits == [4, 4, 30, 4] and notes == [] and fetcher.requests == 5 and not fetcher.blocked
+
+
+def test_paced_fetcher_retries_when_blocked():
+    inner = BlockingFetcher(blocked={2, 3})
+    fetcher, waits, notes = paced(inner)
+    assert fetcher.fetch("a") == b"a"
+    assert fetcher.fetch("b") == b"b"
+    # Pausa normal, y dos esperas crecientes antes de volver a pedir la misma página.
+    assert waits == [4, 300, 900] and inner.urls == ["a", "b", "b", "b"]
+    assert len(notes) == 2 and "1 de 2" in notes[0] and "300 s" in notes[0]
+    # Después de un bloqueo, el resto de la corrida va al doble.
+    assert fetcher.fetch("c") == b"c" and waits[-1] == 8 and fetcher.blocked
+
+
+def test_paced_fetcher_gives_up():
+    inner = BlockingFetcher(blocked={1, 2, 3, 4})
+    fetcher, waits, _ = paced(inner)
+    with pytest.raises(BlockedError):
+        fetcher.fetch("a")
+    assert waits == [300, 900] and len(inner.urls) == 3
+    # Sin reintentos (perfil off) no espera nunca.
+    fetcher, waits, _ = paced(BlockingFetcher(blocked={2}), pace=pace_profile("off"))
+    assert fetcher.fetch("a") == b"a"
+    with pytest.raises(BlockedError):
+        fetcher.fetch("b")
+    assert waits == []
+
+
+def test_paced_fetcher_warm_up():
+    inner = BlockingFetcher()
+    fetcher, waits, _ = paced(inner, warm_up_url="home")
+    assert fetcher.fetch("a") == b"a" and fetcher.fetch("b") == b"b"
+    # La portada se visita una sola vez y cuenta como un pedido más.
+    assert inner.urls == ["home", "a", "b"] and waits == [4, 4]
+
+
+def test_paced_search_end_to_end():
+    """El caso de uso con el envoltorio: un bloqueo se supera y la búsqueda termina completa."""
+    fetcher, waits, notes = paced(BlockingFetcher(blocked={2}))
+    result = SearchPropertiesUseCase(fetcher, FakeReader()).execute(QUERY, max_pages=3)
+    assert (result.pages, result.complete, len(result.listings)) == (3, True, 4)
+    # Van tres pedidos (uno bloqueado): toca descanso, y al doble por el bloqueo.
+    assert waits == [4, 300, 60] and len(notes) == 1
+
+
+def test_pace_profiles_and_changes():
+    assert pace_profile("normal").min_delay == 4 and pace_profile("off") == Pace()
+    assert pace_profile("normal", min_delay=1, max_delay=2).delay(1, False, 0.5) == 1.5
+    for bad in [lambda: pace_profile("turbo"), lambda: pace_profile("normal", max_delay=1), lambda: PacedFetcher(None, Pace(max_retries=1))]:
+        with pytest.raises(InvalidPaceError):
+            bad()
 
 
 def test_get_property_detail_accepts_id_or_url():
@@ -204,9 +319,13 @@ def test_requests_page_fetcher():
     from infrastructure.adapters.requests_page_fetcher import RequestsPageFetcher
 
     session = FakeSession()
-    assert RequestsPageFetcher(session=session, timeout=5).fetch("https://inmuebles.mercadolibre.com.ar/alquiler/") == b"<html>"
+    fetcher = RequestsPageFetcher(session=session, timeout=5)
+    assert fetcher.fetch("https://inmuebles.mercadolibre.com.ar/alquiler/") == b"<html>"
     url, headers, timeout = session.calls[0]
-    assert url.endswith("/alquiler/") and timeout == 5 and "User-Agent" in headers
+    assert url.endswith("/alquiler/") and timeout == 5 and "User-Agent" in headers and "Referer" not in headers
+    # El pedido siguiente lleva la página anterior como Referer, en la misma sesión.
+    fetcher.fetch("https://inmuebles.mercadolibre.com.ar/alquiler/_Desde_49_NoIndex_True")
+    assert session.calls[1][1]["Referer"] == "https://inmuebles.mercadolibre.com.ar/alquiler/"
     with pytest.raises(RuntimeError):
         RequestsPageFetcher(session=FakeSession(status=403)).fetch("https://inmuebles.mercadolibre.com.ar/alquiler/")
     # Una redirección a la página de verificación es un bloqueo, no una página sin datos.
@@ -221,20 +340,31 @@ def test_cli_and_composition_root(monkeypatch, capsys):
 
     services = properties_container.create_property_services()
     assert services.search_properties.reader is services.get_property_detail.reader
+    # Por defecto: perfil normal, con la portada como primera visita y el mismo fetcher para todo.
+    fetcher = services.search_properties.fetcher
+    assert fetcher is services.get_property_detail.fetcher and fetcher.pace == pace_profile("normal")
+    cautious = properties_container.create_property_services(pace=pace_profile("cauto"), warm_up=False)
+    assert cautious.search_properties.page_cap == 20
 
     seen = {}
 
     class Search:
+        stopped = ""
+
         def execute(self, query, max_pages=1):
             seen["query"], seen["pages"] = query, max_pages
-            return [Listing(id="MLA1000001", title="Depto")]
+            return SearchResult(listings=[Listing(id="MLA1000001", title="Depto")], pages=1,
+                                complete=not self.stopped, stopped=self.stopped)
 
     class Detail:
         def execute(self, id_or_url):
             raise NotListingError("no es un aviso")
 
-    monkeypatch.setattr(cli_inmuebles, "create_property_services",
-                        lambda: properties_container.PropertyServices(Search(), Detail()))
+    def fake_services(pace=None, notify=None, warm_up=True):
+        seen["pace"], seen["warm_up"] = pace, warm_up
+        return properties_container.PropertyServices(Search(), Detail())
+
+    monkeypatch.setattr(cli_inmuebles, "create_property_services", fake_services)
     args = ["--operation", "venta", "--rooms", "3+", "--bedrooms", "2", "--price-max", "90000", "--pages", "2"]
     assert cli_inmuebles.main(args) == 0
     assert capsys.readouterr().out.strip() == '{"id": "MLA1000001", "title": "Depto", "development": false}'
@@ -242,3 +372,18 @@ def test_cli_and_composition_root(monkeypatch, capsys):
     assert (query.rooms.min, query.bedrooms.exact, query.price.max, seen["pages"]) == (3, 2, 90000, 2)
     assert cli_inmuebles.main(["--detail", "x"]) == 1
     assert "no es un aviso" in capsys.readouterr().err
+    # El ritmo: perfil por defecto, y un perfil con valores pisados.
+    assert seen["pace"] == pace_profile("normal") and seen["warm_up"] is True
+    assert cli_inmuebles.main(["--pace", "cauto", "--min-delay", "10", "--max-retries", "1", "--no-warm-up"]) == 0
+    assert (seen["pace"].min_delay, seen["pace"].max_delay, seen["pace"].max_retries, seen["warm_up"]) == (10, 20, 1, False)
+    capsys.readouterr()
+    assert cli_inmuebles.main(["--pace", "turbo"]) == 1 and "turbo" in capsys.readouterr().err
+    # Bloqueada: imprime lo que leyó, avisa y sale con 3.
+    Search.stopped = STOPPED_BLOCKED
+    assert cli_inmuebles.main([]) == 3
+    captured = capsys.readouterr()
+    assert "MLA1000001" in captured.out and "incompleta" in captured.err
+    Search.stopped = STOPPED_PAGE_CAP
+    assert cli_inmuebles.main([]) == 0 and "corta en 1" in capsys.readouterr().err
+    monkeypatch.setattr(Detail, "execute", lambda self, id_or_url: (_ for _ in ()).throw(BlockedError("verificación")))
+    assert cli_inmuebles.main(["--detail", "MLA2293165695"]) == 3

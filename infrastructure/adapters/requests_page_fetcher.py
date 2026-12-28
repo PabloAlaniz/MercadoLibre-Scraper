@@ -13,18 +13,26 @@ DEFAULT_HEADERS = {
 
 
 class RequestsPageFetcher:
-    """Implements PageFetcherPort. One session, a timeout and no retries: the
-    caller decides how often to ask. A redirect to one of the site's
-    verification pages (login or captcha) raises BlockedError."""
+    """Implements PageFetcherPort. Browses like a person would: one session
+    that keeps the site's cookies, and each request carries the previous page
+    as Referer. A timeout, no waiting and no retries: the caller decides how
+    often to ask. A redirect to one of the site's verification pages (login
+    or captcha) raises BlockedError."""
 
     def __init__(self, session: requests.Session | None = None, timeout: float = 30.0, headers: dict | None = None):
         self._session = session or requests.Session()
         self._timeout = timeout
         self._headers = dict(DEFAULT_HEADERS if headers is None else headers)
+        self._last_url = ""
 
     def fetch(self, url: str) -> bytes:
-        response = self._session.get(url, headers=self._headers, timeout=self._timeout)
+        headers = dict(self._headers)
+        if self._last_url:
+            headers["Referer"] = self._last_url
+        response = self._session.get(url, headers=headers, timeout=self._timeout)
         response.raise_for_status()
-        if is_verification_url(getattr(response, "url", "") or ""):
+        final_url = getattr(response, "url", "") or url
+        if is_verification_url(final_url):
             raise BlockedError(f"el sitio pidió una verificación en vez de responder {url}")
+        self._last_url = final_url
         return response.content

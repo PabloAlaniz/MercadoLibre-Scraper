@@ -7,17 +7,22 @@ from pathlib import Path
 import pytest
 
 from inmuebles import (
+    DEFAULT_PACE,
     MAX_PAGES,
     PAGE_SIZE,
+    InvalidPaceError,
     InvalidQueryError,
     NoDataError,
     NotListingError,
+    Pace,
     Query,
     detail_url,
     is_site_url,
     is_verification_url,
     listing_id,
     locations,
+    pace_profile,
+    pace_profiles,
     search_operation,
     search_page_url,
     search_url,
@@ -28,6 +33,7 @@ from inmuebles.parsers import HtmlParser, JsonLdParser, StateParser, default_rea
 SPEC = Path(__file__).resolve().parent.parent / "spec" / "inmuebles"
 FIXTURES = json.loads((SPEC / "fixtures.json").read_text(encoding="utf-8"))["fixtures"]
 URLS = json.loads((SPEC / "urls.json").read_text(encoding="utf-8"))
+PACE = json.loads((SPEC / "pace.json").read_text(encoding="utf-8"))
 
 LISTING_PARSERS = {"state": StateParser(), "jsonld": JsonLdParser(), "html": HtmlParser()}
 DETAIL_PARSERS = {"state": StateParser(), "jsonld": JsonLdParser(), "html": HtmlParser()}
@@ -253,3 +259,27 @@ def test_search_url_with_sort(case):
 def test_invalid_search_sort(case):
     with pytest.raises(InvalidQueryError):
         search_url_with_sort(case["url"], case["sort"])
+
+
+def test_pace_profiles():
+    assert sorted(pace_profiles()) == sorted(PACE["profiles"]) and PACE["default_profile"] == DEFAULT_PACE
+    for name, fields in PACE["profiles"].items():
+        assert pace_profile(name) == Pace(**fields)
+    assert Pace() == pace_profile("off")
+
+
+@pytest.mark.parametrize("case", PACE["delay"], ids=lambda c: f'{c["profile"]}-{c["done"]}-{c["blocked"]}-{c["rnd"]}')
+def test_pace_delay(case):
+    assert pace_profile(case["profile"]).delay(case["done"], case["blocked"], case["rnd"]) == pytest.approx(case["want"])
+
+
+@pytest.mark.parametrize("case", PACE["block_wait"], ids=lambda c: f'{c["profile"]}-{c["attempt"]}')
+def test_pace_block_wait(case):
+    wait = pace_profile(case["profile"]).block_wait_for(case["attempt"])
+    assert wait is None if case["want"] is None else wait == pytest.approx(case["want"])
+
+
+@pytest.mark.parametrize("case", PACE["invalid"], ids=lambda c: c["reason"])
+def test_invalid_pace(case):
+    with pytest.raises(InvalidPaceError):
+        Pace(**{**PACE["profiles"]["normal"], **case["change"]}).validate()

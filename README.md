@@ -227,7 +227,18 @@ python cli_inmuebles.py --operation alquiler --type departamentos \
 
 # La ficha de un aviso, por id o por URL
 python cli_inmuebles.py --detail MLA2293165695
+
+# Más despacio, y con otra espera si el sitio bloquea
+python cli_inmuebles.py --operation venta --location cordoba --pages 5 \
+    --pace cauto --block-wait 600 --max-retries 2
 ```
+
+La CLI espera entre pedidos como lo haría una persona (`--pace off | rapido |
+normal | cauto`; por defecto `normal`: 4 a 9 segundos, con un descanso cada 10
+páginas). Si MercadoLibre bloquea, espera 5, 15 y 45 minutos y reintenta la
+misma página; si sigue bloqueada, imprime lo que leyó y sale con código 3.
+`--min-delay`, `--max-delay`, `--max-retries` y `--block-wait` cambian valores
+sueltos del perfil.
 
 Desde código:
 
@@ -238,8 +249,11 @@ from properties_container import create_property_services
 services = create_property_services()
 query = Query(operation="venta", property_type="departamentos",
               location="capital-federal/palermo", rooms=Count(min=3))
-for listing in services.search_properties.execute(query, max_pages=1):
+result = services.search_properties.execute(query, max_pages=1)
+for listing in result.listings:
     print(listing.id, listing.title, listing.price)
+if not result.complete:
+    print("quedó incompleta:", result.stopped)  # "blocked" o "page_cap"
 ```
 
 Para leer páginas que ya bajaste, sin red:

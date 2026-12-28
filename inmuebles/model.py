@@ -37,6 +37,10 @@ class NotListingError(InmueblesError, ValueError):
     """El id o la URL no es de un aviso."""
 
 
+class InvalidPaceError(InmueblesError, ValueError):
+    """La política de ritmo no tiene sentido."""
+
+
 class BlockedError(InmueblesError):
     """El sitio no respondió el pedido: lo mandó a una página de verificación
     (inicio de sesión o captcha). El núcleo no baja páginas; lo lanza quien las baja (ver is_verification_url)."""

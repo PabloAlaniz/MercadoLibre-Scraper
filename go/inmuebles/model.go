@@ -47,6 +47,8 @@ var (
 	ErrInvalidQuery = errors.New("mercadolibre: búsqueda inválida")
 	// ErrNotListing indica un id o una URL que no es de un aviso.
 	ErrNotListing = errors.New("mercadolibre: no es un aviso")
+	// ErrInvalidPace indica una política de ritmo que no tiene sentido.
+	ErrInvalidPace = errors.New("mercadolibre: ritmo inválido")
 	// ErrBlocked indica que el sitio no respondió el pedido: lo mandó a una
 	// página de verificación (inicio de sesión o captcha). El paquete no baja
 	// páginas; es para quien las baja (ver IsVerificationURL).
