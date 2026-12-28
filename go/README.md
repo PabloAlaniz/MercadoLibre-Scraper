@@ -1,0 +1,74 @@
+# mercadolibre-scraper/go
+
+El núcleo de inmuebles de MercadoLibre Argentina, en Go. Hace lo mismo que la
+implementación Python de este repo y se prueba contra los mismos archivos
+(`spec/inmuebles`). La especificación está en
+[docs/especificacion-inmuebles.md](../docs/especificacion-inmuebles.md).
+
+No usa la red: recibe los bytes de una página y devuelve datos. Bajar la
+página, esperar entre pedidos y detectar bloqueos queda en tu código.
+
+```bash
+go get github.com/pabloalaniz/mercadolibre-scraper/go
+```
+
+```go
+import (
+	"github.com/pabloalaniz/mercadolibre-scraper/go/inmuebles"
+	"github.com/pabloalaniz/mercadolibre-scraper/go/inmuebles/parsers"
+)
+
+// 1. Armar la URL de una búsqueda.
+u, err := inmuebles.SearchURL(inmuebles.Query{
+	Operation:    inmuebles.OperationRent,
+	PropertyType: "departamentos",
+	Location:     "capital-federal/palermo",
+	Rooms:        &inmuebles.Count{Exact: 2},
+	Sort:         inmuebles.SortPriceAsc,
+}, 1)
+
+// 2. Bajar la página con tu propio cliente HTTP (body es []byte).
+
+// 3. Leerla.
+reader := parsers.Default()
+page, err := reader.ParseListingPage(body, u)
+for _, l := range page.Listings {
+	fmt.Println(l.ID, l.Title, l.Price)
+}
+
+// 4. Leer una ficha.
+listing, err := reader.ParseDetail(detailBody, page.Listings[0].URL)
+```
+
+## Paquetes
+
+- `inmuebles`: el dominio (`Listing`, `Page`, `Query`…), la gramática de URLs
+  (`SearchURL`, `ListingID`, `DetailURL`), las interfaces de parser y las
+  cadenas con respaldo (`ListingChain`, `DetailChain`). No depende de nada
+  fuera de la biblioteca estándar.
+- `inmuebles/parsers`: los parsers concretos (`State`, `JSONLD`, `HTML`) y
+  `Default()`, que arma la cadena completa.
+
+Cada página se lee por capas: si el JSON embebido (`state`) no está, responde
+el JSON-LD y después el HTML. `Page.Fallback` y `Listing.Fallback` avisan
+cuando no respondió la primera capa.
+
+Para sumar otra manera de leer, implementá `inmuebles.ListingPageParser` o
+`inmuebles.DetailParser` y agregala a tu cadena:
+
+```go
+reader := parsers.Default()
+reader.Listings = append(reader.Listings, miParser{})
+```
+
+## Errores
+
+- `inmuebles.ErrNoData`: la página no tiene datos reconocibles.
+- `inmuebles.ErrInvalidQuery`: el sitio no puede expresar esa búsqueda.
+- `inmuebles.ErrNotListing`: el id no es de un aviso.
+
+## Tests
+
+```bash
+cd go && go test -race ./...
+```
