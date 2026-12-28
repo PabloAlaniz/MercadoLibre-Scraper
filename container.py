@@ -1,9 +1,9 @@
 """Composition root — wires adapters, use cases, and services together."""
 from dataclasses import dataclass
 
-from application.use_cases.search_products import SearchProductsUseCase
-from application.use_cases.get_product_details import GetProductDetailsUseCase
 from application.services.price_conversion import PriceConversionService
+from application.use_cases.get_product_details import GetProductDetailsUseCase
+from application.use_cases.search_products import SearchProductsUseCase
 from presentation.dash_presenter import DashPresenter
 
 
@@ -28,14 +28,13 @@ class Container:
 
     @staticmethod
     def create_for_dashboard(retailer: str = 'mercadolibre') -> ApplicationServices:
-        from flask_socketio import SocketIO
-        from config import SCRAPER_CONFIG, DATA_DIRECTORY, CSV_SEPARATOR
-        from infrastructure.adapters.socketio_notifier import SocketIOProgressNotifier
-        from infrastructure.adapters.dolarapi_client import DolarApiExchangeRate
-        from infrastructure.adapters.csv_exporter import CsvProductExporter
+        from config import CSV_SEPARATOR, DATA_DIRECTORY, SCRAPER_CONFIG
 
         # Import the socketio instance created in dashboard.py
         from dashboard import socketio
+        from infrastructure.adapters.csv_exporter import CsvProductExporter
+        from infrastructure.adapters.dolarapi_client import DolarApiExchangeRate
+        from infrastructure.adapters.socketio_notifier import SocketIOProgressNotifier
 
         notifier = SocketIOProgressNotifier(socketio)
         scraper = Container._create_scraper(retailer, notifier, SCRAPER_CONFIG)
@@ -51,9 +50,9 @@ class Container:
 
     @staticmethod
     def create_for_cli(retailer: str = 'mercadolibre') -> ApplicationServices:
-        from infrastructure.adapters.null_notifier import NullProgressNotifier
-        from infrastructure.adapters.dolarapi_client import DolarApiExchangeRate
         from infrastructure.adapters.csv_exporter import CsvProductExporter
+        from infrastructure.adapters.dolarapi_client import DolarApiExchangeRate
+        from infrastructure.adapters.null_notifier import NullProgressNotifier
 
         notifier = NullProgressNotifier()
         scraper = Container._create_scraper(retailer, notifier)
@@ -69,8 +68,8 @@ class Container:
 
     @staticmethod
     def create_for_api(retailer: str = 'mercadolibre') -> ApplicationServices:
-        from infrastructure.adapters.null_notifier import NullProgressNotifier
         from infrastructure.adapters.dolarapi_client import DolarApiExchangeRate
+        from infrastructure.adapters.null_notifier import NullProgressNotifier
 
         notifier = NullProgressNotifier()
         scraper = Container._create_scraper(retailer, notifier)

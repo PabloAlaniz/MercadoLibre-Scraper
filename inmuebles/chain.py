@@ -18,7 +18,7 @@ class ListingChain:
         for i, parser in enumerate(self.parsers):
             try:
                 page = parser.parse_listing_page(body, page_url)
-            except Exception:  # noqa: BLE001, S112 - un parser roto no frena a los siguientes
+            except Exception:
                 continue
             page.fallback = i > 0
             return page
@@ -37,7 +37,7 @@ class DetailChain:
         for i, parser in enumerate(self.parsers):
             try:
                 listing = parser.parse_detail(body, page_url)
-            except Exception:  # noqa: BLE001, S112
+            except Exception:
                 continue
             if out is None:
                 out = listing

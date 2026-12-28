@@ -62,13 +62,15 @@ def test_listing_chain_falls_back():
 
 
 def test_listing_chain_first_is_not_fallback():
-    page = ListingChain([FakeListingParser("b", one_page("b")), FakeListingParser("a", error=NoDataError())]).parse_listing_page(b"", "")
+    chain = ListingChain([FakeListingParser("b", one_page("b")), FakeListingParser("a", error=NoDataError())])
+    page = chain.parse_listing_page(b"", "")
     assert not page.fallback and "fallback" not in page.to_dict()
 
 
 def test_listing_chain_without_data():
     with pytest.raises(NoDataError):
-        ListingChain([FakeListingParser("a", error=NoDataError()), FakeListingParser("b", error=RuntimeError("roto"))]).parse_listing_page(b"", "")
+        chain = ListingChain([FakeListingParser("a", error=NoDataError()), FakeListingParser("b", error=RuntimeError("roto"))])
+        chain.parse_listing_page(b"", "")
     with pytest.raises(NoDataError):
         ListingChain([]).parse_listing_page(b"", "")
 
@@ -135,7 +137,8 @@ def test_card_attributes_and_specs():
     reading.apply_specs(listing, [("Superficie total", "80 m²"), ("Antigüedad", "A estrenar"), ("Expensas", "150 USD"),
                                   ("Pileta", "Sí"), ("Ascensor", "Sí"), ("Terraza", "No"), ("Disposición", "Frente"),
                                   ("Baños", "Consultar"), ("", "x"), ("Cocheras", "")])
-    assert listing.features.to_dict() == {"total_area_m2": 80, "age_years": 0, "other": {"Disposición": "Frente", "Baños": "Consultar"}}
+    other = {"Disposición": "Frente", "Baños": "Consultar"}
+    assert listing.features.to_dict() == {"total_area_m2": 80, "age_years": 0, "other": other}
     assert listing.expenses == Price(150, "USD") and listing.amenities == ["Ascensor", "Pileta"]
     assert reading.lines("  uno \u00a0 dos \n\n tres\n") == "uno dos\ntres"
 
@@ -159,7 +162,8 @@ class FakeReader:
 
     def parse_listing_page(self, body, page_url):
         n = 1 if "_Desde_" not in page_url else (int(page_url.split("_Desde_")[1].split("_")[0]) - 1) // 48 + 1
-        return Page(listings=[Listing(id=f"MLA100000{n}"), Listing(id=f"MLA100000{n + 1}")], paging=Paging(total=6, pages=3, page=n))
+        listings = [Listing(id=f"MLA100000{n}"), Listing(id=f"MLA100000{n + 1}")]
+        return Page(listings=listings, paging=Paging(total=6, pages=3, page=n))
 
     def parse_detail(self, body, page_url):
         return Listing(id="MLA2293165695", url=body.decode())
@@ -279,7 +283,12 @@ def test_paced_search_end_to_end():
 def test_pace_profiles_and_changes():
     assert pace_profile("normal").min_delay == 4 and pace_profile("off") == Pace()
     assert pace_profile("normal", min_delay=1, max_delay=2).delay(1, False, 0.5) == 1.5
-    for bad in [lambda: pace_profile("turbo"), lambda: pace_profile("normal", max_delay=1), lambda: PacedFetcher(None, Pace(max_retries=1))]:
+    bad_paces = [
+        lambda: pace_profile("turbo"),
+        lambda: pace_profile("normal", max_delay=1),
+        lambda: PacedFetcher(None, Pace(max_retries=1)),
+    ]
+    for bad in bad_paces:
         with pytest.raises(InvalidPaceError):
             bad()
 

@@ -1,9 +1,8 @@
 """DolarAPI adapter for ExchangeRatePort."""
 from __future__ import annotations
 
-from typing import Optional
-
 import requests
+
 from log_config import get_logger
 
 logger = get_logger(__name__)
@@ -14,7 +13,7 @@ class DolarApiExchangeRate:
 
     URL = "https://dolarapi.com/v1/dolares/blue"
 
-    def get_usd_to_ars_rate(self) -> Optional[float]:
+    def get_usd_to_ars_rate(self) -> float | None:
         try:
             response = requests.get(self.URL)
             response.raise_for_status()

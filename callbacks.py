@@ -1,9 +1,12 @@
-from dash.dependencies import Output, Input, State
-from utils import extract_url_from_markdown
-from log_config import get_logger
-import pandas as pd
 import json
+
+import pandas as pd
+from dash.dependencies import Input, Output, State
+
 import ui
+from log_config import get_logger
+from utils import extract_url_from_markdown
+
 logger = get_logger(__name__)
 
 

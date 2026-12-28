@@ -1,6 +1,7 @@
 """Tests for application use cases and services."""
+from unittest.mock import Mock
+
 import pytest
-from unittest.mock import Mock, patch, call
 
 
 class TestSearchProductsUseCase:
@@ -157,7 +158,7 @@ class TestContainerCreation:
     """Tests for Container factory methods."""
 
     def test_create_for_cli(self):
-        from container import Container, ApplicationServices
+        from container import ApplicationServices, Container
 
         services = Container.create_for_cli()
 
@@ -168,7 +169,7 @@ class TestContainerCreation:
         assert services.presenter is not None
 
     def test_create_for_api(self):
-        from container import Container, ApplicationServices
+        from container import ApplicationServices, Container
 
         services = Container.create_for_api()
 

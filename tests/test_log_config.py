@@ -1,7 +1,6 @@
 import importlib.util
-from pathlib import Path
 import logging
-
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 LOG_CONFIG_PATH = ROOT / "log_config.py"

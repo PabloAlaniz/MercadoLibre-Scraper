@@ -1,8 +1,9 @@
 """
 Tests for MercadoLibre scraper functionality.
 """
-import pytest
 from unittest.mock import Mock, patch
+
+import pytest
 from bs4 import BeautifulSoup
 
 from infrastructure.adapters.null_notifier import NullProgressNotifier
@@ -380,8 +381,8 @@ class TestPriceParser:
     """Tests for ML-specific price parser."""
 
     def test_parse_usd_price(self):
-        from scrapers.mercadolibre.price_parser import parse_mercadolibre_price
         from domain.enums import Currency
+        from scrapers.mercadolibre.price_parser import parse_mercadolibre_price
 
         m = parse_mercadolibre_price("U$S 15.000")
         assert m is not None
@@ -389,8 +390,8 @@ class TestPriceParser:
         assert m.currency == Currency.USD
 
     def test_parse_ars_price(self):
-        from scrapers.mercadolibre.price_parser import parse_mercadolibre_price
         from domain.enums import Currency
+        from scrapers.mercadolibre.price_parser import parse_mercadolibre_price
 
         m = parse_mercadolibre_price("$ 150.000")
         assert m is not None

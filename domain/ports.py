@@ -7,7 +7,7 @@ changing their inheritance — duck typing with static checking.
 """
 from __future__ import annotations
 
-from typing import Protocol, Any, Optional
+from typing import Any, Protocol
 
 
 class ScraperPort(Protocol):
@@ -31,7 +31,7 @@ class ScraperPort(Protocol):
 class ExchangeRatePort(Protocol):
     """Interface for fetching currency exchange rates."""
 
-    def get_usd_to_ars_rate(self) -> Optional[float]:
+    def get_usd_to_ars_rate(self) -> float | None:
         """Get the current USD to ARS exchange rate."""
         ...
 

@@ -7,15 +7,14 @@ correctly parses real HTML from the live site.
 
 Run with: pytest tests/ -v -m integration
 """
-import functools
 
 import pytest
 import requests
 from bs4 import BeautifulSoup
 
-from scrapers.mercadolibre.mercadolibre_scraper import MercadoLibreScraper, detect_category
-from scrapers.mercadolibre.enums import ProductCategory
 from infrastructure.adapters.null_notifier import NullProgressNotifier
+from scrapers.mercadolibre.enums import ProductCategory
+from scrapers.mercadolibre.mercadolibre_scraper import MercadoLibreScraper, detect_category
 
 pytestmark = pytest.mark.integration
 
@@ -71,7 +70,7 @@ def scraper():
 @pytest.fixture(scope="module")
 def search_results_soup(ml_is_reachable, scraper):
     """BeautifulSoup of the search results page."""
-    url = f"https://listado.mercadolibre.com.ar/gol-trend"
+    url = "https://listado.mercadolibre.com.ar/gol-trend"
     return scraper.get_page_content(url)
 
 

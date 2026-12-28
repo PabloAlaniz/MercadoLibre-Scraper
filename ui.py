@@ -1,7 +1,6 @@
 import dash_bootstrap_components as dbc
-from dash import html, dash_table
-from dash import dcc
 import plotly.express as px
+from dash import dash_table, dcc, html
 
 
 def _clean_km(km_str):
@@ -10,7 +9,7 @@ def _clean_km(km_str):
 
 
 def load_index_html():
-    with open('templates/main_template.html', 'r') as file:
+    with open('templates/main_template.html') as file:
         return file.read()
 
 

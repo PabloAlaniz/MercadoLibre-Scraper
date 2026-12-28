@@ -9,10 +9,11 @@ automatically detects and routes to specialized scrapers when needed.
 import requests
 from bs4 import BeautifulSoup
 
-from utils import format_filename, format_link_to_markdown
-from scrapers.mercadolibre.enums import ProductCategory
-from domain.entities import ProductListing, ProductDetail, CarProductDetail, PropertyProductDetail
+from domain.entities import CarProductDetail, ProductDetail, ProductListing, PropertyProductDetail
 from log_config import get_logger
+from scrapers.mercadolibre.enums import ProductCategory
+from utils import format_filename, format_link_to_markdown
+
 logger = get_logger(__name__)
 
 
@@ -273,7 +274,7 @@ class MercadoLibreScraper:
 
         all_data = []
 
-        for i in range(0, min(estimated_total_pages, self.max_pages)):
+        for i in range(min(estimated_total_pages, self.max_pages)):
             if len(all_data) >= scraping_limit:
                 logger.info(f"Se alcanzó el límite de {scraping_limit} productos. Terminando.")
                 break

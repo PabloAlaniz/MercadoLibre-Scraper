@@ -1,5 +1,10 @@
 # FODA — MercadoLibre Scraper
 
+> **Documento histórico.** Es un análisis de marzo de 2026, anterior al núcleo
+> de inmuebles y a la revisión de arquitectura de diciembre. Varias de sus
+> afirmaciones ya no valen (por ejemplo, que las capas están desacopladas).
+> El estado actual y lo que sigue están en [roadmap.md](roadmap.md).
+
 **Fecha:** 2026-03-25  
 **Versión analizada:** 1.x (post Clean Architecture refactor)  
 **Repositorio:** PabloAlaniz/MercadoLibre-Scraper
