@@ -11,6 +11,7 @@ const (
 	siteDomain    = "mercadolibre.com.ar"
 	searchBaseURL = "https://inmuebles." + siteDomain
 	detailBaseURL = "https://inmueble." + siteDomain
+	searchHost    = "inmuebles." + siteDomain
 	noIndex       = "_NoIndex_True"
 )
 
@@ -55,6 +56,7 @@ var (
 	locationRe   = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*(/[a-z0-9]+(-[a-z0-9]+)*)*$`)
 	detailPathRe = regexp.MustCompile(`^/MLA-(\d{6,})-[^/\\\s]*_JM$`)
 	idRe         = regexp.MustCompile(`^MLA(\d{6,})$`)
+	offsetRe     = regexp.MustCompile(`_Desde_\d+`)
 )
 
 func invalid(format string, a ...any) error {
@@ -144,6 +146,65 @@ func countSegment(c Count, one, many string) (string, error) {
 		return fmt.Sprintf("mas-de-%d-%s", c.Min, many), nil
 	}
 	return "", invalid("%s: se admite un valor exacto o un mínimo, entre 1 y 20", many)
+}
+
+// splitSearchURL separa una URL de búsqueda del sitio en su ruta
+// ("departamentos/alquiler/capital-federal") y sus filtros
+// ("_OrderId_PRICE_PriceRange_…"), sin página ni _NoIndex_True.
+func splitSearchURL(rawURL string) (path, filters string, ok bool) {
+	u, err := url.Parse(strings.TrimSpace(rawURL))
+	if err != nil || (u.Scheme != "https" && u.Scheme != "http") || strings.ToLower(u.Hostname()) != searchHost {
+		return "", "", false
+	}
+	if strings.Contains(u.EscapedPath(), "%") {
+		return "", "", false
+	}
+	path = strings.Trim(u.Path, "/")
+	if i := strings.Index(path, "_"); i >= 0 {
+		path, filters = strings.TrimRight(path[:i], "/"), path[i:]
+	}
+	if path == "" || strings.ContainsAny(path+filters, " \t\n\\") {
+		return "", "", false
+	}
+	filters = strings.ReplaceAll(offsetRe.ReplaceAllString(filters, ""), noIndex, "")
+	return path, filters, true
+}
+
+// SearchPageURL devuelve la URL de la página `page` (desde 1) de una búsqueda
+// a partir de su URL, por ejemplo una pegada del navegador. Conserva los
+// filtros y el orden de la URL, y descarta la página que traía, la query y el
+// fragmento. Si no es una URL de búsqueda del sitio devuelve ErrInvalidQuery.
+func SearchPageURL(searchURL string, page int) (string, error) {
+	if page < 1 {
+		return "", invalid("la página empieza en 1 (%d)", page)
+	}
+	path, filters, ok := splitSearchURL(searchURL)
+	if !ok {
+		return "", invalid("%q no es una URL de búsqueda", searchURL)
+	}
+	suffix := filters
+	if page > 1 {
+		suffix = fmt.Sprintf("_Desde_%d", (page-1)*PageSize+1) + filters
+	}
+	if suffix != "" {
+		suffix += noIndex
+	}
+	return searchBaseURL + "/" + path + "/" + suffix, nil
+}
+
+// SearchOperation devuelve la operación de una URL de búsqueda ("" si la URL
+// no la dice). ok es false si no es una URL de búsqueda del sitio.
+func SearchOperation(searchURL string) (operation string, ok bool) {
+	path, _, ok := splitSearchURL(searchURL)
+	if !ok {
+		return "", false
+	}
+	for _, seg := range strings.Split(path, "/") {
+		if operations[seg] {
+			return seg, true
+		}
+	}
+	return "", true
 }
 
 // IsSiteURL indica si rawURL es una URL absoluta del sitio (cualquier

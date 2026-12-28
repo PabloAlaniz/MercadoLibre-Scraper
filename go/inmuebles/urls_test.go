@@ -33,7 +33,18 @@ type urlVectors struct {
 		ID  string `json:"id"`
 		URL string `json:"url"`
 	} `json:"detail_from_id"`
-	NotDetail []string `json:"not_detail"`
+	NotDetail  []string `json:"not_detail"`
+	SearchPage []struct {
+		URL       string `json:"url"`
+		Page      int    `json:"page"`
+		Operation string `json:"operation"`
+		Want      string `json:"want"`
+	} `json:"search_page"`
+	NotSearch         []string `json:"not_search"`
+	InvalidSearchPage []struct {
+		URL  string `json:"url"`
+		Page int    `json:"page"`
+	} `json:"invalid_search_page"`
 }
 
 func loadJSON(t *testing.T, name string, v any) {
@@ -125,5 +136,46 @@ func TestLocations(t *testing.T) {
 	got[0] = "x"
 	if inmuebles.Locations()[0] == "x" {
 		t.Error("Locations tiene que devolver una copia")
+	}
+}
+
+func TestSearchPageURL(t *testing.T) {
+	var v urlVectors
+	loadJSON(t, "urls.json", &v)
+	if len(v.SearchPage) == 0 || len(v.NotSearch) == 0 || len(v.InvalidSearchPage) == 0 {
+		t.Fatal("urls.json sin casos de URL pegada")
+	}
+	for _, c := range v.SearchPage {
+		got, err := inmuebles.SearchPageURL(c.URL, c.Page)
+		if err != nil || got != c.Want {
+			t.Errorf("%s página %d:\n got %s (%v)\nwant %s", c.URL, c.Page, got, err, c.Want)
+		}
+		if op, ok := inmuebles.SearchOperation(c.URL); !ok || op != c.Operation {
+			t.Errorf("SearchOperation(%s) = %q, %v; quería %q", c.URL, op, ok, c.Operation)
+		}
+		// Pedir otra página de una URL ya paginada da lo mismo que pedirla de la original.
+		if again, err := inmuebles.SearchPageURL(got, c.Page); err != nil || again != got {
+			t.Errorf("no es estable: %s → %s (%v)", got, again, err)
+		}
+	}
+	for _, u := range append(v.NotSearch, "https://inmuebles.mercadolibre.com.ar/%zz") {
+		if got, err := inmuebles.SearchPageURL(u, 1); !errors.Is(err, inmuebles.ErrInvalidQuery) {
+			t.Errorf("%q no es una búsqueda: dio %q, %v", u, got, err)
+		}
+		if op, ok := inmuebles.SearchOperation(u); ok || op != "" {
+			t.Errorf("SearchOperation(%q) = %q, %v", u, op, ok)
+		}
+	}
+	for _, c := range v.InvalidSearchPage {
+		if got, err := inmuebles.SearchPageURL(c.URL, c.Page); !errors.Is(err, inmuebles.ErrInvalidQuery) {
+			t.Errorf("%s página %d: dio %q, %v", c.URL, c.Page, got, err)
+		}
+	}
+	// Las URLs que arma SearchURL también se pueden paginar.
+	for _, c := range v.Search {
+		want, _ := inmuebles.SearchURL(c.Query, c.Page+1)
+		if got, err := inmuebles.SearchPageURL(c.URL, c.Page+1); err != nil || got != want {
+			t.Errorf("%s página %d:\n got %s (%v)\nwant %s", c.URL, c.Page+1, got, err, want)
+		}
 	}
 }

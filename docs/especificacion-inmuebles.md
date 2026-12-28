@@ -150,7 +150,22 @@ Hechos verificados:
   avisos publicados en dólares.
 - No existe orden por fecha de publicación (solo relevancia y precio).
 
-### 4.3 Ficha
+### 4.3 Página de una búsqueda a partir de su URL
+
+Una búsqueda también puede venir como URL, por ejemplo pegada del navegador.
+`SearchPageURL` (Go) y `search_page_url` (Python) devuelven la URL de otra
+página de esa misma búsqueda:
+
+- la URL tiene que ser del host de búsqueda y tener ruta;
+- se conservan la ruta, los filtros y el orden;
+- se descartan la página que traía (`_Desde_N`), la query y el fragmento;
+- una ruta con espacios o con `%` no es una búsqueda.
+
+`SearchOperation` / `search_operation` dicen la operación que nombra la URL
+(vacío si no nombra ninguna). Los casos están en `urls.json`: `search_page`,
+`not_search` e `invalid_search_page`.
+
+### 4.4 Ficha
 
 ```text
 https://{tipo}.mercadolibre.com.ar/MLA-{número}-{slug}-_JM

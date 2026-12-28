@@ -32,6 +32,8 @@ _SORTS = {"": "", SORT_RELEVANCE: "", SORT_PRICE_ASC: "_OrderId_PRICE", SORT_PRI
 _LOCATION_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*(/[a-z0-9]+(-[a-z0-9]+)*)*$")
 _DETAIL_PATH_RE = re.compile(r"^/MLA-(\d{6,})-[^/\\\s]*_JM$")
 _ID_RE = re.compile(r"^MLA(\d{6,})$")
+_OFFSET_RE = re.compile(r"_Desde_\d+")
+_SEARCH_HOST = f"inmuebles.{SITE_DOMAIN}"
 
 _CAPITAL_FEDERAL = "capital-federal"
 _BARRIOS_CABA = """agronomia almagro balvanera barracas barrio-norte belgrano
@@ -150,6 +152,46 @@ def _split(raw_url: str):
     except ValueError:
         return None, ""
     return parts, host
+
+
+def _split_search_url(raw_url: str):
+    """Ruta y filtros (sin página ni _NoIndex_True) de una URL de búsqueda
+    del sitio, o None si no lo es."""
+    parts, host = _split(raw_url)
+    if parts is None or parts.scheme not in ("http", "https") or host != _SEARCH_HOST:
+        return None
+    path, filters = parts.path.strip("/"), ""
+    if "_" in path:
+        i = path.index("_")
+        path, filters = path[:i].rstrip("/"), path[i:]
+    if not path or any(c in path + filters for c in " \t\n\\%"):
+        return None
+    return path, _OFFSET_RE.sub("", filters).replace(_NO_INDEX, "")
+
+
+def search_page_url(search_url_: str, page: int = 1) -> str:
+    """URL de la página `page` (desde 1) de una búsqueda a partir de su URL,
+    por ejemplo una pegada del navegador. Conserva los filtros y el orden, y
+    descarta la página que traía, la query y el fragmento."""
+    if not isinstance(page, int) or page < 1:
+        raise InvalidQueryError(f"la página empieza en 1 ({page})")
+    split = _split_search_url(search_url_)
+    if split is None:
+        raise InvalidQueryError(f"{search_url_!r} no es una URL de búsqueda")
+    path, filters = split
+    suffix = (f"_Desde_{(page - 1) * PAGE_SIZE + 1}" if page > 1 else "") + filters
+    if suffix:
+        suffix += _NO_INDEX
+    return f"{SEARCH_BASE_URL}/{path}/{suffix}"
+
+
+def search_operation(search_url_: str) -> str | None:
+    """Operación de una URL de búsqueda ("" si la URL no la dice), o None si
+    no es una URL de búsqueda del sitio."""
+    split = _split_search_url(search_url_)
+    if split is None:
+        return None
+    return next((segment for segment in split[0].split("/") if segment in OPERATIONS), "")
 
 
 def is_site_url(raw_url: str) -> bool:
