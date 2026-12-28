@@ -1,4 +1,5 @@
 """Gramática de las URLs de búsqueda de productos y vehículos. Sin red."""
+
 from __future__ import annotations
 
 import re

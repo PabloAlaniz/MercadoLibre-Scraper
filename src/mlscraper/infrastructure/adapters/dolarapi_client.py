@@ -1,4 +1,5 @@
 """DolarAPI adapter for ExchangeRatePort."""
+
 from __future__ import annotations
 
 import logging
@@ -18,7 +19,7 @@ class DolarApiExchangeRate:
             response = requests.get(self.URL, timeout=10)
             response.raise_for_status()
             data = response.json()
-            return data['venta']
-        except requests.RequestException as e:
-            logger.error(f"Error al obtener la tasa de cambio USD: {e}")
+            return data["venta"]
+        except requests.RequestException:
+            logger.exception("Error al obtener la tasa de cambio USD")
             return None

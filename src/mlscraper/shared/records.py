@@ -1,4 +1,5 @@
 """Base de los datos que devuelven los núcleos."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass, fields
@@ -17,7 +18,7 @@ def compact(value: Any) -> Any:
 
 
 def is_empty(value: Any) -> bool:
-    return value is None or value == "" or value == [] or value == {}
+    return value is None or value in ("", [], {})
 
 
 class Record:

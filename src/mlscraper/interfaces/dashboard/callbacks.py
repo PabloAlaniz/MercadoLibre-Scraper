@@ -1,4 +1,5 @@
 """Callbacks del dashboard."""
+
 import logging
 
 import pandas as pd
@@ -10,13 +11,15 @@ from mlscraper.productos import Query, ScraperError
 logger = logging.getLogger(__name__)
 
 
-def register_callbacks(app, services, presenter):
+def register_callbacks(app, services, presenter) -> None:
     @app.callback(
-        [Output("scrape-message", "children"),
-         Output("scrape-message", "is_open"),
-         Output("table-results", "data"),
-         Output("table-results", "columns"),
-         Output("scatter-plot-container", "children")],
+        [
+            Output("scrape-message", "children"),
+            Output("scrape-message", "is_open"),
+            Output("table-results", "data"),
+            Output("table-results", "columns"),
+            Output("scatter-plot-container", "children"),
+        ],
         [Input("btn-scrape", "n_clicks")],
         [State("input-product", "value"), State("input-vertical", "value")],
     )
@@ -39,7 +42,10 @@ def register_callbacks(app, services, presenter):
         if presenter.has_vehicles(rows):
             plot = ui.create_scatter_plot(
                 pd.DataFrame([r for r in rows if r["year"] is not None and r["km"] is not None and r["price"] is not None]),
-                x_col="km", y_col="price", color_col="year",
+                x_col="km",
+                y_col="price",
+                color_col="year",
                 labels={"km": "Kilómetros", "price": "Precio", "year": "Año"},
-                title="Precio según kilómetros y año")
+                title="Precio según kilómetros y año",
+            )
         return message, True, rows, columns, plot

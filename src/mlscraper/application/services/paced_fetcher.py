@@ -1,16 +1,18 @@
 """Service: ask the site for pages at a human pace and retry when it blocks."""
+
 from __future__ import annotations
 
 import random
 import time
-from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 from mlscraper.shared.errors import BlockedError
-from mlscraper.shared.pace import Pace
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from mlscraper.domain.ports import PageFetcherPort
+    from mlscraper.shared.pace import Pace
 
 
 class PacedFetcher:
@@ -32,12 +34,12 @@ class PacedFetcher:
         rnd: Callable[[], float] = random.random,
         notify: Callable[[str], None] | None = None,
         warm_up_url: str = "",
-    ):
+    ) -> None:
         self.fetcher = fetcher
         self.pace = pace.validate()
         self._sleep = sleep
         self._rnd = rnd
-        self._notify = notify or (lambda message: None)
+        self._notify = notify or (lambda _message: None)
         self._warm_up_url = warm_up_url
         self.requests = 0
         self.blocked = False
@@ -53,7 +55,7 @@ class PacedFetcher:
         return self._paced(url)
 
     def _paced(self, url: str) -> bytes:
-        self._wait(self.pace.delay(self.requests, self.blocked, self._rnd()))
+        self._wait(self.pace.delay(self.requests, blocked=self.blocked, rnd=self._rnd()))
         attempt = 0
         while True:
             self.requests += 1
@@ -66,7 +68,6 @@ class PacedFetcher:
                 if wait is None:
                     raise
                 self._notify(
-                    f"el sitio bloqueó el pedido; espero {wait:.0f} s y reintento "
-                    f"({attempt} de {self.pace.max_retries})"
+                    f"el sitio bloqueó el pedido; espero {wait:.0f} s y reintento ({attempt} de {self.pace.max_retries})"
                 )
                 self._wait(wait)

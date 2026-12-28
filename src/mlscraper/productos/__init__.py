@@ -1,11 +1,12 @@
 """Núcleo de productos y vehículos de MercadoLibre. Sin red.
 
-    from mlscraper.productos import Query, search_url
-    from mlscraper.productos.parsers import default_listing_reader
+from mlscraper.productos import Query, search_url
+from mlscraper.productos.parsers import default_listing_reader
 
-    url = search_url(Query("notebook gamer"), page=2)
-    page = default_listing_reader().parse_listing_page(body, url)
+url = search_url(Query("notebook gamer"), page=2)
+page = default_listing_reader().parse_listing_page(body, url)
 """
+
 from mlscraper.productos.model import (
     CONDITION_NEW,
     CONDITION_USED,

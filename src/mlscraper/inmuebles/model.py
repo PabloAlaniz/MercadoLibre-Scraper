@@ -1,4 +1,5 @@
 """Dominio de los avisos inmobiliarios: datos y errores."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field

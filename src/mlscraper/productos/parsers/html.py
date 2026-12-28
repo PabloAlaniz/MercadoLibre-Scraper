@@ -1,4 +1,5 @@
 """Parser del HTML de la ficha: el último recurso."""
+
 from __future__ import annotations
 
 from bs4 import BeautifulSoup

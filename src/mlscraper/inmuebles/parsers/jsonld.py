@@ -1,4 +1,5 @@
 """Parser `jsonld`: los bloques application/ld+json. Trae menos que `state`."""
+
 from __future__ import annotations
 
 import re

@@ -1,4 +1,5 @@
 """Parser de los resultados que la página carga por partes."""
+
 from __future__ import annotations
 
 import re

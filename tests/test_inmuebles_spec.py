@@ -1,4 +1,5 @@
 """El núcleo de inmuebles contra las pruebas compartidas con Go (spec/inmuebles)."""
+
 import gzip
 import json
 import re
@@ -142,7 +143,12 @@ def test_pages_cap():
 
 
 GARBAGE = [
-    b"", b"<html>", b"_n.ctx.r=", b"_n.ctx.r={", b'_n.ctx.r={"appProps":null}', b"_n.ctx.r=[1]",
+    b"",
+    b"<html>",
+    b"_n.ctx.r=",
+    b"_n.ctx.r={",
+    b'_n.ctx.r={"appProps":null}',
+    b"_n.ctx.r=[1]",
     b'_n.ctx.r={"appProps":{"pageProps":{"initialState":{"results":[{"polycard":null},{},3]}}}}',
     b'_n.ctx.r={"appProps":{"pageProps":{"initialState":{"id":7,"components":[]}}}}',
     b'<script type="application/ld+json">{"@graph":[{"offers":null},7]}</script>',
@@ -222,7 +228,7 @@ def test_locations():
     assert locations() == want
 
 
-@pytest.mark.parametrize("case", URLS["search_page"], ids=lambda c: f'{c["url"].strip().split(".ar/")[1]} p{c["page"]}')
+@pytest.mark.parametrize("case", URLS["search_page"], ids=lambda c: f"{c['url'].strip().split('.ar/')[1]} p{c['page']}")
 def test_search_page_url(case):
     url = search_page_url(case["url"], case["page"])
     assert url == case["want"]
@@ -250,7 +256,7 @@ def test_search_urls_can_be_paged(case):
     assert search_page_url(case["url"], case["page"] + 1) == search_url(query, case["page"] + 1)
 
 
-@pytest.mark.parametrize("case", URLS["search_sort"], ids=lambda c: f'{c["url"].split(".ar/")[1]} {c["sort"]}')
+@pytest.mark.parametrize("case", URLS["search_sort"], ids=lambda c: f"{c['url'].split('.ar/')[1]} {c['sort']}")
 def test_search_url_with_sort(case):
     assert search_url_with_sort(case["url"], case["sort"]) == case["want"]
 
@@ -268,12 +274,14 @@ def test_pace_profiles():
     assert Pace() == pace_profile("off")
 
 
-@pytest.mark.parametrize("case", PACE["delay"], ids=lambda c: f'{c["profile"]}-{c["done"]}-{c["blocked"]}-{c["rnd"]}')
+@pytest.mark.parametrize("case", PACE["delay"], ids=lambda c: f"{c['profile']}-{c['done']}-{c['blocked']}-{c['rnd']}")
 def test_pace_delay(case):
-    assert pace_profile(case["profile"]).delay(case["done"], case["blocked"], case["rnd"]) == pytest.approx(case["want"])
+    assert pace_profile(case["profile"]).delay(case["done"], blocked=case["blocked"], rnd=case["rnd"]) == pytest.approx(
+        case["want"]
+    )
 
 
-@pytest.mark.parametrize("case", PACE["block_wait"], ids=lambda c: f'{c["profile"]}-{c["attempt"]}')
+@pytest.mark.parametrize("case", PACE["block_wait"], ids=lambda c: f"{c['profile']}-{c['attempt']}")
 def test_pace_block_wait(case):
     wait = pace_profile(case["profile"]).block_wait_for(case["attempt"])
     assert wait is None if case["want"] is None else wait == pytest.approx(case["want"])

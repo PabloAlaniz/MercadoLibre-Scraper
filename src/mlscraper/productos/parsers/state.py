@@ -1,4 +1,5 @@
 """Parser del estado que la ficha trae embebido."""
+
 from __future__ import annotations
 
 from mlscraper.productos import reading

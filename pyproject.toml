@@ -43,10 +43,33 @@ target-version = "py311"
 extend-exclude = ["go", "spec"]
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "UP", "B", "C4", "SIM", "PIE", "RUF"]
+select = ["ALL"]
 ignore = [
+    "CPY",                        # el repo no lleva aviso de copyright por archivo
+    "D",                          # los docstrings no son obligatorios
+    "COM812", "ISC001",           # las resuelve el formateador
     "RUF001", "RUF002", "RUF003", # el texto en español usa «», – y ²
     "UP042",                      # StrEnum cambia cómo se imprime un valor
+    "EM", "TRY003",               # el mensaje de un error se escribe donde se lanza
+    # Pendientes (docs/roadmap.md): se activan al anotar tipos y al partir funciones.
+    "ANN",
+    "BLE001", "S112",
+    "C901", "PLR0912", "PLR0913", "PLR0917",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"src/mlscraper/interfaces/cli/**" = ["T201"] # una CLI imprime
+"src/mlscraper/*/parsers/**" = ["ARG002"]    # un parser cumple la firma del puerto aunque no use la URL
+"tests/**" = [
+    "S101",    # los tests usan assert
+    "ANN",     # y no anotan tipos
+    "PLR2004", # comparan contra valores literales
+    "SLF001",  # miran atributos privados
+    "ARG",     # los dobles reciben argumentos que no usan
+    "PLC0415", # importan dentro del test lo que el test prueba
+    "PT018",   # un assert puede comprobar varias cosas
+    "FBT",     # y pasan booleanos por posición
+    "INP001",  # tests/ no es un paquete
 ]
 
 [tool.ruff.lint.isort]

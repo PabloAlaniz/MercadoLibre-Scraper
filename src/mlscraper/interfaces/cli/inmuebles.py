@@ -9,6 +9,7 @@ más y reintenta (--pace, --min-delay, --max-delay, --max-retries,
 --block-wait). Sale con 0 si leyó todo, 1 ante un error y 3 si el sitio
 bloqueó y la búsqueda quedó incompleta (imprime lo que llegó a leer).
 """
+
 from __future__ import annotations
 
 import argparse
@@ -23,7 +24,7 @@ from mlscraper.interfaces.cli.pace_args import EXIT_BLOCKED, EXIT_ERROR, add_pac
 
 
 def count(text: str) -> Count:
-    """"2" es exactamente 2; "3+" es 3 o más."""
+    """ "2" es exactamente 2; "3+" es 3 o más."""
     return Count(min=int(text[:-1])) if text.endswith("+") else Count(exact=int(text))
 
 
@@ -56,8 +57,13 @@ def main(argv=None) -> int:
             if args.price_max:
                 price = PriceRange(min=args.price_min, max=args.price_max, currency=args.currency)
             query = Query(
-                operation=args.operation, property_type=args.property_type, location=args.location,
-                rooms=args.rooms, bedrooms=args.bedrooms, price=price, sort=args.sort,
+                operation=args.operation,
+                property_type=args.property_type,
+                location=args.location,
+                rooms=args.rooms,
+                bedrooms=args.bedrooms,
+                price=price,
+                sort=args.sort,
             )
             result = services.search_properties.execute(query, max_pages=args.pages)
             listings = result.listings

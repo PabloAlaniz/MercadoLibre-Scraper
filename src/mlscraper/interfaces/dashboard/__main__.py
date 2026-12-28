@@ -1,4 +1,5 @@
 """Entry point of the dashboard: `ml-dashboard` or `python -m mlscraper.interfaces.dashboard`."""
+
 from mlscraper.interfaces.dashboard.app import Dashboard
 
 

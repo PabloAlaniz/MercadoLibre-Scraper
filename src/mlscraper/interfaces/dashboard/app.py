@@ -1,4 +1,5 @@
 """Dashboard entry point — creates Flask server and Dash app."""
+
 import dash
 from flask import Flask
 
@@ -10,7 +11,7 @@ from mlscraper.interfaces.dashboard.settings import EXTERNAL_STYLESHEETS, SERVER
 
 
 class Dashboard:
-    def __init__(self):
+    def __init__(self) -> None:
         setup_logging()
         self.server = Flask(__name__)
         self.app = dash.Dash(__name__, server=self.server, external_stylesheets=EXTERNAL_STYLESHEETS)
@@ -22,5 +23,5 @@ class Dashboard:
         self.presenter = DashPresenter(self.services.price_conversion)
         register_callbacks(self.app, self.services, self.presenter)
 
-    def run(self):
+    def run(self) -> None:
         self.app.run(**SERVER_CONFIG)

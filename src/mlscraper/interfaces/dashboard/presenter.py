@@ -1,4 +1,5 @@
 """Presenter del dashboard: resultados como filas y columnas de una tabla."""
+
 from __future__ import annotations
 
 from mlscraper.application.services.product_rows import product_rows
@@ -21,7 +22,7 @@ _COLUMNS = [
 class DashPresenter:
     """No calcula nada: pide las filas al servicio y decide qué columnas mostrar."""
 
-    def __init__(self, price_conversion):
+    def __init__(self, price_conversion) -> None:
         self.price_conversion = price_conversion
 
     def table(self, products: list) -> tuple[list[dict], list[dict]]:

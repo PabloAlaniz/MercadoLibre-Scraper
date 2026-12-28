@@ -1,4 +1,5 @@
 """Use case: search products or vehicles on MercadoLibre."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -31,7 +32,7 @@ class SearchProductsUseCase:
     `page_cap` limits the pages of one run whatever the caller asks for
     (0: no cap). If the site blocks, the products already read are returned."""
 
-    def __init__(self, fetcher: PageFetcherPort, reader: Reader, page_cap: int = 0):
+    def __init__(self, fetcher: PageFetcherPort, reader: Reader, page_cap: int = 0) -> None:
         if page_cap < 0:
             raise ValueError("page_cap no puede ser negativo")
         self.fetcher = fetcher
@@ -44,8 +45,12 @@ class SearchProductsUseCase:
             return page.products, page.paging.pages
 
         walk = walk_pages(
-            self.fetcher, lambda n: search_url(query, n), read,
-            max_pages=max_pages, page_cap=self.page_cap, max_items=max_items,
+            self.fetcher,
+            lambda n: search_url(query, n),
+            read,
+            max_pages=max_pages,
+            page_cap=self.page_cap,
+            max_items=max_items,
         )
         return ProductSearchResult(products=walk.items, pages=walk.pages, complete=walk.complete, stopped=walk.stopped)
 

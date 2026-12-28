@@ -5,6 +5,7 @@ These define the contracts that adapters must satisfy. Using Protocol
 means existing classes automatically satisfy the interface without
 changing their inheritance — duck typing with static checking.
 """
+
 from __future__ import annotations
 
 from typing import Protocol

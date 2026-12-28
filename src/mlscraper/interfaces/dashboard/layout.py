@@ -6,33 +6,44 @@ from dash import dash_table, dcc, html
 
 
 def load_index_html():
-    template = Path(__file__).parent / 'templates' / 'main_template.html'
-    return template.read_text(encoding='utf-8')
+    template = Path(__file__).parent / "templates" / "main_template.html"
+    return template.read_text(encoding="utf-8")
 
 
 def create_layout():
     layout = dbc.Container(
         [
-            dbc.Row([
-                dbc.Col([
-                    html.H1("ML Scraper", className="text-center p-5"),
-                    dbc.Input(id="input-product", placeholder="¿Qué buscás?", type="text"),
-                    html.Br(),
-                    dbc.Select(
-                        id="input-vertical", value="productos",
-                        options=[{"label": "Productos", "value": "productos"}, {"label": "Autos", "value": "autos"}],
+            dbc.Row(
+                [
+                    dbc.Col(
+                        [
+                            html.H1("ML Scraper", className="text-center p-5"),
+                            dbc.Input(id="input-product", placeholder="¿Qué buscás?", type="text"),
+                            html.Br(),
+                            dbc.Select(
+                                id="input-vertical",
+                                value="productos",
+                                options=[{"label": "Productos", "value": "productos"}, {"label": "Autos", "value": "autos"}],
+                            ),
+                            html.Br(),
+                            dbc.Button("Buscar", id="btn-scrape", n_clicks=0),
+                            dbc.Alert(id="scrape-message", color="primary", is_open=False),
+                            html.Br(),
+                            dash_table.DataTable(
+                                id="table-results",
+                                columns=[],
+                                data=[],
+                                filter_action="native",
+                                sort_action="native",
+                                sort_mode="multi",
+                                page_size=48,
+                            ),
+                            html.Div(id="scatter-plot-container"),
+                        ],
+                        width=12,
                     ),
-                    html.Br(),
-                    dbc.Button("Buscar", id="btn-scrape", n_clicks=0),
-                    dbc.Alert(id="scrape-message", color="primary", is_open=False),
-                    html.Br(),
-                    dash_table.DataTable(
-                        id='table-results', columns=[], data=[],
-                        filter_action='native', sort_action='native', sort_mode='multi', page_size=48,
-                    ),
-                    html.Div(id='scatter-plot-container'),
-                ], width=12),
-            ]),
+                ]
+            ),
         ],
         fluid=True,
     )
@@ -41,6 +52,6 @@ def create_layout():
 
 def create_scatter_plot(data, x_col, y_col, color_col, labels, title):
     if x_col not in data.columns or y_col not in data.columns or color_col not in data.columns:
-        return html.Div("Faltan columnas para el gráfico.", style={'color': 'red'})
+        return html.Div("Faltan columnas para el gráfico.", style={"color": "red"})
     fig = px.scatter(data, x=x_col, y=y_col, color=color_col, labels=labels, title=title)
     return dcc.Graph(figure=fig)

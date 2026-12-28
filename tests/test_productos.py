@@ -1,4 +1,5 @@
 """Núcleo de productos y vehículos: casos de spec/productos y bordes de los parsers."""
+
 import gzip
 import json
 from pathlib import Path
@@ -46,7 +47,7 @@ def expected(fixture: dict, parser: str):
 CASES = [(fx, name) for fx in FIXTURES for name in (LISTING_PARSERS if fx["kind"] == "listing" else DETAIL_PARSERS)]
 
 
-@pytest.mark.parametrize("fixture,parser", CASES, ids=[f"{fx['file']}:{name}" for fx, name in CASES])
+@pytest.mark.parametrize(("fixture", "parser"), CASES, ids=[f"{fx['file']}:{name}" for fx, name in CASES])
 def test_parser_reads_what_the_spec_expects(fixture, parser):
     want = expected(fixture, parser)
     if want is None:
@@ -125,13 +126,16 @@ def test_stream_documents_reads_the_site_serialization():
     assert list(stream_documents(None)) == []
 
 
-@pytest.mark.parametrize("body", [
-    b"",
-    b"<html></html>",
-    stream_page('0:{"optimizedResponse":{"results":"x"}}\n'),
-    stream_page('0:{"optimizedResponse":null}\n'),
-    stream_page('0:{"otra":{}}\n'),
-])
+@pytest.mark.parametrize(
+    "body",
+    [
+        b"",
+        b"<html></html>",
+        stream_page('0:{"optimizedResponse":{"results":"x"}}\n'),
+        stream_page('0:{"optimizedResponse":null}\n'),
+        stream_page('0:{"otra":{}}\n'),
+    ],
+)
 def test_stream_parser_without_results(body):
     with pytest.raises(NoDataError):
         StreamParser().parse_listing_page(body, "")
@@ -140,14 +144,28 @@ def test_stream_parser_without_results(body):
 def test_stream_parser_tolerates_incomplete_cards():
     results = [
         {"polycard": {"metadata": {"id": "MLA123456", "is_pad": "true"}, "components": "x", "pictures": {"pictures": []}}},
-        {"polycard": {"metadata": {"id": "MLA654321", "url": "https://x.test/a"}, "components": [
-            {"type": "price", "price": {"current_price": {"value": "caro"}, "discount_pct": 0}},
-            {"type": "attributes_list", "attributes_list": {"texts": ["Nafta", "1999", "12.500 km", None]}},
-            {"type": "seller", "seller": {"text": "Por {quien} {icono}", "values": [
-                {"key": "quien", "type": "label", "label": {"text": "Ana"}}, {"key": "icono", "type": "icon", "icon": {}}]}},
-            {"type": "item_condition", "item_condition": {"text": "Reacondicionado"}},
-            {"type": "desconocido"}, None,
-        ]}},
+        {
+            "polycard": {
+                "metadata": {"id": "MLA654321", "url": "https://x.test/a"},
+                "components": [
+                    {"type": "price", "price": {"current_price": {"value": "caro"}, "discount_pct": 0}},
+                    {"type": "attributes_list", "attributes_list": {"texts": ["Nafta", "1999", "12.500 km", None]}},
+                    {
+                        "type": "seller",
+                        "seller": {
+                            "text": "Por {quien} {icono}",
+                            "values": [
+                                {"key": "quien", "type": "label", "label": {"text": "Ana"}},
+                                {"key": "icono", "type": "icon", "icon": {}},
+                            ],
+                        },
+                    },
+                    {"type": "item_condition", "item_condition": {"text": "Reacondicionado"}},
+                    {"type": "desconocido"},
+                    None,
+                ],
+            }
+        },
         {"polycard": {"metadata": {"id": "", "url": "x"}}},
         {"polycard": {"metadata": "x"}},
         {"id": "FILTER_INTERVENTION"},
@@ -164,7 +182,10 @@ def test_stream_parser_tolerates_incomplete_cards():
 
 def test_product_to_dict_leaves_out_what_is_empty():
     assert Product(id="MLA123456", km=0, price=Price(10, "ARS")).to_dict() == {
-        "id": "MLA123456", "price": {"amount": 10, "currency": "ARS"}, "km": 0}
+        "id": "MLA123456",
+        "price": {"amount": 10, "currency": "ARS"},
+        "km": 0,
+    }
     assert Page().to_dict() == {"products": [], "paging": {"total": 0, "pages": 0, "page": 1}}
 
 
@@ -219,7 +240,7 @@ def test_detail_cases_that_matter():
 LAYERS = [((), "state"), (("_n.ctx.r=",), "jsonld"), (("_n.ctx.r=", "application/ld+json"), "html")]
 
 
-@pytest.mark.parametrize("without,leader", LAYERS)
+@pytest.mark.parametrize(("without", "leader"), LAYERS)
 def test_detail_falls_back_layer_by_layer(without, leader):
     fixture = DETAILS[1]
     body = read(fixture["file"]).decode("utf-8")
@@ -233,14 +254,17 @@ def test_detail_falls_back_layer_by_layer(without, leader):
 
 
 @pytest.mark.parametrize("parser", DETAIL_PARSERS.values(), ids=lambda p: p.name)
-@pytest.mark.parametrize("body", [
-    b"",
-    b"<html><body><h1>otra cosa</h1></body></html>",
-    b'<script>_n.ctx.r={"appProps":{"pageProps":{"initialState":{"id":"","components":{}}}}};</script>',
-    b'<script>_n.ctx.r={roto</script><script type="application/ld+json">{roto</script>',
-    b'<script type="application/ld+json">{"@type":"Product","name":"Sin id"}</script><h1 class="ui-pdp-title">Sin id</h1>',
-    b'<script type="application/ld+json">{"@type":"BreadcrumbList"}</script>',
-])
+@pytest.mark.parametrize(
+    "body",
+    [
+        b"",
+        b"<html><body><h1>otra cosa</h1></body></html>",
+        b'<script>_n.ctx.r={"appProps":{"pageProps":{"initialState":{"id":"","components":{}}}}};</script>',
+        b'<script>_n.ctx.r={roto</script><script type="application/ld+json">{roto</script>',
+        b'<script type="application/ld+json">{"@type":"Product","name":"Sin id"}</script><h1 class="ui-pdp-title">Sin id</h1>',
+        b'<script type="application/ld+json">{"@type":"BreadcrumbList"}</script>',
+    ],
+)
 def test_detail_parsers_without_data(parser, body):
     with pytest.raises(NoDataError):
         parser.parse_detail(body, "https://example.com/x")
@@ -250,25 +274,56 @@ def test_detail_parsers_without_data(parser, body):
 
 def test_detail_parsers_tolerate_incomplete_data():
     url = "https://articulo.mercadolibre.com.ar/MLA-123456789-algo-_JM"
-    state = {"id": "MLA123456789", "components": {
-        "header": {"title": " Algo  usado ", "subtitle": "Usado | 3 vendidos", "reviews": {"rating": 4.5, "amount": 0}},
-        "price": {"price": {"value": "x"}, "discount_label": {"value": 0}},
-        "gallery": {"pictures": [{"id": ""}, None, {"id": "111-MLA1_012026"}]},
-        "highlighted_specs_attrs": {"components": [None, {"type": "technical_specifications", "specs": [{"attributes": [
-            {"id": "Marca", "text": "Acme"}, {"id": "Marca", "text": "Otra"},
-            {"id": 1, "text": "x"}, {"id": "Año", "text": "s/d"},
-        ]}]}]},
-        "seller_data": {"components": [{"type": "seller_header", "title": {"text": "Tienda"}}]},
-    }}
+    state = {
+        "id": "MLA123456789",
+        "components": {
+            "header": {"title": " Algo  usado ", "subtitle": "Usado | 3 vendidos", "reviews": {"rating": 4.5, "amount": 0}},
+            "price": {"price": {"value": "x"}, "discount_label": {"value": 0}},
+            "gallery": {"pictures": [{"id": ""}, None, {"id": "111-MLA1_012026"}]},
+            "highlighted_specs_attrs": {
+                "components": [
+                    None,
+                    {
+                        "type": "technical_specifications",
+                        "specs": [
+                            {
+                                "attributes": [
+                                    {"id": "Marca", "text": "Acme"},
+                                    {"id": "Marca", "text": "Otra"},
+                                    {"id": 1, "text": "x"},
+                                    {"id": "Año", "text": "s/d"},
+                                ]
+                            }
+                        ],
+                    },
+                ]
+            },
+            "seller_data": {"components": [{"type": "seller_header", "title": {"text": "Tienda"}}]},
+        },
+    }
     body = ("<script>_n.ctx.r=" + json.dumps({"appProps": {"pageProps": {"initialState": state}}}) + ";</script>").encode()
     product = StateParser().parse_detail(body, url + "?a=1")
     assert product.to_dict() == {
-        "id": "MLA123456789", "title": "Algo usado", "url": url, "seller": "Tienda", "condition": "usado",
-        "image_url": "https://http2.mlstatic.com/D_NQ_NP_111-MLA1_012026-O.webp", "brand": "Acme",
-        "photos": ["https://http2.mlstatic.com/D_NQ_NP_111-MLA1_012026-O.webp"], "attributes": {"Marca": "Acme", "Año": "s/d"},
-        "parser": "state"}
-    ld = {"@type": "Product", "name": "Algo", "sku": "MLA123456789", "offers": {"price": "1500.50", "priceCurrency": "ARS"},
-          "brand": {"name": "Acme"}, "image": ["a.webp", 3], "aggregateRating": {"ratingValue": 4, "ratingCount": 0}}
+        "id": "MLA123456789",
+        "title": "Algo usado",
+        "url": url,
+        "seller": "Tienda",
+        "condition": "usado",
+        "image_url": "https://http2.mlstatic.com/D_NQ_NP_111-MLA1_012026-O.webp",
+        "brand": "Acme",
+        "photos": ["https://http2.mlstatic.com/D_NQ_NP_111-MLA1_012026-O.webp"],
+        "attributes": {"Marca": "Acme", "Año": "s/d"},
+        "parser": "state",
+    }
+    ld = {
+        "@type": "Product",
+        "name": "Algo",
+        "sku": "MLA123456789",
+        "offers": {"price": "1500.50", "priceCurrency": "ARS"},
+        "brand": {"name": "Acme"},
+        "image": ["a.webp", 3],
+        "aggregateRating": {"ratingValue": 4, "ratingCount": 0},
+    }
     product = JsonLdParser().parse_detail(f'<script type="application/ld+json">{json.dumps(ld)}</script>'.encode(), url)
     assert (product.id, product.price.amount, product.brand) == ("MLA123456789", 1500.5, "Acme")
     assert (product.photos, product.rating) == (["a.webp"], None)

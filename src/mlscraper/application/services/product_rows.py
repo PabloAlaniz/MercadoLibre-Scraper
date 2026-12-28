@@ -1,4 +1,5 @@
 """Service: products as flat rows, for a table or a file."""
+
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -8,8 +9,22 @@ if TYPE_CHECKING:
     from mlscraper.productos import Product
 
 COLUMNS = (
-    "id", "title", "price", "currency", "price_ars", "price_usd", "previous_price", "discount_pct",
-    "condition", "seller", "shipping", "year", "km", "location", "url", "image_url",
+    "id",
+    "title",
+    "price",
+    "currency",
+    "price_ars",
+    "price_usd",
+    "previous_price",
+    "discount_pct",
+    "condition",
+    "seller",
+    "shipping",
+    "year",
+    "km",
+    "location",
+    "url",
+    "image_url",
 )
 
 

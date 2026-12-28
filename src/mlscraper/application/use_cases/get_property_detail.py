@@ -1,4 +1,5 @@
 """Use case: read the detail page of a real-estate listing."""
+
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
@@ -14,7 +15,7 @@ if TYPE_CHECKING:
 class GetPropertyDetailUseCase:
     """Accepts a listing id ("MLA123456") or the URL of its page."""
 
-    def __init__(self, fetcher: PageFetcherPort, reader: Reader):
+    def __init__(self, fetcher: PageFetcherPort, reader: Reader) -> None:
         self.fetcher = fetcher
         self.reader = reader
 

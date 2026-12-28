@@ -1,13 +1,15 @@
 """Service: walk the result pages of a search, whatever is being searched."""
+
 from __future__ import annotations
 
-from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
 from mlscraper.shared.errors import BlockedError
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from mlscraper.domain.ports import PageFetcherPort
 
 STOPPED_BLOCKED = "blocked"

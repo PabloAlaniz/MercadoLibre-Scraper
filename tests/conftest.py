@@ -1,5 +1,6 @@
 """Pytest configuration. The dashboard libraries are replaced by mocks, so the
 suite runs without the optional `dashboard` extra."""
+
 import sys
 from unittest.mock import MagicMock
 

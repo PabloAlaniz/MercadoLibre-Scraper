@@ -1,8 +1,9 @@
 """Reglas de lectura que comparten los parsers (docs/especificacion-inmuebles.md)."""
+
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable
+from typing import TYPE_CHECKING
 
 from mlscraper.inmuebles.model import (
     CURRENCY_ARS,
@@ -15,6 +16,9 @@ from mlscraper.inmuebles.model import (
     Location,
     Price,
 )
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
 
 _SPACES_RE = re.compile(r"[\s\u00a0]+")
 _NUMBER_RE = re.compile(r"\d[\d.]*(?:,\d+)?")
@@ -68,26 +72,26 @@ def _parts(text: str) -> list:
 def card_location(text) -> Location:
     """Ubicación de una tarjeta: ciudad al final, antes el barrio y el resto la dirección."""
     loc = Location(text=clean(text))
-    p = _parts(loc.text)
-    if len(p) >= 3:
-        loc.address, loc.neighborhood, loc.city = ", ".join(p[:-2]), p[-2], p[-1]
-    elif len(p) == 2:
-        loc.neighborhood, loc.city = p
-    elif len(p) == 1:
-        loc.city = p[0]
+    match _parts(loc.text):
+        case [city]:
+            loc.city = city
+        case [neighborhood, city]:
+            loc.neighborhood, loc.city = neighborhood, city
+        case [*address, neighborhood, city]:
+            loc.address, loc.neighborhood, loc.city = ", ".join(address), neighborhood, city
     return loc
 
 
 def detail_location(text) -> Location:
     """Ubicación de una ficha, que termina en ciudad y provincia."""
     loc = Location(text=clean(text))
-    p = _parts(loc.text)
-    if len(p) >= 4:
-        loc.address, loc.neighborhood, loc.city, loc.state = ", ".join(p[:-3]), p[-3], p[-2], p[-1]
-    elif len(p) == 3:
-        loc.neighborhood, loc.city, loc.state = p
-    elif len(p) == 2:
-        loc.city, loc.state = p
+    match _parts(loc.text):
+        case [city, state]:
+            loc.city, loc.state = city, state
+        case [neighborhood, city, state]:
+            loc.neighborhood, loc.city, loc.state = neighborhood, city, state
+        case [*address, neighborhood, city, state]:
+            loc.address, loc.neighborhood, loc.city, loc.state = ", ".join(address), neighborhood, city, state
     return loc
 
 

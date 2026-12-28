@@ -1,4 +1,5 @@
 """Errores comunes a los núcleos."""
+
 from __future__ import annotations
 
 

@@ -45,6 +45,17 @@ tiene estructura. Se ordena en cinco pasos, un PR cada uno:
 
 Hechos los pasos 1 a 4. Falta el 5.
 
+## En curso: endurecer
+
+Sin cambiar comportamiento, un paso por vez:
+
+1. Formato obligatorio y todas las reglas del linter, con una lista corta de
+   excepciones en `pyproject.toml`. Hecho.
+2. Tipos en todo el paquete, verificados en CI.
+3. Dependencias: los casos de uso piden puertos y no lectores concretos.
+4. Funciones más chicas, tope de complejidad y errores que no se pierden.
+5. Linter para el módulo Go.
+
 ## Pendiente de productos y vehículos
 
 - **Respaldo en HTML para los resultados.** Hoy los resultados llegan en

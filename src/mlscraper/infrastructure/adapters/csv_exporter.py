@@ -1,6 +1,7 @@
 """CSV adapter for ProductExporterPort."""
+
 import logging
-import os
+from pathlib import Path
 
 import pandas as pd
 
@@ -10,24 +11,16 @@ logger = logging.getLogger(__name__)
 class CsvProductExporter:
     """Exports product data to CSV files."""
 
-    def __init__(self, data_directory: str, csv_separator: str):
+    def __init__(self, data_directory: str, csv_separator: str) -> None:
         self.data_directory = data_directory
         self.csv_separator = csv_separator
 
     def export(self, data: list[dict], name: str) -> None:
         try:
-            filename = f"{name.replace(' ', '-')}.csv"
-            logger.info(f"Preparando para exportar datos del producto: {name}")
-
-            if not os.path.exists(self.data_directory):
-                os.makedirs(self.data_directory)
-                logger.info(f"Creado el directorio de datos: {self.data_directory}")
-
-            df = pd.DataFrame(data)
-            file_path = os.path.join(self.data_directory, filename)
-
-            df.to_csv(file_path, sep=self.csv_separator)
-            logger.info(f"Datos exportados exitosamente a {file_path}")
-
-        except Exception as e:
-            logger.error(f"Error al exportar datos a CSV: {e}")
+            directory = Path(self.data_directory)
+            directory.mkdir(parents=True, exist_ok=True)
+            file_path = directory / f"{name.replace(' ', '-')}.csv"
+            pd.DataFrame(data).to_csv(file_path, sep=self.csv_separator)
+            logger.info("Datos exportados a %s", file_path)
+        except Exception:
+            logger.exception("Error al exportar datos a CSV")
