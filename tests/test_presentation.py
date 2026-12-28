@@ -6,7 +6,7 @@ class TestDashPresenter:
     """Tests for DashPresenter class."""
 
     def _make_presenter(self, exchange_rate=1000.0):
-        from presentation.dash_presenter import DashPresenter
+        from mlscraper.interfaces.dashboard.presenter import DashPresenter
 
         mock_provider = Mock()
         mock_provider.get_usd_to_ars_rate.return_value = exchange_rate

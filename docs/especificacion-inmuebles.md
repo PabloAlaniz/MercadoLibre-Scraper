@@ -106,8 +106,8 @@ spec/inmuebles/
   pace.json        perfiles de ritmo y cuánto se espera en cada caso
   locations.json   ubicaciones conocidas: las zonas del sitio y sus ciudades o barrios
 go/                módulo Go `github.com/pabloalaniz/mercadolibre-scraper/go`: el núcleo, sin red
-inmuebles/         paquete Python: el mismo núcleo, sin red (dominio, URLs, cadenas, parsers)
-(raíz)             la aplicación Python: casos de uso, adaptador HTTP y `cli_inmuebles.py`
+src/mlscraper/     paquete Python: en `inmuebles/`, el mismo núcleo sin red; en las otras
+                   capas, los casos de uso, el adaptador HTTP y el comando `ml-inmuebles`
 docs/
 ```
 
@@ -362,7 +362,7 @@ mismo título, descripción, características, comodidades y expensas.
 
 1. **Módulo Go**: `github.com/pabloalaniz/mercadolibre-scraper/go`.
 2. **Idioma**: código y archivos de `spec/` en inglés; documentación en español.
-3. **Python**: el núcleo va en el paquete `inmuebles/`; los casos de uso y el
+3. **Python**: el núcleo va en `src/mlscraper/inmuebles/`; los casos de uso y el
    adaptador HTTP, en las capas que ya tenía la aplicación.
 4. **Ubicaciones**: las 28 zonas del sitio con sus ciudades; en Capital
    Federal, los barrios. No se guarda un tercer nivel (barrios de otras

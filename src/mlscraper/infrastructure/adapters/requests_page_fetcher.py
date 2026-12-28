@@ -1,0 +1,38 @@
+"""Adapter: download public pages with requests."""
+from __future__ import annotations
+
+import requests
+
+from mlscraper.inmuebles import BlockedError, is_verification_url
+
+DEFAULT_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
+                  "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+    "Accept-Language": "es-AR,es;q=0.9",
+}
+
+
+class RequestsPageFetcher:
+    """Implements PageFetcherPort. Browses like a person would: one session
+    that keeps the site's cookies, and each request carries the previous page
+    as Referer. A timeout, no waiting and no retries: the caller decides how
+    often to ask. A redirect to one of the site's verification pages (login
+    or captcha) raises BlockedError."""
+
+    def __init__(self, session: requests.Session | None = None, timeout: float = 30.0, headers: dict | None = None):
+        self._session = session or requests.Session()
+        self._timeout = timeout
+        self._headers = dict(DEFAULT_HEADERS if headers is None else headers)
+        self._last_url = ""
+
+    def fetch(self, url: str) -> bytes:
+        headers = dict(self._headers)
+        if self._last_url:
+            headers["Referer"] = self._last_url
+        response = self._session.get(url, headers=headers, timeout=self._timeout)
+        response.raise_for_status()
+        final_url = getattr(response, "url", "") or url
+        if is_verification_url(final_url):
+            raise BlockedError(f"el sitio pidió una verificación en vez de responder {url}")
+        self._last_url = final_url
+        return response.content

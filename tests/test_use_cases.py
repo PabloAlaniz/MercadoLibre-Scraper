@@ -8,7 +8,7 @@ class TestSearchProductsUseCase:
     """Tests for SearchProductsUseCase."""
 
     def test_execute_calls_scraper(self):
-        from application.use_cases.search_products import SearchProductsUseCase
+        from mlscraper.application.use_cases.search_products import SearchProductsUseCase
 
         mock_scraper = Mock()
         mock_scraper.scrape_product_list.return_value = [
@@ -23,7 +23,7 @@ class TestSearchProductsUseCase:
         assert result[0]['title'] == 'Product 1'
 
     def test_execute_exports_when_exporter_provided(self):
-        from application.use_cases.search_products import SearchProductsUseCase
+        from mlscraper.application.use_cases.search_products import SearchProductsUseCase
 
         mock_scraper = Mock()
         mock_scraper.scrape_product_list.return_value = [{'title': 'P1'}]
@@ -35,7 +35,7 @@ class TestSearchProductsUseCase:
         mock_exporter.export.assert_called_once_with([{'title': 'P1'}], 'notebook')
 
     def test_execute_does_not_export_when_no_results(self):
-        from application.use_cases.search_products import SearchProductsUseCase
+        from mlscraper.application.use_cases.search_products import SearchProductsUseCase
 
         mock_scraper = Mock()
         mock_scraper.scrape_product_list.return_value = []
@@ -47,7 +47,7 @@ class TestSearchProductsUseCase:
         mock_exporter.export.assert_not_called()
 
     def test_execute_works_without_exporter(self):
-        from application.use_cases.search_products import SearchProductsUseCase
+        from mlscraper.application.use_cases.search_products import SearchProductsUseCase
 
         mock_scraper = Mock()
         mock_scraper.scrape_product_list.return_value = [{'title': 'P1'}]
@@ -62,7 +62,7 @@ class TestGetProductDetailsUseCase:
     """Tests for GetProductDetailsUseCase."""
 
     def test_execute_sequential(self):
-        from application.use_cases.get_product_details import GetProductDetailsUseCase
+        from mlscraper.application.use_cases.get_product_details import GetProductDetailsUseCase
 
         mock_scraper = Mock()
         mock_scraper.get_page_content.return_value = Mock()
@@ -75,7 +75,7 @@ class TestGetProductDetailsUseCase:
         assert mock_scraper.get_page_content.call_count == 2
 
     def test_execute_threaded(self):
-        from application.use_cases.get_product_details import GetProductDetailsUseCase
+        from mlscraper.application.use_cases.get_product_details import GetProductDetailsUseCase
 
         mock_scraper = Mock()
         mock_scraper.get_page_content.return_value = Mock()
@@ -87,7 +87,7 @@ class TestGetProductDetailsUseCase:
         assert len(results) == 2
 
     def test_execute_skips_none_soups(self):
-        from application.use_cases.get_product_details import GetProductDetailsUseCase
+        from mlscraper.application.use_cases.get_product_details import GetProductDetailsUseCase
 
         mock_scraper = Mock()
         mock_scraper.get_page_content.side_effect = [None, Mock()]
@@ -103,7 +103,7 @@ class TestPriceConversionService:
     """Tests for PriceConversionService."""
 
     def test_convert_ars_prices(self):
-        from application.services.price_conversion import PriceConversionService
+        from mlscraper.application.services.price_conversion import PriceConversionService
 
         mock_provider = Mock()
         mock_provider.get_usd_to_ars_rate.return_value = 1000.0
@@ -117,7 +117,7 @@ class TestPriceConversionService:
         assert result[0]['price_usd'] == 100
 
     def test_convert_usd_prices(self):
-        from application.services.price_conversion import PriceConversionService
+        from mlscraper.application.services.price_conversion import PriceConversionService
 
         mock_provider = Mock()
         mock_provider.get_usd_to_ars_rate.return_value = 1000.0
@@ -131,7 +131,7 @@ class TestPriceConversionService:
         assert result[0]['price_pesos'] == 15000000.0
 
     def test_convert_prices_returns_unchanged_on_rate_failure(self):
-        from application.services.price_conversion import PriceConversionService
+        from mlscraper.application.services.price_conversion import PriceConversionService
 
         mock_provider = Mock()
         mock_provider.get_usd_to_ars_rate.return_value = None
@@ -145,7 +145,7 @@ class TestPriceConversionService:
         assert 'price_usd' not in result[0]
 
     def test_get_exchange_rate(self):
-        from application.services.price_conversion import PriceConversionService
+        from mlscraper.application.services.price_conversion import PriceConversionService
 
         mock_provider = Mock()
         mock_provider.get_usd_to_ars_rate.return_value = 1200.0
@@ -158,7 +158,7 @@ class TestContainerCreation:
     """Tests for Container factory methods."""
 
     def test_create_for_cli(self):
-        from container import ApplicationServices, Container
+        from mlscraper.container import ApplicationServices, Container
 
         services = Container.create_for_cli()
 
@@ -169,7 +169,7 @@ class TestContainerCreation:
         assert services.presenter is not None
 
     def test_create_for_api(self):
-        from container import ApplicationServices, Container
+        from mlscraper.container import ApplicationServices, Container
 
         services = Container.create_for_api()
 
@@ -177,13 +177,13 @@ class TestContainerCreation:
         assert services.search_products is not None
 
     def test_create_for_cli_with_retailer_param(self):
-        from container import Container
+        from mlscraper.container import Container
 
         services = Container.create_for_cli(retailer='mercadolibre')
         assert services.search_products is not None
 
     def test_create_for_cli_unknown_retailer_raises(self):
-        from container import Container
+        from mlscraper.container import Container
 
         with pytest.raises(ValueError, match="Unknown retailer"):
             Container.create_for_cli(retailer='ebay')

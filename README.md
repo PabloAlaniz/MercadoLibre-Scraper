@@ -27,8 +27,8 @@ Herramienta de web scraping para MercadoLibre con dashboard interactivo (Dash) e
 
 ## 📋 Requisitos
 
-- Python 3.x
-- Dependencias (se instalan via `requirements.txt`):
+- Python 3.11 o superior
+- Dependencias (se instalan con el paquete, ver `pyproject.toml`):
   - `requests` — Requests HTTP a MercadoLibre
   - `beautifulsoup4` — Parsing de HTML
   - `pandas` — Creación y manipulación de DataFrames
@@ -47,16 +47,19 @@ cd MercadoLibre-Scraper
 
 2. **Instalar dependencias:**
 ```bash
-pip install -r requirements.txt
+pip install -e .
 ```
 
 3. **Ejecutar la aplicación:**
 ```bash
 # Dashboard (interfaz web)
-python main.py
+ml-dashboard
 
-# CLI (línea de comandos)
-python cli_scraper.py
+# CLI de productos
+ml-productos
+
+# CLI de inmuebles
+ml-inmuebles --help
 ```
 
 ## 💡 Uso
@@ -65,7 +68,7 @@ python cli_scraper.py
 
 1. Iniciar el dashboard:
 ```bash
-python main.py
+ml-dashboard
 ```
 
 2. Abrir el navegador en:
@@ -85,7 +88,7 @@ http://localhost:5003
 ### Interfaz de línea de comandos (CLI)
 
 ```bash
-python cli_scraper.py
+ml-productos
 ```
 
 **Seguir las indicaciones interactivas:**
@@ -104,63 +107,28 @@ El proyecto sigue los principios de **Clean Architecture**:
 
 ```
 MercadoLibre-Scraper/
-├── domain/                         # Capa de dominio
-│   ├── entities.py                 # ProductListing, ProductDetail, CarProductDetail, PropertyProductDetail
-│   ├── value_objects.py            # Money, Kilometers, SquareMeters
-│   ├── enums.py                    # Currency (enums genéricos)
-│   └── ports.py                    # ScraperPort, ExchangeRatePort, ProgressNotifierPort, ProductExporterPort
-│
-├── application/                    # Capa de aplicación
-│   ├── use_cases/
-│   │   ├── search_products.py      # SearchProductsUseCase
-│   │   └── get_product_details.py  # GetProductDetailsUseCase
-│   └── services/
-│       └── price_conversion.py     # PriceConversionService
-│
-├── infrastructure/                 # Capa de infraestructura (adapters)
-│   └── adapters/
-│       ├── csv_exporter.py         # CsvProductExporter
-│       ├── dolarapi_client.py      # DolarApiExchangeRate
-│       ├── socketio_notifier.py    # SocketIOProgressNotifier
-│       └── null_notifier.py        # NullProgressNotifier (para CLI/tests)
-│
-├── presentation/                   # Capa de presentación
-│   └── dash_presenter.py          # DashPresenter (formatea datos para el dashboard)
-│
-├── scrapers/                       # Scrapers por retailer
-│   └── mercadolibre/
-│       ├── mercadolibre_scraper.py # Scraper principal (productos generales)
-│       ├── car_scraper.py          # Scraper especializado para autos
-│       ├── property_scraper.py     # Scraper especializado para inmuebles
-│       ├── enums.py                # Enums específicos de MercadoLibre
-│       └── price_parser.py         # Parsing de precios de MercadoLibre
-│
-├── container.py                    # Composition root — ensambla dependencias
-├── main.py                         # Entry point del dashboard
-├── cli_scraper.py                  # Entry point del CLI
-├── dashboard.py                    # Configuración de Dash + SocketIO
-├── ui.py                           # Componentes UI del dashboard
-├── callbacks.py                    # Callbacks de Dash (interactividad)
-├── config.py                       # Constantes de configuración
-├── log_config.py                   # Configuración de logging
-├── utils.py                        # Funciones auxiliares
-│
-├── tests/                          # Tests unitarios e integración
-│   ├── test_domain.py
-│   ├── test_use_cases.py
-│   ├── test_adapters.py
-│   ├── test_presentation.py
-│   ├── test_mercadolibre_scraper.py
-│   ├── test_integration.py         # Tests de integración (requests reales)
-│   └── test_utils.py
-│
-├── data/                           # Directorio de salida (CSVs)
-└── docs/                           # Screenshots y documentación
+├── pyproject.toml            # Paquete, dependencias, comandos y herramientas
+├── src/mlscraper/
+│   ├── inmuebles/            # Núcleo de inmuebles, sin red: modelo, URLs, ritmo, parsers
+│   ├── domain/               # Entidades, value objects y puertos
+│   ├── application/          # Casos de uso y servicios
+│   ├── infrastructure/
+│   │   ├── adapters/         # HTTP, CSV, cotización, notificadores
+│   │   └── scrapers/         # Scraper de productos y autos
+│   ├── interfaces/
+│   │   ├── cli/              # ml-inmuebles, ml-productos
+│   │   └── dashboard/        # ml-dashboard (Dash)
+│   ├── container.py          # Composición de productos y dashboard
+│   └── properties_container.py  # Composición de inmuebles
+├── tests/                    # Tests unitarios y de integración
+├── spec/inmuebles/           # Fixtures y casos compartidos por Python y Go
+├── go/                       # Módulo Go con el mismo núcleo
+└── docs/                     # Especificación, roadmap
 ```
 
 ## 🔧 Configuración
 
-Editar `config.py` para personalizar:
+Editar `src/mlscraper/config.py` para personalizar:
 
 ```python
 SERVER_CONFIG = {
@@ -222,14 +190,14 @@ zonas del sitio y sus ciudades; una búsqueda acepta cualquier ruta del sitio.
 
 ```bash
 # 2 ambientes en alquiler en Palermo, dos páginas, un aviso JSON por línea
-python cli_inmuebles.py --operation alquiler --type departamentos \
+ml-inmuebles --operation alquiler --type departamentos \
     --location capital-federal/palermo --rooms 2 --pages 2
 
 # La ficha de un aviso, por id o por URL
-python cli_inmuebles.py --detail MLA2293165695
+ml-inmuebles --detail MLA2293165695
 
 # Más despacio, y con otra espera si el sitio bloquea
-python cli_inmuebles.py --operation venta --location cordoba --pages 5 \
+ml-inmuebles --operation venta --location cordoba --pages 5 \
     --pace cauto --block-wait 600 --max-retries 2
 ```
 
@@ -243,8 +211,8 @@ sueltos del perfil.
 Desde código:
 
 ```python
-from inmuebles import Count, Query
-from properties_container import create_property_services
+from mlscraper.inmuebles import Count, Query
+from mlscraper.properties_container import create_property_services
 
 services = create_property_services()
 query = Query(operation="venta", property_type="departamentos",
@@ -259,7 +227,7 @@ if not result.complete:
 Para leer páginas que ya bajaste, sin red:
 
 ```python
-from inmuebles.parsers import default_reader
+from mlscraper.inmuebles.parsers import default_reader
 
 page = default_reader().parse_listing_page(body, url)
 ```
@@ -270,7 +238,7 @@ Las herramientas de desarrollo (pytest y ruff) se instalan aparte y su
 configuración está en `pyproject.toml`:
 
 ```bash
-pip install -r requirements-dev.txt
+pip install -e ".[dev]"
 ruff check .
 ```
 
@@ -294,10 +262,10 @@ pytest tests/ -v -m ""
 
 ## 🔌 Cómo agregar un nuevo retailer
 
-1. **Implementar `ScraperPort`** — Crear un nuevo scraper en `scrapers/nuevo_retailer/`:
+1. **Implementar `ScraperPort`** — Crear un nuevo scraper en `src/mlscraper/infrastructure/scrapers/nuevo_retailer/`:
 
 ```python
-# scrapers/nuevo_retailer/mi_scraper.py
+# src/mlscraper/infrastructure/scrapers/nuevo_retailer/mi_scraper.py
 class MiScraper:
     """Implementa ScraperPort via duck typing (Protocol)."""
 
@@ -354,7 +322,7 @@ services = Container.create_for_cli(retailer='nuevo_retailer')
 ## 🔧 Troubleshooting
 
 ### El dashboard no inicia
-**Problema:** Error `Address already in use` al ejecutar `python main.py`
+**Problema:** Error `Address already in use` al ejecutar `ml-dashboard`
 
 **Solución:**
 ```bash
@@ -379,7 +347,7 @@ SERVER_CONFIG = {"port": 5004}
 
 **Solución:**
 ```bash
-pip install -r requirements.txt --upgrade
+pip install -e . --upgrade
 ```
 
 ### Error al exportar CSV

@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from inmuebles import (
+from mlscraper.inmuebles import (
     DEFAULT_PACE,
     MAX_PAGES,
     PAGE_SIZE,
@@ -28,7 +28,7 @@ from inmuebles import (
     search_url,
     search_url_with_sort,
 )
-from inmuebles.parsers import HtmlParser, JsonLdParser, StateParser, default_reader
+from mlscraper.inmuebles.parsers import HtmlParser, JsonLdParser, StateParser, default_reader
 
 SPEC = Path(__file__).resolve().parent.parent / "spec" / "inmuebles"
 FIXTURES = json.loads((SPEC / "fixtures.json").read_text(encoding="utf-8"))["fixtures"]
