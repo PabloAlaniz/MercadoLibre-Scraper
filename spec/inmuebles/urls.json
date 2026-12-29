@@ -3,6 +3,13 @@
   "page_size": 48,
   "max_pages": 42,
   "search": [
+    { "query": {"operation": "venta", "rooms": {"exact": 1}}, "page": 1, "url": "https://inmuebles.mercadolibre.com.ar/venta/1-ambiente/" },
+    { "query": {"operation": "venta", "rooms": {"exact": 20}, "bedrooms": {"exact": 20}}, "page": 1, "url": "https://inmuebles.mercadolibre.com.ar/venta/20-dormitorios/20-ambientes/" },
+    { "query": {"operation": "venta", "rooms": {"min": 1}, "bedrooms": {"min": 1}}, "page": 1, "url": "https://inmuebles.mercadolibre.com.ar/venta/mas-de-1-dormitorios/mas-de-1-ambientes/" },
+    { "query": {"operation": "venta", "rooms": {"min": 20}}, "page": 1, "url": "https://inmuebles.mercadolibre.com.ar/venta/mas-de-20-ambientes/" },
+    { "query": {"operation": "venta", "price": {"min": 0, "max": 1}}, "page": 1, "url": "https://inmuebles.mercadolibre.com.ar/venta/_PriceRange_0USD-1USD_NoIndex_True" },
+    { "query": {"operation": "alquiler", "price": {"min": 5, "max": 5}}, "page": 1, "url": "https://inmuebles.mercadolibre.com.ar/alquiler/_PriceRange_5ARS-5ARS_NoIndex_True" },
+    { "query": {"operation": "alquiler-temporario", "price": {"min": 1, "max": 2}}, "page": 1, "url": "https://inmuebles.mercadolibre.com.ar/alquiler-temporario/_PriceRange_1ARS-2ARS_NoIndex_True" },
     {
       "query": { "operation": "venta", "property_type": "ph", "location": "bsas-gba-norte/vicente-lopez" },
       "page": 1,
@@ -66,6 +73,12 @@
     }
   ],
   "invalid_search": [
+    { "query": {"operation": "alquiler", "rooms": {"exact": 21}}, "reason": "ambientes por encima del máximo" },
+    { "query": {"operation": "alquiler", "bedrooms": {"min": 21}}, "reason": "dormitorios por encima del máximo" },
+    { "query": {"operation": "alquiler", "rooms": {"exact": 2, "min": 1}}, "reason": "exacto y mínimo a la vez" },
+    { "query": {"operation": "alquiler", "price": {"min": -1, "max": 5}}, "reason": "precio mínimo negativo" },
+    { "query": {"operation": "alquiler", "price": {"min": 0, "max": 0}}, "reason": "rango de precio sin máximo" },
+    { "query": {"operation": "alquiler", "price": {"min": 1, "max": 2, "currency": "EUR"}}, "reason": "moneda desconocida" },
     { "query": {}, "reason": "falta la operación" },
     { "query": { "operation": "permuta" }, "reason": "operación desconocida" },
     { "query": { "operation": "alquiler", "property_type": "castillos" }, "reason": "tipo desconocido" },

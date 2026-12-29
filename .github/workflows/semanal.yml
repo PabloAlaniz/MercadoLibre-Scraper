@@ -59,6 +59,32 @@ jobs:
         env:
           HYPOTHESIS_PROFILE: largo
 
+  mutation:
+    name: Mutación de los núcleos
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+          cache: pip
+      - run: pip install -e ".[dev,dashboard]" "mutmut==3.10.0"
+      # Informa cuántos cambios al código pasan sin que ninguna prueba falle.
+      # No hay un mínimo: es para mirar la tendencia y dónde faltan pruebas.
+      - run: mutmut run
+      - name: Resumen
+        if: always()
+        run: |
+          {
+            echo '```'
+            mutmut results --all true | awk -F': ' 'NF>1{print $NF}' | sort | uniq -c
+            echo '```'
+            echo 'Sobrevivientes por módulo:'
+            echo '```'
+            mutmut results | awk -F'.x' '{print $1}' | sort | uniq -c | sort -rn
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
   fuzz:
     name: Fuzzing largo
     runs-on: ubuntu-latest

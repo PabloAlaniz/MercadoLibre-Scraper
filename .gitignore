@@ -26,11 +26,13 @@ MANIFEST
 # Testing
 .pytest_cache/
 .hypothesis/
+mutants/
 .coverage
 htmlcov/
 .tox/
 .nox/
 .hypothesis/
+mutants/
 pytestdebug.log
 
 # Virtual environments

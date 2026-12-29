@@ -143,16 +143,17 @@ def test_search_page_and_reload():
 
 
 @pytest.mark.parametrize(
-    ("services", "text"),
+    ("answer", "text"),
     [
-        (Services(error=BlockedError("captcha")), "pidió una verificación"),
-        (Services(ProductSearchResult(complete=False, stopped=STOPPED_BLOCKED)), "pidió una verificación"),
-        (Services(error=InvalidQueryError("la búsqueda necesita un texto")), "No se pudo buscar"),
-        (Services(error=PageFetchError("sin conexión")), "No se pudo buscar: sin conexión"),
-        (Services(ProductSearchResult()), "No hay publicaciones"),
+        ({"error": BlockedError("captcha")}, "pidió una verificación"),
+        ({"result": ProductSearchResult(complete=False, stopped=STOPPED_BLOCKED)}, "pidió una verificación"),
+        ({"error": InvalidQueryError("la búsqueda necesita un texto")}, "No se pudo buscar"),
+        ({"error": PageFetchError("sin conexión")}, "No se pudo buscar: sin conexión"),
+        ({"result": ProductSearchResult()}, "No hay publicaciones"),
     ],
 )
-def test_search_states(services, text):
+def test_search_states(answer, text):
+    services = Services(**answer)  # uno nuevo por caso: cuenta sus búsquedas
     web = client(services)
     assert text in web.get("/?q=cosa").text
     web.get("/?q=cosa")

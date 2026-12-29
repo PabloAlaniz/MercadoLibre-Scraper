@@ -207,6 +207,8 @@ que valer siempre (paginar dos veces da lo mismo, ninguna página rompe la
 lectura). Una vez por semana, y a pedido, el flujo «Semanal» prueba con las
 dependencias más nuevas, busca vulnerabilidades conocidas, corre el fuzzing
 de Go por más tiempo y compara la API del módulo con la última versión.
+También corre pruebas de mutación sobre los núcleos (`mutmut run`): cambia el
+código de a un detalle y cuenta cuántos cambios pasan sin que una prueba falle.
 
 Las pruebas de `tests/browser/` recorren el dashboard en un navegador, con
 publicaciones de muestra: búsqueda, cambio de moneda, relectura, gráfico,

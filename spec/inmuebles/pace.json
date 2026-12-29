@@ -34,6 +34,9 @@
     { "profile": "off",    "attempt": 1, "want": null }
   ],
   "invalid": [
+    { "reason": "descanso negativo", "change": {"rest_min": -1} },
+    { "reason": "espera ante el bloqueo negativa", "change": {"block_wait": -1} },
+    { "reason": "tope de espera negativo", "change": {"max_block_wait": -1} },
     { "reason": "pausa negativa",                     "change": { "min_delay": -1 } },
     { "reason": "pausa máxima menor que la mínima",   "change": { "max_delay": 1 } },
     { "reason": "descanso máximo menor que el mínimo", "change": { "rest_max": 5 } },
