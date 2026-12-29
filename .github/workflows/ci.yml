@@ -2,46 +2,92 @@ name: CI
 
 on:
   push:
-    branches: [main, master]
+    branches: [main]
   pull_request:
-    branches: [main, master]
+    branches: [main]
+
+permissions:
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  test:
-    name: Python ${{ matrix.python-version }}
+  lint:
+    name: Lint y tipos
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+          cache: pip
+      - run: pip install -e ".[dev,dashboard]"
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: mypy
+
+  test:
+    name: Python ${{ matrix.python-version }} (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os: [ubuntu-latest]
         python-version: ['3.13', '3.14', '3.15']
+        include:
+          - os: windows-latest
+            python-version: '3.13'
     steps:
-      - uses: actions/checkout@v7
-
-      - name: Set up Python
-        uses: actions/setup-python@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
+          cache: pip
+      - run: pip install -e ".[dev,dashboard]"
+      - run: pytest --cov --cov-report=html --cov-report=term
+      - name: Resumen de cobertura
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.13'
+        run: coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.13'
+        with:
+          name: cobertura
+          path: htmlcov
 
-      - name: Install dependencies
+  package:
+    name: Paquete
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - name: Construir
         run: |
-          python -m pip install --upgrade pip
-          pip install -e ".[dev,dashboard]"
+          pip install build twine
+          python -m build
+          twine check --strict dist/*
+      - name: Instalar el paquete construido y probar los comandos
+        run: |
+          python -m venv "$RUNNER_TEMP/venv"
+          wheel="$(ls "$PWD"/dist/*.whl)"
+          cd "$RUNNER_TEMP"
+          venv/bin/pip install "$wheel"
+          venv/bin/ml-productos --help
+          venv/bin/ml-inmuebles --help
+          if venv/bin/ml-dashboard 2> sin-flask.txt; then exit 1; fi
+          grep -q "mlscraper\[dashboard\]" sin-flask.txt
+          venv/bin/pip install "$wheel[dashboard]"
+          MLSCRAPER_HOME="$RUNNER_TEMP/home" venv/bin/python - <<'PY'
+          from mlscraper.bootstrap import create_price_history, create_product_services, create_property_services
+          from mlscraper.interfaces.dashboard.app import create_app
 
-      - name: Lint with ruff
-        run: ruff check .
-
-      - name: Check formatting
-        run: ruff format --check .
-
-      - name: Check types
-        run: mypy
-
-      - name: Test with pytest
-        run: pytest -v
+          client = create_app(create_product_services(), create_property_services(), create_price_history()).test_client()
+          assert client.get("/").status_code == 200
+          assert client.get("/static/guia.css").status_code == 200
+          PY
 
   go:
     name: Go
@@ -50,14 +96,30 @@ jobs:
       run:
         working-directory: go
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-go@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go/go.mod
+          cache-dependency-path: go/go.sum
       - run: test -z "$(gofmt -l .)"
       - run: go vet ./...
-      - uses: golangci/golangci-lint-action@v10
+      - uses: golangci/golangci-lint-action@7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6 # v10.0.0
         with:
           version: v2.16.0
           working-directory: go
-      - run: go test -race -count=1 ./...
+      - run: go test -race -count=1 -coverprofile=cover.out ./...
+      - name: Resumen de cobertura
+        run: |
+          {
+            echo '```'
+            go tool cover -func=cover.out | tail -n 1
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  ci-ok:
+    name: ci-ok
+    if: always()
+    needs: [lint, test, package, go]
+    runs-on: ubuntu-latest
+    steps:
+      - run: ${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
