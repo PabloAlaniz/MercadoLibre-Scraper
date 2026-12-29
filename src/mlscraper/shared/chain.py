@@ -4,6 +4,10 @@ Una capa que no reconoce la página lanza NoDataError y responde la
 siguiente. Si una capa falla por otra cosa (un error del parser), también
 responde la siguiente, y la falla queda en el log. Cuando ninguna responde,
 el error dice por qué no pudo cada una.
+
+Una capa también puede responder sin entender la página: si el sitio le
+cambia el nombre a un dato, devuelve los resultados sin él. Por eso una
+página de resultados se le pide a la primera capa cuya lectura es creíble.
 """
 
 from __future__ import annotations
@@ -51,12 +55,39 @@ def _no_data(what: str, reasons: list[str]) -> NoDataError:
     return NoDataError(f"ningún parser reconoció {what}{detail}")
 
 
-def first_reading[P: Named, R: Reading](parsers: Sequence[P], read: Callable[[P], R], *, what: str) -> R:
-    """Lo que lee la primera capa que reconoce la página."""
+# Con menos resultados que estos no se juzga una lectura por sus precios.
+MIN_ITEMS_TO_JUDGE = 5
+# De cada cuántos resultados al menos uno tiene que traer precio.
+PRICED_ONE_IN = 5
+
+
+class Priced(Protocol):
+    @property
+    def price(self) -> object: ...
+
+
+def mostly_priced(items: Sequence[Priced]) -> bool:
+    """Si una lista de resultados trae los precios que cabe esperar. Que casi
+    ninguno lo traiga es señal de que la capa no entendió la página."""
+    priced = sum(1 for item in items if item.price is not None)
+    return len(items) < MIN_ITEMS_TO_JUDGE or priced * PRICED_ONE_IN >= len(items)
+
+
+def credible_reading[P: Named, R: Reading](
+    parsers: Sequence[P], read: Callable[[P], R], *, credible: Callable[[R], bool], what: str
+) -> R:
+    """Lo que lee la primera capa cuya lectura es creíble. Si ninguna lo es,
+    lo que leyó la primera que respondió: es mejor que nada, y queda avisado."""
     reasons: list[str] = []
+    first: R | None = None
     for reading in _readings(parsers, read, reasons):
-        return reading
-    raise _no_data(what, reasons)
+        if credible(reading):
+            return reading
+        first = first or reading
+    if first is None:
+        raise _no_data(what, reasons)
+    logger.warning("ninguna capa leyó bien %s: los resultados pueden venir sin precio", what)
+    return first
 
 
 def merged_reading[P: Named, R: Reading](

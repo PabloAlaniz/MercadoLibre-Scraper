@@ -53,6 +53,8 @@ class StateParser:
                 continue
             seen.add(lid)
             page.listings.append(self._card(as_dict(card), lid, url))
+        if state["results"] and not page.listings:
+            raise NoDataError(f"de {len(state['results'])} resultados no se pudo leer ningún aviso")
         pagination = as_dict(state.get("pagination"))
         total = max(_int(pagination.get("results_limit")), len(page.listings))
         page.paging = Paging(

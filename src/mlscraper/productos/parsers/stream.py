@@ -32,7 +32,10 @@ class StreamParser:
         if response is None or not isinstance(response.get("results"), list):
             raise NoDataError("la página no trae resultados en el flujo")
         products = [_product(card) for result in response["results"] if isinstance(card := dig(result, "polycard"), dict)]
-        return Page(products=[p for p in products if p.id], paging=_paging(response), parser=self.name)
+        found = [p for p in products if p.id]
+        if response["results"] and not found:
+            raise NoDataError(f"de {len(response['results'])} resultados no se pudo leer ningún producto")
+        return Page(products=found, paging=_paging(response), parser=self.name)
 
 
 def _paging(response: JsonObject) -> Paging:

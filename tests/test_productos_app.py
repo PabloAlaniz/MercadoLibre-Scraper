@@ -246,7 +246,7 @@ def test_paced_fetcher_takes_any_pace():
 
 def test_chain_says_why_each_layer_failed(caplog):
     from mlscraper.productos import NoDataError
-    from mlscraper.shared.chain import first_reading, merged_reading
+    from mlscraper.shared.chain import merged_reading
 
     class Layer:
         def __init__(self, name, answer):
@@ -259,10 +259,10 @@ def test_chain_says_why_each_layer_failed(caplog):
 
     layers = [Layer("a", NoDataError("sin estado")), Layer("b", KeyError("roto"))]
     with pytest.raises(NoDataError, match=r"la ficha \(a: sin estado; b: KeyError: 'roto'\)"):
-        first_reading(layers, Layer.read, what="la ficha")
+        merged_reading(layers, Layer.read, fill=lambda dst, src: None, what="la ficha")
     assert "el parser b falló" in caplog.text and "el parser a" not in caplog.text
     with pytest.raises(NoDataError, match=r"ningún parser reconoció la página$"):
-        first_reading([], Layer.read, what="la página")
+        merged_reading([], Layer.read, fill=lambda dst, src: None, what="la página")
 
     first, second = Product(id="MLA1"), Product(id="MLA2", title="Otro")
     layers = [Layer("a", KeyError("roto")), Layer("b", first), Layer("c", second)]
