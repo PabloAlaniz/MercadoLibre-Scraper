@@ -135,6 +135,7 @@ def test_stream_documents_reads_the_site_serialization():
         stream_page('0:{"optimizedResponse":null}\n'),
         stream_page('0:{"otra":{}}\n'),
     ],
+    ids=repr,
 )
 def test_stream_parser_without_results(body):
     with pytest.raises(NoDataError):
@@ -264,6 +265,7 @@ def test_detail_falls_back_layer_by_layer(without, leader):
         b'<script type="application/ld+json">{"@type":"Product","name":"Sin id"}</script><h1 class="ui-pdp-title">Sin id</h1>',
         b'<script type="application/ld+json">{"@type":"BreadcrumbList"}</script>',
     ],
+    ids=repr,
 )
 def test_detail_parsers_without_data(parser, body):
     with pytest.raises(NoDataError):
@@ -272,8 +274,11 @@ def test_detail_parsers_without_data(parser, body):
         DetailChain([parser]).parse_detail(body, "")
 
 
-def test_detail_parsers_tolerate_incomplete_data():
-    url = "https://articulo.mercadolibre.com.ar/MLA-123456789-algo-_JM"
+ITEM_URL = "https://articulo.mercadolibre.com.ar/MLA-123456789-algo-_JM"
+
+
+def test_state_detail_tolerates_incomplete_data():
+    url = ITEM_URL
     state = {
         "id": "MLA123456789",
         "components": {
@@ -315,6 +320,10 @@ def test_detail_parsers_tolerate_incomplete_data():
         "attributes": {"Marca": "Acme", "Año": "s/d"},
         "parser": "state",
     }
+
+
+def test_jsonld_detail_tolerates_incomplete_data():
+    url = ITEM_URL
     ld = {
         "@type": "Product",
         "name": "Algo",
@@ -327,6 +336,10 @@ def test_detail_parsers_tolerate_incomplete_data():
     product = JsonLdParser().parse_detail(f'<script type="application/ld+json">{json.dumps(ld)}</script>'.encode(), url)
     assert (product.id, product.price.amount, product.brand) == ("MLA123456789", 1500.5, "Acme")
     assert (product.photos, product.rating) == (["a.webp"], None)
+
+
+def test_html_detail_tolerates_incomplete_data():
+    url = ITEM_URL
     page = f'<link rel="canonical" href="{url}"><h1 class="ui-pdp-title">Algo</h1><meta itemprop="price" content="caro">'
     product = HtmlParser().parse_detail(page.encode(), "")
     assert (product.id, product.price, product.condition, product.attributes) == ("MLA123456789", None, "", {})

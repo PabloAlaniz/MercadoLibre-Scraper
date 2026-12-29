@@ -199,6 +199,35 @@ def test_an_absurd_measure_is_not_a_measure():
     assert listing.features.other == {"Ambientes": "99999999999999999999"}
 
 
+def test_pace_at_its_edges():
+    """Los bordes de la cuenta: descansar en cada pedido, no acelerar, topes en cero o iguales."""
+    base = Pace(min_delay=2, max_delay=2, rest_every=1, rest_min=7, rest_max=7, slowdown=1)
+    assert base.validate().delay(1, blocked=False, rnd=0) == 7  # con rest_every 1 descansa siempre
+    assert base.delay(3, blocked=True, rnd=0) == 7  # slowdown 1 no cambia la espera
+    assert Pace(min_delay=2, max_delay=2, slowdown=3).delay(1, blocked=True, rnd=0) == 6
+    waits = Pace(max_retries=3, block_wait=10, block_backoff=1, max_block_wait=10).validate()
+    assert [waits.block_wait_for(n) for n in (1, 2, 3)] == [10, 10, 10]  # el tope puede igualar la espera
+    growing = Pace(max_retries=3, block_wait=10, block_backoff=2, max_block_wait=0).validate()
+    assert [growing.block_wait_for(n) for n in (1, 2, 3)] == [10, 20, 40]  # tope 0: sin tope
+    capped = Pace(max_retries=3, block_wait=10, block_backoff=2, max_block_wait=1).block_wait_for(3)
+    assert capped == 1
+    with pytest.raises(InvalidPaceError, match=r"perfil 'turbo' \(opciones: .+, .+\)"):
+        pace_profile("turbo")
+
+
+def test_errors_say_what_was_wrong():
+    with pytest.raises(InvalidQueryError, match="rango de precio 6-5"):
+        search_url(Query.from_dict({"operation": "venta", "price": {"min": 6, "max": 5}}))
+    with pytest.raises(InvalidQueryError, match=r"ambientes: .* entre 1 y 20"):
+        search_url(Query.from_dict({"operation": "venta", "rooms": {"exact": 21}}))
+    with pytest.raises(InvalidQueryError, match="operación 'permuta'"):
+        search_url(Query.from_dict({"operation": "permuta"}))
+    with pytest.raises(InvalidQueryError, match=r"la página empieza en 1 \(0\)"):
+        search_url(Query.from_dict({"operation": "venta"}), 0)
+    with pytest.raises(InvalidPaceError, match="las esperas no pueden ser negativas"):
+        Pace(min_delay=-1).validate()
+
+
 @pytest.mark.parametrize("field", ["block_backoff", "slowdown"])
 @pytest.mark.parametrize("value", [float("nan"), float("inf")])
 def test_pace_factors_must_be_numbers(field, value):

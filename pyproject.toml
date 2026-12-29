@@ -35,8 +35,11 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
+testpaths = ["tests"]
 # Una advertencia es un fallo: un archivo o una base sin cerrar no pasa de largo.
 filterwarnings = ["error"]
+# Los nombres de los casos van tal cual, con sus acentos.
+disable_test_id_escaping_and_forfeit_all_rights_to_community_support = true
 
 [tool.coverage.run]
 branch = true
@@ -99,3 +102,10 @@ max-positional-args = 3
 
 [tool.ruff.lint.isort]
 known-first-party = ["mlscraper"]
+
+# Pruebas de mutación de los núcleos, que no usan la red: `mutmut run`.
+[tool.mutmut]
+source_paths = ["src/mlscraper/shared", "src/mlscraper/inmuebles", "src/mlscraper/productos"]
+tests_dir = ["tests"]
+also_copy = ["spec", "src/mlscraper"]
+pytest_add_cli_args = ["-p", "no:randomly", "-p", "no:cacheprovider", "--ignore=tests/browser", "--ignore=tests/test_properties.py", "--ignore=tests/test_architecture.py"]
