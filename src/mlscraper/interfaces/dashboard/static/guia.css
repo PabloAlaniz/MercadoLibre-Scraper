@@ -282,7 +282,7 @@ td.col-rank::before { content: counter(fila); }
 
   /* Cada publicación pasa a ser un bloque: título, datos, precio y dónde cae. */
   .guide thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .guide tbody tr { display: grid; grid-template-columns: 1.75rem repeat(3, max-content) 1fr auto; column-gap: 0.5rem; padding-block: 0.6rem; }
+  .guide tbody tr { display: grid; grid-template-columns: 1.75rem repeat(3, max-content) minmax(0, 1fr) auto; column-gap: 0.5rem; padding-block: 0.6rem; }
   .guide td, .guide tbody th { padding: 0; }
   .guide td.col-rank { grid-row: 1 / span 3; width: auto; padding-top: 0.15rem; }
   .guide .col-title { grid-column: 2 / span 4; }
@@ -292,11 +292,25 @@ td.col-rank::before { content: counter(fila); }
   .guide td[data-label]::before { content: attr(data-label) " "; }
   .guide .col-track { grid-column: 2 / -1; width: auto; padding-top: 0.25rem; }
   .guide .col-track:empty { display: none; }
-  .track { flex: 1 1 auto; width: auto; max-width: 14rem; }
+  .track { flex: 1 1 0; width: auto; min-width: 0; max-width: 14rem; }
   .areas .col-spread { display: none; }
   .areas td, .areas tbody th, .areas thead th { padding-inline: 0.4rem; }
   .areas thead th { white-space: normal; }
   .areas .track { min-width: 3.5rem; }
+}
+
+/* Pantallas muy angostas: las pestañas se aprietan para entrar en una línea. */
+@media (max-width: 23rem) {
+  .tabs { gap: 0; }
+  .tab { padding-inline: 0.7rem; }
+  /* El precio baja a su propia línea, debajo del título. */
+  .guide tbody tr { grid-template-columns: 1.75rem repeat(3, max-content) minmax(0, 1fr); }
+  .guide td.col-rank { grid-row: 1 / span 4; }
+  .guide .col-title { grid-column: 2 / -1; }
+  .guide .col-price { grid-column: 2 / -1; grid-row: 2; text-align: left; }
+  .guide td[data-label] { grid-row: 3; }
+  .areas td, .areas tbody th, .areas thead th { padding-inline: 0.25rem; }
+  .areas .track { min-width: 2.5rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

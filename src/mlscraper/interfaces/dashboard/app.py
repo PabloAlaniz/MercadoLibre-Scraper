@@ -28,6 +28,7 @@ from mlscraper.interfaces.dashboard.search import (
 from mlscraper.interfaces.dashboard.sections import ProductSection, PropertySection, Section
 from mlscraper.productos import VERTICAL_PRODUCTS, VERTICAL_VEHICLES, BlockedError, ScraperError
 from mlscraper.shared.pace import DEFAULT_PACE, Pace, pace_profile
+from mlscraper.shared.spreadsheet import safe_rows
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -47,7 +48,13 @@ EXAMPLES = (
     SearchForm(vertical=VERTICAL_PROPERTIES, operation="venta", property_type="departamentos", location="capital-federal"),
     SearchForm(vertical=VERTICAL_PROPERTIES, operation="alquiler", property_type="departamentos", location="mendoza"),
 )
-CONTENT_POLICY = "default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; form-action 'self'; base-uri 'none'"
+CONTENT_POLICY = (
+    "default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; "
+    "form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
+)
+# El dashboard solo se abre desde esta computadora: un pedido que llega con
+# otro nombre de host viene de una página ajena que apunta acá.
+TRUSTED_HOSTS = ["127.0.0.1", "localhost"]
 BLOCKED = (
     "El sitio pidió una verificación y no dejó leer la búsqueda. Suele pasar un rato después: "
     "esperá unos minutos y volvé a intentar."
@@ -154,6 +161,7 @@ class Pages:
             form=form,
             page=page,
             problem=problem,
+            wanted=currency,
             saved=[] if form.asked else self.saved(),
             examples=EXAMPLES,
             **CHOICES,
@@ -168,7 +176,7 @@ class Pages:
         out = io.StringIO()
         writer = csv.DictWriter(out, fieldnames=table.columns)
         writer.writeheader()
-        writer.writerows(table.rows)
+        writer.writerows(safe_rows(table.rows))
         return Response(
             out.getvalue().encode("utf-8-sig"),
             mimetype="text/csv",
@@ -211,6 +219,7 @@ def create_app(
 ) -> Flask:
     """The app over the given services."""
     app = Flask(__name__)
+    app.config["TRUSTED_HOSTS"] = TRUSTED_HOSTS
     goods = ProductSection(products)
     sections: dict[str, Section] = {
         VERTICAL_PRODUCTS: goods,
