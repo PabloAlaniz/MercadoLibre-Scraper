@@ -161,7 +161,12 @@ def _split_search_url(raw_url: str) -> tuple[str, str] | None:
         path, filters = path[:i].rstrip("/"), path[i:]
     if not path or any(c in path + filters for c in " \t\n\\%"):
         return None
-    return path, _OFFSET_RE.sub("", filters).replace(_NO_INDEX, "")
+    # Al quitar una marca puede quedar armada otra: se repite hasta que no cambie.
+    while (cleaned := _OFFSET_RE.sub("", filters).replace(_NO_INDEX, "")) != filters:
+        filters = cleaned
+    if filters and not filters.startswith("_"):
+        return None  # lo que queda no es un filtro: la URL no es de una búsqueda
+    return path, filters
 
 
 def search_page_url(search_url_: str, page: int = 1) -> str:

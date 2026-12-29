@@ -142,32 +142,70 @@ def test_pages_cap():
     assert (paging.total, paging.pages, paging.page) == (506012, MAX_PAGES, 1)
 
 
-GARBAGE = [
-    b"",
-    b"<html>",
-    b"_n.ctx.r=",
-    b"_n.ctx.r={",
-    b'_n.ctx.r={"appProps":null}',
-    b"_n.ctx.r=[1]",
-    b'_n.ctx.r={"appProps":{"pageProps":{"initialState":{"results":[{"polycard":null},{},3]}}}}',
-    b'_n.ctx.r={"appProps":{"pageProps":{"initialState":{"id":7,"components":[]}}}}',
-    b'<script type="application/ld+json">{"@graph":[{"offers":null},7]}</script>',
-    b'<script type="application/ld+json">[1,2]</script><h1 class="ui-pdp-title"></h1>',
-    b'<div class="poly-card"><a class="poly-component__title" href="/x">sin ficha</a></div><div class="poly-card"></div>',
-]
+TOLERANCE = json.loads((SPEC / "tolerance.json").read_text(encoding="utf-8"))
+DETAIL_URL = "https://departamento.mercadolibre.com.ar/MLA-1000000001-x-_JM"
 
 
-@pytest.mark.parametrize("data", GARBAGE)
+@pytest.mark.parametrize("data", TOLERANCE["garbage"])
 def test_garbage_never_crashes(data):
     reader = default_reader()
     try:
-        page = reader.parse_listing_page(data, "https://inmuebles.mercadolibre.com.ar/alquiler/")
+        page = reader.parse_listing_page(data.encode(), "https://inmuebles.mercadolibre.com.ar/alquiler/")
     except NoDataError:
         pass
     else:
         assert page.listings == []
     with pytest.raises(NoDataError):
-        reader.parse_detail(data, "https://departamento.mercadolibre.com.ar/MLA-2293165695-x-_JM")
+        reader.parse_detail(data.encode(), "https://inmuebles.mercadolibre.com.ar/alquiler/")
+
+
+@pytest.mark.parametrize("case", TOLERANCE["listing"], ids=lambda c: c["name"])
+def test_a_broken_datum_costs_only_itself(case):
+    reader = default_reader()
+    if case.get("no_data"):
+        with pytest.raises(NoDataError):
+            reader.parse_listing_page(case["body"].encode(), "")
+        return
+    page = reader.parse_listing_page(case["body"].encode(), "")
+    priced = sum(1 for listing in page.listings if listing.price)
+    assert (len(page.listings), priced, page.parser) == (case["listings"], case["priced"], case["parser"])
+    assert page.fallback == (case["parser"] != "state")
+
+
+@pytest.mark.parametrize("case", TOLERANCE["detail"], ids=lambda c: c["name"])
+def test_coordinates_come_whole_or_not_at_all(case):
+    location = default_reader().parse_detail(case["body"].encode(), DETAIL_URL).location
+    assert (location.lat, location.lon) == (case["lat"], case["lon"])
+
+
+def test_html_alone_needs_the_url_to_name_the_listing():
+    body = b'<h1 class="ui-pdp-title">Depto</h1>'
+    assert HtmlParser().parse_detail(body, DETAIL_URL).id == "MLA1000000001"
+    with pytest.raises(NoDataError):
+        HtmlParser().parse_detail(body, "https://inmuebles.mercadolibre.com.ar/alquiler/")
+
+
+def test_an_absurd_measure_is_not_a_measure():
+    from mlscraper.inmuebles import reading
+    from mlscraper.inmuebles.model import Features, Listing
+
+    features = Features()
+    reading.card_attribute(features, "99999999999999999999 ambs.")
+    reading.card_attribute(features, "3 dorms.")
+    assert (features.rooms, features.bedrooms) == (None, 3)
+    listing = Listing()
+    reading.apply_specs(listing, [("Ambientes", "99999999999999999999"), ("Baños", "2")])
+    assert (listing.features.rooms, listing.features.bathrooms) == (None, 2)
+    assert listing.features.other == {"Ambientes": "99999999999999999999"}
+
+
+@pytest.mark.parametrize("field", ["block_backoff", "slowdown"])
+@pytest.mark.parametrize("value", [float("nan"), float("inf")])
+def test_pace_factors_must_be_numbers(field, value):
+    from dataclasses import replace
+
+    with pytest.raises(InvalidPaceError):
+        replace(pace_profile(DEFAULT_PACE), **{field: value}).validate()
 
 
 def test_page_size():

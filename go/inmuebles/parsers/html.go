@@ -188,7 +188,10 @@ func (p HTML) ParseDetail(body []byte, pageURL string) (inmuebles.Listing, error
 		return inmuebles.Listing{}, inmuebles.ErrNoData
 	}
 	li.URL = inmuebles.CanonicalURL(pageURL)
-	li.ID, _ = inmuebles.ListingID(li.URL)
+	if li.ID, _ = inmuebles.ListingID(li.URL); li.ID == "" {
+		// El HTML no trae el id: sin la URL de la ficha no hay aviso que devolver.
+		return inmuebles.Listing{}, inmuebles.ErrNoData
+	}
 	headline, _, _ := strings.Cut(nodeText(nodes.subtitle), "|")
 	li.PropertyType, li.Operation = reading.Headline(headline)
 	li.Description = reading.Lines(nodeText(nodes.description))

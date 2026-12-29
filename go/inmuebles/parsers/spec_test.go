@@ -26,7 +26,7 @@ type fixture struct {
 	URL  string `json:"url"`
 }
 
-func fixtures(t *testing.T) []fixture {
+func fixtures(t testing.TB) []fixture {
 	t.Helper()
 	raw, err := os.ReadFile(filepath.Join(specDir, "fixtures.json"))
 	if err != nil {
@@ -44,7 +44,7 @@ func fixtures(t *testing.T) []fixture {
 	return f.Fixtures
 }
 
-func body(t *testing.T, name string) []byte {
+func body(t testing.TB, name string) []byte {
 	t.Helper()
 	raw, err := os.ReadFile(filepath.Join(specDir, "fixtures", name))
 	if err != nil {
@@ -266,19 +266,105 @@ func TestPagesCap(t *testing.T) {
 	}
 }
 
+type tolerance struct {
+	Listing []struct {
+		Name     string `json:"name"`
+		Body     string `json:"body"`
+		NoData   bool   `json:"no_data"`
+		Listings int    `json:"listings"`
+		Priced   int    `json:"priced"`
+		Parser   string `json:"parser"`
+	} `json:"listing"`
+	Detail []struct {
+		Name string   `json:"name"`
+		Body string   `json:"body"`
+		Lat  *float64 `json:"lat"`
+		Lon  *float64 `json:"lon"`
+	} `json:"detail"`
+	Garbage []string `json:"garbage"`
+}
+
+func toleranceCases(t testing.TB) tolerance {
+	t.Helper()
+	raw, err := os.ReadFile(filepath.Join(specDir, "tolerance.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var v tolerance
+	if err := json.Unmarshal(raw, &v); err != nil {
+		t.Fatal(err)
+	}
+	if len(v.Listing) == 0 || len(v.Detail) == 0 || len(v.Garbage) == 0 {
+		t.Fatal("tolerance.json incompleto")
+	}
+	return v
+}
+
+const detailURL = "https://departamento.mercadolibre.com.ar/MLA-1000000001-x-_JM"
+
 // TestGarbage: entradas rotas dan ErrNoData, nunca un pánico.
 func TestGarbage(t *testing.T) {
-	inputs := [][]byte{nil, []byte("<html>"), []byte("_n.ctx.r="), []byte("_n.ctx.r={"), []byte(`_n.ctx.r={"appProps":null}`),
-		[]byte(`_n.ctx.r={"appProps":{"pageProps":{"initialState":{"results":[{"polycard":null},{}]}}}}`),
-		[]byte(`<script type="application/ld+json">{"@graph":[{"offers":null}]}</script>`),
-		[]byte(`<script type="application/ld+json">[1,2]</script><h1 class="ui-pdp-title"></h1>`),
-		[]byte(`<div class="poly-card"><a class="poly-component__title" href="/x">sin ficha</a></div><div class="poly-card"></div>`)}
-	for _, in := range inputs {
-		if p, err := parsers.Default().ParseListingPage(in, "https://inmuebles.mercadolibre.com.ar/alquiler/"); err == nil && len(p.Listings) > 0 {
+	for _, in := range toleranceCases(t).Garbage {
+		if p, err := parsers.Default().ParseListingPage([]byte(in), "https://inmuebles.mercadolibre.com.ar/alquiler/"); err == nil && len(p.Listings) > 0 {
 			t.Errorf("listado %q: %+v", in, p)
 		}
-		if l, err := parsers.Default().ParseDetail(in, "https://departamento.mercadolibre.com.ar/MLA-2293165695-x-_JM"); !errors.Is(err, inmuebles.ErrNoData) {
+		if l, err := parsers.Default().ParseDetail([]byte(in), "https://inmuebles.mercadolibre.com.ar/alquiler/"); !errors.Is(err, inmuebles.ErrNoData) {
 			t.Errorf("ficha %q: %+v, %v", in, l, err)
 		}
+	}
+}
+
+// TestBrokenDatum: un dato con un tipo inesperado se pierde solo.
+func TestBrokenDatum(t *testing.T) {
+	for _, c := range toleranceCases(t).Listing {
+		t.Run(c.Name, func(t *testing.T) {
+			p, err := parsers.Default().ParseListingPage([]byte(c.Body), "")
+			if c.NoData {
+				if !errors.Is(err, inmuebles.ErrNoData) {
+					t.Fatalf("quería ErrNoData, dio %+v, %v", p, err)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			priced := 0
+			for _, li := range p.Listings {
+				if li.Price != nil {
+					priced++
+				}
+			}
+			if len(p.Listings) != c.Listings || priced != c.Priced || p.Parser != c.Parser || p.Fallback != (c.Parser != inmuebles.ParserState) {
+				t.Errorf("dio %d avisos, %d con precio, capa %s (fallback %v); quería %d, %d, %s",
+					len(p.Listings), priced, p.Parser, p.Fallback, c.Listings, c.Priced, c.Parser)
+			}
+		})
+	}
+}
+
+// TestCoordinates: las dos coordenadas o ninguna, y siempre números.
+func TestCoordinates(t *testing.T) {
+	same := func(a, b *float64) bool { return (a == nil) == (b == nil) && (a == nil || *a == *b) }
+	for _, c := range toleranceCases(t).Detail {
+		t.Run(c.Name, func(t *testing.T) {
+			li, err := parsers.Default().ParseDetail([]byte(c.Body), detailURL)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !same(li.Location.Lat, c.Lat) || !same(li.Location.Lon, c.Lon) {
+				t.Errorf("dio %v, %v", li.Location.Lat, li.Location.Lon)
+			}
+		})
+	}
+}
+
+// TestHTMLDetailNeedsURL: sin la URL de la ficha el HTML no alcanza.
+func TestHTMLDetailNeedsURL(t *testing.T) {
+	body := []byte(`<h1 class="ui-pdp-title">Depto</h1>`)
+	if li, err := (parsers.HTML{}).ParseDetail(body, detailURL); err != nil || li.ID != "MLA1000000001" {
+		t.Errorf("con la URL: %+v, %v", li, err)
+	}
+	if li, err := (parsers.HTML{}).ParseDetail(body, "https://inmuebles.mercadolibre.com.ar/alquiler/"); !errors.Is(err, inmuebles.ErrNoData) {
+		t.Errorf("sin la URL: %+v, %v", li, err)
 	}
 }

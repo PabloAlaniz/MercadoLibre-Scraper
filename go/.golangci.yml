@@ -5,10 +5,12 @@ linters:
   enable:
     - bodyclose
     - copyloopvar
+    - errchkjson
     - errorlint
     - gocritic
     - gocyclo
     - gosec
+    - modernize
     - nilerr
     - noctx
     - perfsprint

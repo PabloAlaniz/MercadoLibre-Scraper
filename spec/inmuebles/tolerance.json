@@ -1,0 +1,139 @@
+{
+  "_about": "Páginas mínimas con datos rotos o inesperados. Un dato con otro tipo se pierde solo; el resto se lee.",
+  "listing": [
+    {
+      "name": "un precio como texto",
+      "body": "<script>_n.ctx.r={\"appProps\": {\"pageProps\": {\"initialState\": {\"results\": [{\"polycard\": {\"metadata\": {\"url\": \"departamento.mercadolibre.com.ar/MLA-1000000001-depto-1-_JM\"}, \"components\": [{\"type\": \"title\", \"title\": {\"text\": \"Depto 1\"}}, {\"type\": \"price\", \"price\": {\"current_price\": {\"value\": 100001, \"currency\": \"USD\"}}}, {\"type\": \"attributes_list\", \"attributes_list\": {\"texts\": [\"3 ambs.\", \"70 m² totales\"]}}]}}, {\"polycard\": {\"metadata\": {\"url\": \"departamento.mercadolibre.com.ar/MLA-1000000002-depto-2-_JM\"}, \"components\": [{\"type\": \"title\", \"title\": {\"text\": \"Depto 2\"}}, {\"type\": \"price\", \"price\": {\"current_price\": {\"value\": \"100\", \"currency\": \"USD\"}}}, {\"type\": \"attributes_list\", \"attributes_list\": {\"texts\": [\"3 ambs.\", \"70 m² totales\"]}}]}}], \"pagination\": {}}}}}</script>",
+      "listings": 2,
+      "priced": 1,
+      "parser": "state"
+    },
+    {
+      "name": "un título como texto",
+      "body": "<script>_n.ctx.r={\"appProps\": {\"pageProps\": {\"initialState\": {\"results\": [{\"polycard\": {\"metadata\": {\"url\": \"departamento.mercadolibre.com.ar/MLA-1000000001-depto-1-_JM\"}, \"components\": [{\"type\": \"title\", \"title\": {\"text\": \"Depto 1\"}}, {\"type\": \"price\", \"price\": {\"current_price\": {\"value\": 100001, \"currency\": \"USD\"}}}, {\"type\": \"attributes_list\", \"attributes_list\": {\"texts\": [\"3 ambs.\", \"70 m² totales\"]}}]}}, {\"polycard\": {\"metadata\": {\"url\": \"departamento.mercadolibre.com.ar/MLA-1000000002-depto-2-_JM\"}, \"components\": [{\"type\": \"title\", \"title\": \"Depto\"}, {\"type\": \"price\", \"price\": {\"current_price\": {\"value\": 100002, \"currency\": \"USD\"}}}, {\"type\": \"attributes_list\", \"attributes_list\": {\"texts\": [\"3 ambs.\", \"70 m² totales\"]}}]}}], \"pagination\": {}}}}}</script>",
+      "listings": 2,
+      "priced": 2,
+      "parser": "state"
+    },
+    {
+      "name": "una característica que no es texto",
+      "body": "<script>_n.ctx.r={\"appProps\": {\"pageProps\": {\"initialState\": {\"results\": [{\"polycard\": {\"metadata\": {\"url\": \"departamento.mercadolibre.com.ar/MLA-1000000001-depto-1-_JM\"}, \"components\": [{\"type\": \"title\", \"title\": {\"text\": \"Depto 1\"}}, {\"type\": \"price\", \"price\": {\"current_price\": {\"value\": 100001, \"currency\": \"USD\"}}}, {\"type\": \"attributes_list\", \"attributes_list\": {\"texts\": [\"3 ambs.\", \"70 m² totales\"]}}]}}, {\"polycard\": {\"metadata\": {\"url\": \"departamento.mercadolibre.com.ar/MLA-1000000002-depto-2-_JM\"}, \"components\": [{\"type\": \"title\", \"title\": {\"text\": \"Depto 2\"}}, {\"type\": \"price\", \"price\": {\"current_price\": {\"value\": 100002, \"currency\": \"USD\"}}}, {\"type\": \"attributes_list\", \"attributes_list\": {\"texts\": [3, \"70 m² totales\"]}}]}}], \"pagination\": {}}}}}</script>",
+      "listings": 2,
+      "priced": 2,
+      "parser": "state"
+    },
+    {
+      "name": "componentes que no son una lista",
+      "body": "<script>_n.ctx.r={\"appProps\": {\"pageProps\": {\"initialState\": {\"results\": [{\"polycard\": {\"metadata\": {\"url\": \"departamento.mercadolibre.com.ar/MLA-1000000001-depto-1-_JM\"}, \"components\": [{\"type\": \"title\", \"title\": {\"text\": \"Depto 1\"}}, {\"type\": \"price\", \"price\": {\"current_price\": {\"value\": 100001, \"currency\": \"USD\"}}}, {\"type\": \"attributes_list\", \"attributes_list\": {\"texts\": [\"3 ambs.\", \"70 m² totales\"]}}]}}, {\"polycard\": {\"metadata\": {\"url\": \"departamento.mercadolibre.com.ar/MLA-1000000002-x-_JM\"}, \"components\": \"nada\"}}], \"pagination\": {}}}}}</script>",
+      "listings": 2,
+      "priced": 1,
+      "parser": "state"
+    },
+    {
+      "name": "paginación con textos",
+      "body": "<script>_n.ctx.r={\"appProps\": {\"pageProps\": {\"initialState\": {\"results\": [{\"polycard\": {\"metadata\": {\"url\": \"departamento.mercadolibre.com.ar/MLA-1000000001-depto-1-_JM\"}, \"components\": [{\"type\": \"title\", \"title\": {\"text\": \"Depto 1\"}}, {\"type\": \"price\", \"price\": {\"current_price\": {\"value\": 100001, \"currency\": \"USD\"}}}, {\"type\": \"attributes_list\", \"attributes_list\": {\"texts\": [\"3 ambs.\", \"70 m² totales\"]}}]}}], \"pagination\": {\"page_count\": \"3\", \"selected_page\": null}}}}}</script>",
+      "listings": 1,
+      "priced": 1,
+      "parser": "state"
+    },
+    {
+      "name": "JSON-LD con una imagen como lista",
+      "body": "<script type=\"application/ld+json\">{\"@graph\": [{\"name\": \"Depto 1\", \"image\": \"https://x.test/f.jpg\", \"offers\": {\"price\": 100001, \"priceCurrency\": \"USD\", \"url\": \"https://departamento.mercadolibre.com.ar/MLA-1000000001-depto-1-_JM\"}}, {\"name\": \"Depto 2\", \"image\": [\"https://x.test/a.jpg\"], \"offers\": {\"price\": 100002, \"priceCurrency\": \"USD\", \"url\": \"https://departamento.mercadolibre.com.ar/MLA-1000000002-depto-2-_JM\"}}]}</script>",
+      "listings": 2,
+      "priced": 2,
+      "parser": "jsonld"
+    },
+    {
+      "name": "JSON-LD con un precio como texto no numérico",
+      "body": "<script type=\"application/ld+json\">{\"@graph\": [{\"name\": \"Depto 1\", \"image\": \"https://x.test/f.jpg\", \"offers\": {\"price\": 100001, \"priceCurrency\": \"USD\", \"url\": \"https://departamento.mercadolibre.com.ar/MLA-1000000001-depto-1-_JM\"}}, {\"name\": \"Depto 2\", \"image\": \"https://x.test/f.jpg\", \"offers\": {\"price\": \"consultar\", \"url\": \"https://departamento.mercadolibre.com.ar/MLA-1000000002-x-_JM\"}}]}</script>",
+      "listings": 2,
+      "priced": 1,
+      "parser": "jsonld"
+    },
+    {
+      "name": "resultados que no son avisos",
+      "body": "<script>_n.ctx.r={\"appProps\": {\"pageProps\": {\"initialState\": {\"results\": [{\"polycard\": null}, {}, 3], \"pagination\": {}}}}}</script>",
+      "no_data": true
+    },
+    {
+      "name": "resultados con otro nombre",
+      "body": "<script>_n.ctx.r={\"appProps\": {\"pageProps\": {\"initialState\": {\"results\": [{\"tarjeta\": {\"metadata\": {\"url\": \"departamento.mercadolibre.com.ar/MLA-1000000001-depto-1-_JM\"}, \"components\": [{\"type\": \"title\", \"title\": {\"text\": \"Depto 1\"}}, {\"type\": \"price\", \"price\": {\"current_price\": {\"value\": 100001, \"currency\": \"USD\"}}}, {\"type\": \"attributes_list\", \"attributes_list\": {\"texts\": [\"3 ambs.\", \"70 m² totales\"]}}]}}, {\"tarjeta\": {\"metadata\": {\"url\": \"departamento.mercadolibre.com.ar/MLA-1000000002-depto-2-_JM\"}, \"components\": [{\"type\": \"title\", \"title\": {\"text\": \"Depto 2\"}}, {\"type\": \"price\", \"price\": {\"current_price\": {\"value\": 100002, \"currency\": \"USD\"}}}, {\"type\": \"attributes_list\", \"attributes_list\": {\"texts\": [\"3 ambs.\", \"70 m² totales\"]}}]}}], \"pagination\": {}}}}}</script>",
+      "no_data": true
+    },
+    {
+      "name": "búsqueda sin resultados",
+      "body": "<script>_n.ctx.r={\"appProps\": {\"pageProps\": {\"initialState\": {\"results\": [], \"pagination\": {}}}}}</script>",
+      "listings": 0,
+      "priced": 0,
+      "parser": "state"
+    },
+    {
+      "name": "sin precios en la primera capa, con precios en la segunda",
+      "body": "<script>_n.ctx.r={\"appProps\": {\"pageProps\": {\"initialState\": {\"results\": [{\"polycard\": {\"metadata\": {\"url\": \"departamento.mercadolibre.com.ar/MLA-1000000001-depto-1-_JM\"}, \"components\": [{\"type\": \"title\", \"title\": {\"text\": \"Depto 1\"}}, {\"type\": \"price\", \"price\": {\"otro_nombre\": {\"value\": 1}}}, {\"type\": \"attributes_list\", \"attributes_list\": {\"texts\": [\"3 ambs.\", \"70 m² totales\"]}}]}}, {\"polycard\": {\"metadata\": {\"url\": \"departamento.mercadolibre.com.ar/MLA-1000000002-depto-2-_JM\"}, \"components\": [{\"type\": \"title\", \"title\": {\"text\": \"Depto 2\"}}, {\"type\": \"price\", \"price\": {\"otro_nombre\": {\"value\": 1}}}, {\"type\": \"attributes_list\", \"attributes_list\": {\"texts\": [\"3 ambs.\", \"70 m² totales\"]}}]}}, {\"polycard\": {\"metadata\": {\"url\": \"departamento.mercadolibre.com.ar/MLA-1000000003-depto-3-_JM\"}, \"components\": [{\"type\": \"title\", \"title\": {\"text\": \"Depto 3\"}}, {\"type\": \"price\", \"price\": {\"otro_nombre\": {\"value\": 1}}}, {\"type\": \"attributes_list\", \"attributes_list\": {\"texts\": [\"3 ambs.\", \"70 m² totales\"]}}]}}, {\"polycard\": {\"metadata\": {\"url\": \"departamento.mercadolibre.com.ar/MLA-1000000004-depto-4-_JM\"}, \"components\": [{\"type\": \"title\", \"title\": {\"text\": \"Depto 4\"}}, {\"type\": \"price\", \"price\": {\"otro_nombre\": {\"value\": 1}}}, {\"type\": \"attributes_list\", \"attributes_list\": {\"texts\": [\"3 ambs.\", \"70 m² totales\"]}}]}}, {\"polycard\": {\"metadata\": {\"url\": \"departamento.mercadolibre.com.ar/MLA-1000000005-depto-5-_JM\"}, \"components\": [{\"type\": \"title\", \"title\": {\"text\": \"Depto 5\"}}, {\"type\": \"price\", \"price\": {\"otro_nombre\": {\"value\": 1}}}, {\"type\": \"attributes_list\", \"attributes_list\": {\"texts\": [\"3 ambs.\", \"70 m² totales\"]}}]}}, {\"polycard\": {\"metadata\": {\"url\": \"departamento.mercadolibre.com.ar/MLA-1000000006-depto-6-_JM\"}, \"components\": [{\"type\": \"title\", \"title\": {\"text\": \"Depto 6\"}}, {\"type\": \"price\", \"price\": {\"otro_nombre\": {\"value\": 1}}}, {\"type\": \"attributes_list\", \"attributes_list\": {\"texts\": [\"3 ambs.\", \"70 m² totales\"]}}]}}], \"pagination\": {}}}}}</script><script type=\"application/ld+json\">{\"@graph\": [{\"name\": \"Depto 1\", \"image\": \"https://x.test/f.jpg\", \"offers\": {\"price\": 100001, \"priceCurrency\": \"USD\", \"url\": \"https://departamento.mercadolibre.com.ar/MLA-1000000001-depto-1-_JM\"}}, {\"name\": \"Depto 2\", \"image\": \"https://x.test/f.jpg\", \"offers\": {\"price\": 100002, \"priceCurrency\": \"USD\", \"url\": \"https://departamento.mercadolibre.com.ar/MLA-1000000002-depto-2-_JM\"}}, {\"name\": \"Depto 3\", \"image\": \"https://x.test/f.jpg\", \"offers\": {\"price\": 100003, \"priceCurrency\": \"USD\", \"url\": \"https://departamento.mercadolibre.com.ar/MLA-1000000003-depto-3-_JM\"}}, {\"name\": \"Depto 4\", \"image\": \"https://x.test/f.jpg\", \"offers\": {\"price\": 100004, \"priceCurrency\": \"USD\", \"url\": \"https://departamento.mercadolibre.com.ar/MLA-1000000004-depto-4-_JM\"}}, {\"name\": \"Depto 5\", \"image\": \"https://x.test/f.jpg\", \"offers\": {\"price\": 100005, \"priceCurrency\": \"USD\", \"url\": \"https://departamento.mercadolibre.com.ar/MLA-1000000005-depto-5-_JM\"}}, {\"name\": \"Depto 6\", \"image\": \"https://x.test/f.jpg\", \"offers\": {\"price\": 100006, \"priceCurrency\": \"USD\", \"url\": \"https://departamento.mercadolibre.com.ar/MLA-1000000006-depto-6-_JM\"}}]}</script>",
+      "listings": 6,
+      "priced": 6,
+      "parser": "jsonld"
+    },
+    {
+      "name": "sin precios en ninguna capa",
+      "body": "<script>_n.ctx.r={\"appProps\": {\"pageProps\": {\"initialState\": {\"results\": [{\"polycard\": {\"metadata\": {\"url\": \"departamento.mercadolibre.com.ar/MLA-1000000001-depto-1-_JM\"}, \"components\": [{\"type\": \"title\", \"title\": {\"text\": \"Depto 1\"}}, {\"type\": \"price\", \"price\": {\"otro_nombre\": {\"value\": 1}}}, {\"type\": \"attributes_list\", \"attributes_list\": {\"texts\": [\"3 ambs.\", \"70 m² totales\"]}}]}}, {\"polycard\": {\"metadata\": {\"url\": \"departamento.mercadolibre.com.ar/MLA-1000000002-depto-2-_JM\"}, \"components\": [{\"type\": \"title\", \"title\": {\"text\": \"Depto 2\"}}, {\"type\": \"price\", \"price\": {\"otro_nombre\": {\"value\": 1}}}, {\"type\": \"attributes_list\", \"attributes_list\": {\"texts\": [\"3 ambs.\", \"70 m² totales\"]}}]}}, {\"polycard\": {\"metadata\": {\"url\": \"departamento.mercadolibre.com.ar/MLA-1000000003-depto-3-_JM\"}, \"components\": [{\"type\": \"title\", \"title\": {\"text\": \"Depto 3\"}}, {\"type\": \"price\", \"price\": {\"otro_nombre\": {\"value\": 1}}}, {\"type\": \"attributes_list\", \"attributes_list\": {\"texts\": [\"3 ambs.\", \"70 m² totales\"]}}]}}, {\"polycard\": {\"metadata\": {\"url\": \"departamento.mercadolibre.com.ar/MLA-1000000004-depto-4-_JM\"}, \"components\": [{\"type\": \"title\", \"title\": {\"text\": \"Depto 4\"}}, {\"type\": \"price\", \"price\": {\"otro_nombre\": {\"value\": 1}}}, {\"type\": \"attributes_list\", \"attributes_list\": {\"texts\": [\"3 ambs.\", \"70 m² totales\"]}}]}}, {\"polycard\": {\"metadata\": {\"url\": \"departamento.mercadolibre.com.ar/MLA-1000000005-depto-5-_JM\"}, \"components\": [{\"type\": \"title\", \"title\": {\"text\": \"Depto 5\"}}, {\"type\": \"price\", \"price\": {\"otro_nombre\": {\"value\": 1}}}, {\"type\": \"attributes_list\", \"attributes_list\": {\"texts\": [\"3 ambs.\", \"70 m² totales\"]}}]}}, {\"polycard\": {\"metadata\": {\"url\": \"departamento.mercadolibre.com.ar/MLA-1000000006-depto-6-_JM\"}, \"components\": [{\"type\": \"title\", \"title\": {\"text\": \"Depto 6\"}}, {\"type\": \"price\", \"price\": {\"otro_nombre\": {\"value\": 1}}}, {\"type\": \"attributes_list\", \"attributes_list\": {\"texts\": [\"3 ambs.\", \"70 m² totales\"]}}]}}], \"pagination\": {}}}}}</script>",
+      "listings": 6,
+      "priced": 0,
+      "parser": "state"
+    },
+    {
+      "name": "pocos avisos sin precio no se juzgan",
+      "body": "<script>_n.ctx.r={\"appProps\": {\"pageProps\": {\"initialState\": {\"results\": [{\"polycard\": {\"metadata\": {\"url\": \"departamento.mercadolibre.com.ar/MLA-1000000001-depto-1-_JM\"}, \"components\": [{\"type\": \"title\", \"title\": {\"text\": \"Depto 1\"}}, {\"type\": \"price\", \"price\": {\"otro_nombre\": {\"value\": 1}}}, {\"type\": \"attributes_list\", \"attributes_list\": {\"texts\": [\"3 ambs.\", \"70 m² totales\"]}}]}}, {\"polycard\": {\"metadata\": {\"url\": \"departamento.mercadolibre.com.ar/MLA-1000000002-depto-2-_JM\"}, \"components\": [{\"type\": \"title\", \"title\": {\"text\": \"Depto 2\"}}, {\"type\": \"price\", \"price\": {\"otro_nombre\": {\"value\": 1}}}, {\"type\": \"attributes_list\", \"attributes_list\": {\"texts\": [\"3 ambs.\", \"70 m² totales\"]}}]}}, {\"polycard\": {\"metadata\": {\"url\": \"departamento.mercadolibre.com.ar/MLA-1000000003-depto-3-_JM\"}, \"components\": [{\"type\": \"title\", \"title\": {\"text\": \"Depto 3\"}}, {\"type\": \"price\", \"price\": {\"otro_nombre\": {\"value\": 1}}}, {\"type\": \"attributes_list\", \"attributes_list\": {\"texts\": [\"3 ambs.\", \"70 m² totales\"]}}]}}, {\"polycard\": {\"metadata\": {\"url\": \"departamento.mercadolibre.com.ar/MLA-1000000004-depto-4-_JM\"}, \"components\": [{\"type\": \"title\", \"title\": {\"text\": \"Depto 4\"}}, {\"type\": \"price\", \"price\": {\"otro_nombre\": {\"value\": 1}}}, {\"type\": \"attributes_list\", \"attributes_list\": {\"texts\": [\"3 ambs.\", \"70 m² totales\"]}}]}}], \"pagination\": {}}}}}</script><script type=\"application/ld+json\">{\"@graph\": [{\"name\": \"Depto 1\", \"image\": \"https://x.test/f.jpg\", \"offers\": {\"price\": 100001, \"priceCurrency\": \"USD\", \"url\": \"https://departamento.mercadolibre.com.ar/MLA-1000000001-depto-1-_JM\"}}, {\"name\": \"Depto 2\", \"image\": \"https://x.test/f.jpg\", \"offers\": {\"price\": 100002, \"priceCurrency\": \"USD\", \"url\": \"https://departamento.mercadolibre.com.ar/MLA-1000000002-depto-2-_JM\"}}, {\"name\": \"Depto 3\", \"image\": \"https://x.test/f.jpg\", \"offers\": {\"price\": 100003, \"priceCurrency\": \"USD\", \"url\": \"https://departamento.mercadolibre.com.ar/MLA-1000000003-depto-3-_JM\"}}, {\"name\": \"Depto 4\", \"image\": \"https://x.test/f.jpg\", \"offers\": {\"price\": 100004, \"priceCurrency\": \"USD\", \"url\": \"https://departamento.mercadolibre.com.ar/MLA-1000000004-depto-4-_JM\"}}]}</script>",
+      "listings": 4,
+      "priced": 0,
+      "parser": "state"
+    }
+  ],
+  "detail": [
+    {
+      "name": "coordenadas como números",
+      "body": "<script>_n.ctx.r={\"appProps\": {\"pageProps\": {\"initialState\": {\"id\": \"MLA1000000001\", \"components\": {\"header\": {\"title\": \"Depto\"}, \"location_and_points\": {\"map_info\": {\"location\": {\"latitude\": -34.58, \"longitude\": -58.42}}}}}}}}</script>",
+      "lat": -34.58,
+      "lon": -58.42
+    },
+    {
+      "name": "coordenadas como texto",
+      "body": "<script>_n.ctx.r={\"appProps\": {\"pageProps\": {\"initialState\": {\"id\": \"MLA1000000001\", \"components\": {\"header\": {\"title\": \"Depto\"}, \"location_and_points\": {\"map_info\": {\"location\": {\"latitude\": \"-34.58\", \"longitude\": \"-58.42\"}}}}}}}}</script>",
+      "lat": -34.58,
+      "lon": -58.42
+    },
+    {
+      "name": "coordenadas que no son números",
+      "body": "<script>_n.ctx.r={\"appProps\": {\"pageProps\": {\"initialState\": {\"id\": \"MLA1000000001\", \"components\": {\"header\": {\"title\": \"Depto\"}, \"location_and_points\": {\"map_info\": {\"location\": {\"latitude\": \"NaN\", \"longitude\": \"Inf\"}}}}}}}}</script>",
+      "lat": null,
+      "lon": null
+    },
+    {
+      "name": "una sola coordenada",
+      "body": "<script>_n.ctx.r={\"appProps\": {\"pageProps\": {\"initialState\": {\"id\": \"MLA1000000001\", \"components\": {\"header\": {\"title\": \"Depto\"}, \"location_and_points\": {\"map_info\": {\"location\": {\"latitude\": \"-34.58\"}}}}}}}}</script>",
+      "lat": null,
+      "lon": null
+    },
+    {
+      "name": "coordenadas con otro tipo",
+      "body": "<script>_n.ctx.r={\"appProps\": {\"pageProps\": {\"initialState\": {\"id\": \"MLA1000000001\", \"components\": {\"header\": {\"title\": \"Depto\"}, \"location_and_points\": {\"map_info\": {\"location\": {\"latitude\": [1], \"longitude\": {\"x\": 1}}}}}}}}}</script>",
+      "lat": null,
+      "lon": null
+    }
+  ],
+  "garbage": [
+    "",
+    "<html>",
+    "_n.ctx.r=",
+    "_n.ctx.r={",
+    "_n.ctx.r={\"appProps\":null}",
+    "_n.ctx.r=[1]",
+    "_n.ctx.r={\"appProps\":{\"pageProps\":{\"initialState\":{\"results\":[{\"polycard\":null},{},3]}}}}",
+    "_n.ctx.r={\"appProps\":{\"pageProps\":{\"initialState\":{\"id\":7,\"components\":[]}}}}",
+    "_n.ctx.r={\"appProps\":{\"pageProps\":{\"initialState\":{\"results\":\"nada\"}}}}",
+    "<script type=\"application/ld+json\">{\"@graph\":[{\"offers\":null},7]}</script>",
+    "<script type=\"application/ld+json\">{\"@graph\":\"nada\"}</script>",
+    "<script type=\"application/ld+json\">[1,2]</script><h1 class=\"ui-pdp-title\"></h1>",
+    "<div class=\"poly-card\"><a class=\"poly-component__title\" href=\"/x\">sin ficha</a></div><div class=\"poly-card\"></div>"
+  ]
+}

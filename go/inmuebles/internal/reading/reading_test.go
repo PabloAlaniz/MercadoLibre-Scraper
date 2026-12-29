@@ -100,3 +100,20 @@ func TestLines(t *testing.T) {
 		t.Errorf("%q", got)
 	}
 }
+
+func TestAbsurdMeasure(t *testing.T) {
+	var f inmuebles.Features
+	reading.CardAttribute(&f, "99999999999999999999 ambs.")
+	reading.CardAttribute(&f, "3 dorms.")
+	if f.Rooms != nil || f.Bedrooms == nil || *f.Bedrooms != 3 {
+		t.Errorf("tarjeta: %+v", f)
+	}
+	var li inmuebles.Listing
+	reading.ApplySpecs(&li, []reading.Spec{{Label: "Ambientes", Value: "99999999999999999999"}, {Label: "Baños", Value: "2"}})
+	if li.Features.Rooms != nil || li.Features.Bathrooms == nil || *li.Features.Bathrooms != 2 {
+		t.Errorf("tabla: %+v", li.Features)
+	}
+	if !reflect.DeepEqual(li.Features.Other, map[string]string{"Ambientes": "99999999999999999999"}) {
+		t.Errorf("otros: %v", li.Features.Other)
+	}
+}

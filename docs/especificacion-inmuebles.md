@@ -95,6 +95,18 @@ Ficha:
 Los parsers de una ficha se complementan: lo que no trae uno se completa con
 el siguiente.
 
+Tres reglas cuidan que un cambio del sitio no pase por un resultado bueno:
+
+- Un dato con un tipo que no es el esperado (un texto donde iba un número,
+  una lista donde iba un objeto) se pierde solo: el resto del aviso y de la
+  página se lee igual.
+- Si la página trae resultados y una capa no puede leer ninguno, esa capa da
+  «sin datos» y se prueba la siguiente. Una búsqueda sin resultados es otra
+  cosa: una lista vacía.
+- En un listado de cinco avisos o más, la capa que responde tiene que traer
+  precio en al menos uno de cada cinco. Si no, se prueba la siguiente; si
+  ninguna los trae, se devuelve lo que leyó la primera que respondió.
+
 ## 3. Organización del repositorio
 
 ```text
@@ -104,6 +116,7 @@ spec/inmuebles/
   expected/        el resultado esperado de cada fixture, por parser
   urls.json        búsquedas y fichas con la URL o el id que les corresponde
   pace.json        perfiles de ritmo y cuánto se espera en cada caso
+  tolerance.json   páginas mínimas con datos rotos y lo que se lee de cada una
   locations.json   ubicaciones conocidas: las zonas del sitio y sus ciudades o barrios
 go/                módulo Go `github.com/pabloalaniz/mercadolibre-scraper/go`: el núcleo, sin red
 src/mlscraper/     paquete Python: en `inmuebles/`, el mismo núcleo sin red; en las otras
@@ -328,6 +341,9 @@ Las cumple cualquier parser y las verifican los tests de los dos lenguajes.
 - Una búsqueda que el sitio no puede expresar da el error «búsqueda
   inválida»; no se ignora el filtro en silencio.
 - Leer la misma página dos veces da el mismo resultado.
+- Las coordenadas vienen las dos o ninguna, y son números finitos.
+- Una medida o cantidad mayor que mil millones no se toma como tal.
+- Paginar una URL que ya salió de paginar da la misma URL.
 
 ## 7. Pruebas compartidas
 
@@ -338,6 +354,8 @@ Las cumple cualquier parser y las verifican los tests de los dos lenguajes.
 - `expected/{fixture}.{parser}.json`: lo que tiene que devolver cada parser
   por separado, y `{fixture}.chain.json`: lo que devuelve la cadena completa.
   En la ficha, la cadena completa cada campo con el primer parser que lo trae.
+- `tolerance.json`: páginas mínimas, escritas a mano, con datos rotos o
+  inesperados, y cuántos avisos, cuántos precios y qué capa tienen que salir.
 - `urls.json`: búsquedas válidas con su URL, búsquedas inválidas con el
   motivo, fichas con su id, ids con su URL y URLs que no son fichas.
 - Go y Python recorren esos archivos; un cambio de comportamiento se hace

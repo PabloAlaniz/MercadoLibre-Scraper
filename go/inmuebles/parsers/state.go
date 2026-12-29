@@ -3,6 +3,8 @@ package parsers
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
+	"math"
 	"regexp"
 	"strconv"
 	"strings"
@@ -27,6 +29,36 @@ type text struct {
 	Text string `json:"text"`
 }
 
+// decode decodifica un JSON en v y dice si sirvió. Un dato con un tipo que no
+// es el esperado (un texto donde iba un número, una lista donde iba un
+// objeto) no invalida el resto: ese dato queda vacío y lo demás se lee.
+func decode(raw []byte, v any) bool {
+	err := json.Unmarshal(raw, v)
+	var mismatch *json.UnmarshalTypeError
+	return err == nil || errors.As(err, &mismatch)
+}
+
+// numText es un número que el sitio manda como texto o como número.
+type numText string
+
+var coordinateRe = regexp.MustCompile(`^-?\d+(\.\d+)?$`)
+
+// UnmarshalJSON acepta las dos formas; cualquier otra cosa queda vacía.
+func (n *numText) UnmarshalJSON(raw []byte) error {
+	var s string
+	if json.Unmarshal(raw, &s) == nil {
+		if coordinateRe.MatchString(s) {
+			*n = numText(s)
+		}
+		return nil
+	}
+	var f json.Number
+	if json.Unmarshal(raw, &f) == nil {
+		*n = numText(f.String())
+	}
+	return nil
+}
+
 // initialState decodifica el estado de la página en v.
 func initialState(body []byte, v any) bool {
 	i := bytes.Index(body, stateMarker)
@@ -47,7 +79,7 @@ func initialState(body []byte, v any) bool {
 	if len(raw) == 0 || raw[0] != '{' {
 		return false
 	}
-	return json.Unmarshal(raw, v) == nil
+	return decode(raw, v)
 }
 
 type listingState struct {
@@ -151,6 +183,10 @@ func (p State) ParseListingPage(body []byte, _ string) (inmuebles.Page, error) {
 		}
 		page.Listings = append(page.Listings, li)
 	}
+	if len(*st.Results) > 0 && len(page.Listings) == 0 {
+		// Hay resultados y no se pudo leer ninguno: no es una búsqueda vacía.
+		return inmuebles.Page{}, inmuebles.ErrNoData
+	}
 	total := max(st.Pagination.ResultsLimit, len(page.Listings))
 	page.Paging = inmuebles.Paging{
 		Total: total,
@@ -179,11 +215,13 @@ func photoURLs(pictures []picture) []string {
 func coordinates(latitude, longitude string) (lat, lon *float64) {
 	la, errLat := strconv.ParseFloat(latitude, 64)
 	lo, errLon := strconv.ParseFloat(longitude, 64)
-	if errLat != nil || errLon != nil {
+	if errLat != nil || errLon != nil || !finite(la) || !finite(lo) {
 		return nil, nil
 	}
 	return &la, &lo
 }
+
+func finite(v float64) bool { return !math.IsNaN(v) && !math.IsInf(v, 0) }
 
 type detailState struct {
 	ID       string `json:"id"`
@@ -224,8 +262,8 @@ type detailState struct {
 			} `json:"content_rows"`
 			Map struct {
 				Location struct {
-					Latitude  string `json:"latitude"`
-					Longitude string `json:"longitude"`
+					Latitude  numText `json:"latitude"`
+					Longitude numText `json:"longitude"`
 				} `json:"location"`
 			} `json:"map_info"`
 		} `json:"location_and_points"`
@@ -276,7 +314,7 @@ func (p State) ParseDetail(body []byte, pageURL string) (inmuebles.Listing, erro
 			li.Location = reading.DetailLocation(row.Title.Text)
 		}
 	}
-	li.Location.Lat, li.Location.Lon = coordinates(c.Location.Map.Location.Latitude, c.Location.Map.Location.Longitude)
+	li.Location.Lat, li.Location.Lon = coordinates(string(c.Location.Map.Location.Latitude), string(c.Location.Map.Location.Longitude))
 	li.Seller = reading.Clean(placeholderRe.ReplaceAllString(c.Seller.Name.Title.Text, ""))
 	li.Photos = photoURLs(append([]picture{c.Gallery.Primary}, c.Gallery.Secondary...))
 	return li, nil

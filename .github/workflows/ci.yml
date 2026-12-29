@@ -121,6 +121,11 @@ jobs:
           version: v2.16.0
           working-directory: go
       - run: go test -race -count=1 -coverprofile=cover.out ./...
+      - name: Fuzzing corto
+        run: |
+          go test -run '^$' -fuzz '^FuzzListingPage$' -fuzztime 20s ./inmuebles/parsers
+          go test -run '^$' -fuzz '^FuzzDetail$' -fuzztime 20s ./inmuebles/parsers
+          go test -run '^$' -fuzz '^FuzzSearchPageURL$' -fuzztime 20s ./inmuebles
       - name: Resumen de cobertura
         run: |
           {
@@ -129,10 +134,29 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
+  go-min:
+    name: Go mínimo
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: go
+    env:
+      GOTOOLCHAIN: local
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Versión mínima que declara el módulo
+        id: min
+        run: echo "version=$(sed -n 's/^go //p' go.mod)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: ${{ steps.min.outputs.version }}
+          cache-dependency-path: go/go.sum
+      - run: go test -count=1 ./...
+
   ci-ok:
     name: ci-ok
     if: always()
-    needs: [lint, test, browser, package, go]
+    needs: [lint, test, browser, package, go, go-min]
     runs-on: ubuntu-latest
     steps:
       - run: ${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}

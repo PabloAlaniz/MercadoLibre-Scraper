@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import re
 from typing import TYPE_CHECKING
 
@@ -21,6 +22,7 @@ if TYPE_CHECKING:
     from collections.abc import Iterable
 
 _SPACES_RE = re.compile(r"[\s\u00a0]+")
+_COORDINATE_RE = re.compile(r"-?\d+(\.\d+)?")
 _NUMBER_RE = re.compile(r"\d[\d.]*(?:,\d+)?")
 
 _PROPERTY_TYPES = {
@@ -40,6 +42,15 @@ def clean(text: str | None) -> str:
 def lines(text: str | None) -> str:
     """Limpia un texto conservando un párrafo por línea."""
     return "\n".join(line for line in (clean(part) for part in (text or "").split("\n")) if line)
+
+
+def coordinate(value: object) -> float | None:
+    """Una latitud o longitud: un número finito, o un texto que lo escribe."""
+    if isinstance(value, str):
+        value = float(value) if _COORDINATE_RE.fullmatch(value) else None
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+        return None
+    return float(value)
 
 
 def number(text: str | None) -> float | None:
@@ -95,11 +106,16 @@ def detail_location(text: str | None) -> Location:
     return loc
 
 
+# Lo máximo que se acepta como medida o cantidad: lo que lo supera no es un
+# dato de un aviso.
+MAX_COUNT = 1e9
+
+
 def card_attribute(features: Features, text: str | None) -> None:
     """Lee «5 ambs.», «2 baños», «400 m² totales», «35 m² cubiertos»."""
     low = clean(text).lower()
     value = number(low)
-    if value is None:
+    if value is None or value > MAX_COUNT:
         return
     if "m²" in low and "cubiert" in low:
         features.covered_area_m2 = value
@@ -122,12 +138,13 @@ _SPEC_COUNTS = {"ambientes": "rooms", "dormitorios": "bedrooms", "baños": "bath
 def _apply_spec(listing: Listing, label: str, value: str) -> None:
     features = listing.features
     low, low_value, num = label.lower(), value.lower(), number(value)
-    if low in _SPEC_AREAS and num is not None:
-        setattr(features, _SPEC_AREAS[low], num)
-    elif low in _SPEC_COUNTS and num is not None:
-        setattr(features, _SPEC_COUNTS[low], int(num))
-    elif low == "antigüedad" and num is not None:
-        features.age_years = int(num)
+    size = num if num is not None and num <= MAX_COUNT else None
+    if low in _SPEC_AREAS and size is not None:
+        setattr(features, _SPEC_AREAS[low], size)
+    elif low in _SPEC_COUNTS and size is not None:
+        setattr(features, _SPEC_COUNTS[low], int(size))
+    elif low == "antigüedad" and size is not None:
+        features.age_years = int(size)
     elif low == "antigüedad" and "estrenar" in low_value:
         features.age_years = 0
     elif low == "expensas" and num:

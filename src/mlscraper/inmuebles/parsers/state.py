@@ -170,8 +170,6 @@ def _read_detail_location(listing: Listing, data: object) -> None:
         if dig(row, "icon", "id") == "LOCATION_RE" and isinstance(text, str):
             listing.location = reading.detail_location(text)
     point = dig(data, "map_info", "location")
-    try:
-        listing.location.lat = float(dig(point, "latitude"))
-        listing.location.lon = float(dig(point, "longitude"))
-    except (TypeError, ValueError):
-        listing.location.lat = listing.location.lon = None
+    lat, lon = reading.coordinate(dig(point, "latitude")), reading.coordinate(dig(point, "longitude"))
+    if lat is not None and lon is not None:  # las dos o ninguna
+        listing.location.lat, listing.location.lon = lat, lon

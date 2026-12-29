@@ -154,3 +154,18 @@ func TestPaceValidate(t *testing.T) {
 		}
 	}
 }
+
+func TestPaceFactorsMustBeNumbers(t *testing.T) {
+	for _, bad := range []float64{math.NaN(), math.Inf(1)} {
+		p, _ := inmuebles.PaceProfile(inmuebles.DefaultPace)
+		p.Slowdown = bad
+		if err := p.Validate(); !errors.Is(err, inmuebles.ErrInvalidPace) {
+			t.Errorf("Slowdown %v: %v", bad, err)
+		}
+		p, _ = inmuebles.PaceProfile(inmuebles.DefaultPace)
+		p.BlockBackoff = bad
+		if err := p.Validate(); !errors.Is(err, inmuebles.ErrInvalidPace) {
+			t.Errorf("BlockBackoff %v: %v", bad, err)
+		}
+	}
+}
