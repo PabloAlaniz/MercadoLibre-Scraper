@@ -6,7 +6,7 @@ from dataclasses import fields
 from typing import TYPE_CHECKING
 
 from mlscraper.productos.model import Page, Product
-from mlscraper.shared.chain import first_reading, merged_reading
+from mlscraper.shared.chain import credible_reading, merged_reading, mostly_priced
 from mlscraper.shared.records import is_empty
 
 if TYPE_CHECKING:
@@ -16,15 +16,20 @@ if TYPE_CHECKING:
 
 
 class ListingChain:
-    """Prueba parsers en orden: el primero que reconoce la página responde."""
+    """Prueba parsers en orden: responde el primero que reconoce la página
+    y trae los precios que cabe esperar."""
 
     def __init__(self, parsers: Sequence[ListingPageParser]) -> None:
         self.parsers = list(parsers)
 
     def parse_listing_page(self, body: bytes, page_url: str) -> Page:
-        return first_reading(
-            self.parsers, lambda parser: parser.parse_listing_page(body, page_url), what="la página de resultados"
-        )
+        def read(parser: ListingPageParser) -> Page:
+            return parser.parse_listing_page(body, page_url)
+
+        def credible(page: Page) -> bool:
+            return mostly_priced(page.products)
+
+        return credible_reading(self.parsers, read, credible=credible, what="la página de resultados")
 
 
 class DetailChain:

@@ -63,6 +63,15 @@ datos, así que sirven con cualquier cliente HTTP. Cada página se lee de más
 de una manera (JSON embebido, JSON-LD, HTML); si una falla, responde la
 siguiente. Quien consume el resultado no sabe con cuál se leyó.
 
+Si el sitio cambia sus páginas, una capa puede responder sin entenderlas.
+Dos reglas evitan que eso pase en silencio:
+
+- Una página con resultados de los que no se puede leer ninguno no es una
+  búsqueda vacía: la capa lo informa y responde la siguiente.
+- En una página de resultados responde la primera capa que trae precios: si
+  de cinco resultados o más casi ninguno lo tiene, se prueba la siguiente.
+  Si ninguna los trae, se devuelve lo leído y queda un aviso en el log.
+
 ## Inmuebles como librería
 
 El conocimiento de MercadoLibre Inmuebles (URLs de búsqueda, lectura de
