@@ -309,8 +309,8 @@ td.col-rank::before { content: counter(fila); }
   .guide .col-title { grid-column: 2 / -1; }
   .guide .col-price { grid-column: 2 / -1; grid-row: 2; text-align: left; }
   .guide td[data-label] { grid-row: 3; }
-  .areas td, .areas tbody th, .areas thead th { padding-inline: 0.25rem; }
-  .areas .track { min-width: 2.5rem; }
+  /* La tabla por barrio se queda con las cifras: el eje no entra. */
+  .areas .col-track { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
