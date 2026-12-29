@@ -19,7 +19,7 @@ dependencies = [
 [project.optional-dependencies]
 dashboard = ["Flask>=3.1.0"]
 browser = ["pytest-playwright>=0.7", "axe-playwright-python>=0.1.4"]
-dev = ["pytest>=8.0", "pytest-cov>=6.0", "ruff==0.17.8", "mypy>=1.19", "types-requests", "pandas-stubs"]
+dev = ["pytest>=8.0", "pytest-cov>=6.0", "pytest-randomly>=3.16", "hypothesis>=6.120", "ruff==0.17.8", "mypy>=1.19", "types-requests", "pandas-stubs"]
 
 [project.scripts]
 ml-inmuebles = "mlscraper.interfaces.cli.inmuebles:main"
@@ -35,6 +35,8 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
+# Una advertencia es un fallo: un archivo o una base sin cerrar no pasa de largo.
+filterwarnings = ["error"]
 
 [tool.coverage.run]
 branch = true

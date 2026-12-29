@@ -1,7 +1,6 @@
 """Tests for infrastructure adapters."""
 
-import tempfile
-from pathlib import Path
+import csv
 from unittest.mock import Mock, patch
 
 
@@ -39,42 +38,35 @@ class TestDolarApiExchangeRate:
             assert rate is None
 
 
-class TestCsvProductExporter:
-    """CsvProductExporter should write CSV files."""
+def exported(tmp_path, data, name="test", separator=";"):
+    """Exporta y devuelve las filas del archivo, encabezado incluido."""
+    from mlscraper.infrastructure.adapters.csv_exporter import CsvProductExporter
 
-    def test_export_creates_file(self):
-        from mlscraper.infrastructure.adapters.csv_exporter import CsvProductExporter
+    CsvProductExporter(str(tmp_path), separator).export(data, name)
+    with (tmp_path / f"{name.replace(' ', '-')}.csv").open(newline="", encoding="utf-8") as file:
+        return list(csv.reader(file, delimiter=separator))
 
-        with tempfile.TemporaryDirectory() as tmpdir:
-            exporter = CsvProductExporter(tmpdir, ";")
 
-            data = [
-                {"title": "Product 1", "price": "100"},
-                {"title": "Product 2", "price": "200"},
-            ]
-            exporter.export(data, "test product")
+def test_export_writes_every_row_under_its_column(tmp_path):
+    data = [{"title": "Notebook; 15 pulgadas", "price": 100}, {"title": 'Con "comillas"', "price": 200}]
+    assert exported(tmp_path, data, "test product") == [
+        ["", "title", "price"],
+        ["0", "Notebook; 15 pulgadas", "100"],
+        ["1", 'Con "comillas"', "200"],
+    ]
 
-            assert (Path(tmpdir) / "test-product.csv").exists()
 
-    def test_export_creates_directory_if_missing(self):
-        from mlscraper.infrastructure.adapters.csv_exporter import CsvProductExporter
+def test_export_uses_the_separator_it_was_given(tmp_path):
+    assert exported(tmp_path, [{"title": "a|b", "price": 1}], separator="|")[1] == ["0", "a|b", "1"]
 
-        with tempfile.TemporaryDirectory() as tmpdir:
-            subdir = Path(tmpdir) / "new_subdir"
-            exporter = CsvProductExporter(str(subdir), ";")
 
-            data = [{"title": "Product 1", "price": "100"}]
-            exporter.export(data, "test")
+def test_export_creates_the_directory_if_missing(tmp_path):
+    assert exported(tmp_path / "nueva" / "carpeta", [{"title": "x"}])[1] == ["0", "x"]
 
-            assert (subdir / "test.csv").exists()
 
-    def test_export_uses_correct_separator(self):
-        from mlscraper.infrastructure.adapters.csv_exporter import CsvProductExporter
+def test_export_of_nothing_is_an_empty_file_not_a_failure(tmp_path):
+    assert exported(tmp_path, []) == [[""]]
 
-        with tempfile.TemporaryDirectory() as tmpdir:
-            exporter = CsvProductExporter(tmpdir, "|")
 
-            data = [{"title": "Product 1", "price": "100"}]
-            exporter.export(data, "test")
-
-            assert "|" in (Path(tmpdir) / "test.csv").read_text()
+def test_export_keeps_formulas_as_text(tmp_path):
+    assert exported(tmp_path, [{"title": "=1+1", "price": -5}])[1] == ["0", "'=1+1", "-5"]
