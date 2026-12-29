@@ -49,8 +49,8 @@ def _query(args: argparse.Namespace) -> Query:
     return Query(text=args.text, vertical=args.vertical, condition=args.condition, sort=args.sort)
 
 
-def _search(services: ProductServices, args: argparse.Namespace) -> tuple[list[Product], bool]:
-    """Los productos de la búsqueda y si quedó incompleta por un bloqueo."""
+def _search(services: ProductServices, args: argparse.Namespace) -> tuple[list[Product], int]:
+    """Los productos de la búsqueda y el código de salida: 0 si está completa."""
     result = services.search_products.execute(_query(args), max_pages=args.pages, max_items=args.limit)
     return result.products, report_stop(result.stopped, result.pages)
 
@@ -79,13 +79,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     if not args.detail and not args.text.strip():
         fail(ValueError("falta el texto de la búsqueda (o --detail)"))
         return EXIT_ERROR
-    incomplete = False
+    stopped = 0
     try:
         services = create_product_services(pace=pace_of(args), notify=warn, warm_up=not args.no_warm_up)
         if args.detail:
             products = [services.get_product_detail.execute(args.detail)]
         else:
-            products, incomplete = _search(services, args)
+            products, stopped = _search(services, args)
     except BlockedError as error:
         fail(error)
         return EXIT_BLOCKED
@@ -94,9 +94,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         return EXIT_ERROR
     for product in products:
         print(json.dumps(product.to_dict(), ensure_ascii=False))
-    if not args.detail and not _keep(services, args, products, complete=not incomplete):
+    if not args.detail and not _keep(services, args, products, complete=not stopped):
         return EXIT_ERROR
-    return EXIT_BLOCKED if incomplete else 0
+    return stopped
 
 
 if __name__ == "__main__":

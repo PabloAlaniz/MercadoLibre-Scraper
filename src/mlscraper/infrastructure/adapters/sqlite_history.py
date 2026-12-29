@@ -48,6 +48,17 @@ CREATE INDEX IF NOT EXISTS observations_by_item ON observations(item_id, run_id)
 _RUN_COLUMNS = "id, search_key, taken_at, complete, items"
 
 
+def _loads(text: str, path: Path) -> dict[str, Any]:
+    """Un dato guardado como JSON; si está dañado, es una falla del historial."""
+    try:
+        value = json.loads(text)
+    except ValueError as error:
+        raise HistoryError(f"el historial en {path} tiene un dato dañado: {error}") from error
+    if not isinstance(value, dict):
+        raise HistoryError(f"el historial en {path} tiene un dato dañado: {text[:40]!r}")
+    return value
+
+
 def _run(row: tuple[Any, ...]) -> Run:
     run_id, search_key, taken_at, complete, items = row
     return Run(id=run_id, search_key=search_key, taken_at=datetime.fromisoformat(taken_at), complete=bool(complete), items=items)
@@ -139,7 +150,7 @@ class SqliteHistory:
             }
         return [
             SearchSummary(
-                search=SavedSearch(key=key, vertical=vertical, label=label, query=json.loads(query)),
+                search=SavedSearch(key=key, vertical=vertical, label=label, query=_loads(query, self.path)),
                 runs=count,
                 last_run=last.get(last_id),
             )
@@ -161,7 +172,7 @@ class SqliteHistory:
                 (run_id,),
             ).fetchall()
         return [
-            Observation(item_id=item_id, title=title, url=url, price=_price(amount, currency), data=json.loads(data))
+            Observation(item_id=item_id, title=title, url=url, price=_price(amount, currency), data=_loads(data, self.path))
             for item_id, title, url, amount, currency, data in rows
         ]
 

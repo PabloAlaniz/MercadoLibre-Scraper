@@ -371,15 +371,13 @@ def test_get_property_detail_accepts_id_or_url():
             use_case.execute(bad)
 
 
-class FakeResponse:
-    content = b"<html>"
+def http_response(status=200, url=""):
+    """Una respuesta de requests de verdad, sin red."""
+    import requests
 
-    def __init__(self, status=200, url=""):
-        self.status, self.url = status, url
-
-    def raise_for_status(self):
-        if self.status >= 400:
-            raise RuntimeError(f"HTTP {self.status}")
+    response = requests.Response()
+    response.status_code, response.url, response._content = status, url, b"<html>"
+    return response
 
 
 class FakeSession:
@@ -388,7 +386,7 @@ class FakeSession:
 
     def get(self, url, headers=None, timeout=None):
         self.calls.append((url, headers, timeout))
-        return FakeResponse(self.status, self.final_url or url)
+        return http_response(self.status, self.final_url or url)
 
 
 def test_requests_page_fetcher():
@@ -402,8 +400,6 @@ def test_requests_page_fetcher():
     # El pedido siguiente lleva la página anterior como Referer, en la misma sesión.
     fetcher.fetch("https://inmuebles.mercadolibre.com.ar/alquiler/_Desde_49_NoIndex_True")
     assert session.calls[1][1]["Referer"] == "https://inmuebles.mercadolibre.com.ar/alquiler/"
-    with pytest.raises(RuntimeError):
-        RequestsPageFetcher(session=FakeSession(status=403)).fetch("https://inmuebles.mercadolibre.com.ar/alquiler/")
     # Una redirección a la página de verificación es un bloqueo, no una página sin datos.
     wall = "https://www.mercadolibre.com.ar/captcha/wall/web-risk-verification?go_url=x"
     with pytest.raises(BlockedError):

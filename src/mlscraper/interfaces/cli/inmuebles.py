@@ -64,36 +64,35 @@ def _query(args: argparse.Namespace) -> Query:
     )
 
 
-def _search(services: PropertyServices, args: argparse.Namespace) -> tuple[list[Listing], bool]:
-    """Los avisos de la búsqueda y si quedó incompleta por un bloqueo."""
+def _search(services: PropertyServices, args: argparse.Namespace) -> tuple[list[Listing], int]:
+    """Los avisos de la búsqueda y el código de salida: 0 si está completa."""
     result = services.search_properties.execute(_query(args), max_pages=args.pages)
     return result.listings, report_stop(result.stopped, result.pages)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    args = build_parser().parse_args(argv)
-    incomplete = False
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if args.price_min and not args.price_max:
+        parser.error("--price-min necesita --price-max: el sitio filtra por rango")
+    stopped = 0
     try:
         services = create_property_services(pace=pace_of(args), notify=warn, warm_up=not args.no_warm_up)
         if args.detail:
             listings = [services.get_property_detail.execute(args.detail)]
         else:
-            listings, incomplete = _search(services, args)
+            listings, stopped = _search(services, args)
     except BlockedError as error:
         fail(error)
         return EXIT_BLOCKED
-    except (InmueblesError, PageFetchError) as error:
+    except (InmueblesError, PageFetchError, ValueError) as error:
         fail(error)
         return EXIT_ERROR
     for listing in listings:
         print(json.dumps(listing.to_dict(), ensure_ascii=False))
-    if (
-        args.save
-        and not args.detail
-        and not save_run(property_search(_query(args), args.pages), listings, complete=not incomplete)
-    ):
+    if args.save and not args.detail and not save_run(property_search(_query(args), args.pages), listings, complete=not stopped):
         return EXIT_ERROR
-    return EXIT_BLOCKED if incomplete else 0
+    return stopped
 
 
 if __name__ == "__main__":
