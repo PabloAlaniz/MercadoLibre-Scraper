@@ -1,7 +1,7 @@
 # MercadoLibre Scraper 🛒
 
 [![CI](https://github.com/PabloAlaniz/MercadoLibre-Scraper/actions/workflows/ci.yml/badge.svg)](https://github.com/PabloAlaniz/MercadoLibre-Scraper/actions/workflows/ci.yml)
-[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/)
+[![Python 3.13+](https://img.shields.io/badge/python-3.13+-blue.svg)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 Scraper de MercadoLibre Argentina: inmuebles, productos y vehículos. Se usa como librería de Python, por línea de comandos o desde un dashboard web. El núcleo de inmuebles también está como módulo Go.
@@ -18,7 +18,7 @@ Scraper de MercadoLibre Argentina: inmuebles, productos y vehículos. Se usa com
 
 ## 📋 Requisitos
 
-- Python 3.11 o superior
+- Python 3.13 o superior
 - Dependencias (se instalan con el paquete, ver `pyproject.toml`):
   - `requests`, `beautifulsoup4` y `pandas`
   - Para el dashboard (extra `dashboard`): `Flask`

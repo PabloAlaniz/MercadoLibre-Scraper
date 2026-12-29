@@ -9,7 +9,7 @@ el error dice por qué no pudo cada una.
 from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING, Protocol, TypeVar
+from typing import TYPE_CHECKING, Protocol
 
 from mlscraper.shared.errors import NoDataError
 
@@ -29,11 +29,7 @@ class Reading(Protocol):
     fallback: bool
 
 
-P = TypeVar("P", bound=Named)
-R = TypeVar("R", bound=Reading)
-
-
-def _readings(parsers: Sequence[P], read: Callable[[P], R], reasons: list[str]) -> Iterator[R]:
+def _readings[P: Named, R: Reading](parsers: Sequence[P], read: Callable[[P], R], reasons: list[str]) -> Iterator[R]:
     """Lo que lee cada capa que responde, en orden. Los motivos de las que
     no responden quedan en `reasons`."""
     for position, parser in enumerate(parsers):
@@ -55,7 +51,7 @@ def _no_data(what: str, reasons: list[str]) -> NoDataError:
     return NoDataError(f"ningún parser reconoció {what}{detail}")
 
 
-def first_reading(parsers: Sequence[P], read: Callable[[P], R], *, what: str) -> R:
+def first_reading[P: Named, R: Reading](parsers: Sequence[P], read: Callable[[P], R], *, what: str) -> R:
     """Lo que lee la primera capa que reconoce la página."""
     reasons: list[str] = []
     for reading in _readings(parsers, read, reasons):
@@ -63,7 +59,9 @@ def first_reading(parsers: Sequence[P], read: Callable[[P], R], *, what: str) ->
     raise _no_data(what, reasons)
 
 
-def merged_reading(parsers: Sequence[P], read: Callable[[P], R], *, fill: Callable[[R, R], None], what: str) -> R:
+def merged_reading[P: Named, R: Reading](
+    parsers: Sequence[P], read: Callable[[P], R], *, fill: Callable[[R, R], None], what: str
+) -> R:
     """Lo que leen todas las capas: manda la primera que responde y
     `fill(primera, otra)` completa con las demás lo que le falta."""
     reasons: list[str] = []

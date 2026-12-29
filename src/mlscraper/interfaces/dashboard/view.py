@@ -9,7 +9,7 @@ from __future__ import annotations
 import math
 from collections import Counter
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Generic, TypeVar
+from typing import TYPE_CHECKING
 
 from mlscraper.application.services.page_walker import STOPPED_BLOCKED
 from mlscraper.application.services.price_conversion import ARS, USD
@@ -27,7 +27,6 @@ if TYPE_CHECKING:
     from mlscraper.shared.history import Comparison, PriceChange
     from mlscraper.shared.records import Price
 
-T = TypeVar("T", bound=Priced)
 
 CURRENCY_NAMES = {ARS: "Pesos", USD: "Dólares"}
 CURRENCY_SYMBOLS = {ARS: "$", USD: "US$"}
@@ -174,7 +173,7 @@ class Row:
 
 
 @dataclass(frozen=True)
-class Look(Generic[T]):
+class Look[T: Priced]:
     """How a kind of item is shown: its own columns, each item in words,
     what goes under its price (item, amount, currency) and one more
     sentence about the prices of a report."""
@@ -273,12 +272,12 @@ def safe_url(url: str) -> str:
     return url if url.startswith("https://") else ""
 
 
-def currency_reports(items: Sequence[T], conversion: PriceConversionService) -> dict[str, PriceReport[T]]:
+def currency_reports[T: Priced](items: Sequence[T], conversion: PriceConversionService) -> dict[str, PriceReport[T]]:
     """The report of a search in each currency the page can show."""
     return {code: build_report(items, conversion, code) for code in (ARS, USD)}
 
 
-def build_page(
+def build_page[T: Priced](
     form: SearchForm,
     reading: Reading[T],
     reports: dict[str, PriceReport[T]],
@@ -323,7 +322,9 @@ def build_page(
     )
 
 
-def _cells(reports: dict[str, PriceReport[T]], currencies: dict[str, CurrencyView], look: Look[T]) -> dict[str, dict[str, Cell]]:
+def _cells[T: Priced](
+    reports: dict[str, PriceReport[T]], currencies: dict[str, CurrencyView], look: Look[T]
+) -> dict[str, dict[str, Cell]]:
     """The price of every item in every currency, by item id."""
     cells: dict[str, dict[str, Cell]] = {}
     for code, report in reports.items():
@@ -342,7 +343,7 @@ def _cells(reports: dict[str, PriceReport[T]], currencies: dict[str, CurrencyVie
     return cells
 
 
-def _currency_view(report: PriceReport[T], aside: str) -> CurrencyView:
+def _currency_view[T: Priced](report: PriceReport[T], aside: str) -> CurrencyView:
     summary = report.summary
     name = CURRENCY_NAMES[report.currency]
     if summary is None:
@@ -370,7 +371,7 @@ def _currency_view(report: PriceReport[T], aside: str) -> CurrencyView:
     )
 
 
-def _notes(form: SearchForm, reading: Reading[T], *, has_rate: bool) -> list[str]:
+def _notes[T: Priced](form: SearchForm, reading: Reading[T], *, has_rate: bool) -> list[str]:
     notes = []
     if not reading.complete and reading.stopped == STOPPED_BLOCKED:
         notes.append(

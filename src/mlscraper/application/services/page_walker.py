@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Generic, Protocol, TypeVar
+from typing import TYPE_CHECKING, Protocol
 
 from mlscraper.shared.errors import BlockedError
 
@@ -19,14 +19,12 @@ class Identified(Protocol):
     id: str
 
 
-T = TypeVar("T", bound=Identified)
-
 STOPPED_BLOCKED = "blocked"
 STOPPED_PAGE_CAP = "page_cap"
 
 
 @dataclass
-class Walk(Generic[T]):
+class Walk[T: Identified]:
     """What a walk read. `complete` is False when it stopped before the pages
     that were asked for: `stopped` says why ("blocked": the site blocked and
     the retries ran out; "page_cap": the per-run page cap)."""
@@ -37,14 +35,14 @@ class Walk(Generic[T]):
     stopped: str = ""
 
 
-def _keep_new(kept: list[T], seen: set[str], items: list[T]) -> None:
+def _keep_new[T: Identified](kept: list[T], seen: set[str], items: list[T]) -> None:
     for item in items:
         if item.id not in seen:
             seen.add(item.id)
             kept.append(item)
 
 
-def walk_pages(
+def walk_pages[T: Identified](
     fetcher: PageFetcherPort,
     url_for: Callable[[int], str],
     read: Callable[[bytes, str], tuple[list[T], int]],
