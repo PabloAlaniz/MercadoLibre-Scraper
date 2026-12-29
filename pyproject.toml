@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -7,17 +7,18 @@ name = "mlscraper"
 version = "0.5.0"
 description = "Scraper de MercadoLibre: inmuebles, productos y autos"
 readme = "README.md"
-license = { file = "LICENSE" }
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.13"
 dependencies = [
     "requests>=2.31.0",
     "beautifulsoup4>=4.13.0",
-    "pandas>=2.0.0",
+    "pandas>=2.2.3",
 ]
 
 [project.optional-dependencies]
 dashboard = ["Flask>=3.0.0"]
-dev = ["pytest>=8.0", "ruff==0.17.8", "mypy>=1.19", "types-requests", "pandas-stubs"]
+dev = ["pytest>=8.0", "pytest-cov>=6.0", "ruff==0.17.8", "mypy>=1.19", "types-requests", "pandas-stubs"]
 
 [project.scripts]
 ml-inmuebles = "mlscraper.interfaces.cli.inmuebles:main"
@@ -33,6 +34,14 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
+
+[tool.coverage.run]
+branch = true
+source = ["mlscraper"]
+omit = ["*/productos/ports.py", "*/shared/typing.py"] # solo declaran tipos
+
+[tool.coverage.report]
+fail_under = 95
 
 [tool.mypy]
 strict = true

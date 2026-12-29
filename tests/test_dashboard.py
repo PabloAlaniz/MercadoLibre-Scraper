@@ -385,3 +385,26 @@ def test_history_of_an_older_version_gains_the_query(tmp_path):
     assert [summary.search.query for summary in memory.searches()] == [{}]
     memory.record(product_search(Query("cosa")), NINE, complete=True)
     assert memory.searches()[0].search.query == {"text": "cosa", "vertical": "productos", "pages": 1}
+
+
+def test_command_starts_the_app_on_this_machine(monkeypatch, tmp_path):
+    import flask
+
+    from mlscraper.interfaces.dashboard import __main__ as command
+
+    started = []
+    monkeypatch.setenv("MLSCRAPER_HOME", str(tmp_path))
+    monkeypatch.setattr(flask.Flask, "run", lambda app, **options: started.append(options))
+    command.main()
+    assert started == [{"host": "127.0.0.1", "port": 5003, "debug": False}]
+
+
+def test_command_says_what_is_missing_without_flask(monkeypatch):
+    import sys
+
+    from mlscraper.interfaces.dashboard import __main__ as command
+
+    monkeypatch.delitem(sys.modules, "mlscraper.interfaces.dashboard.app")
+    monkeypatch.setitem(sys.modules, "flask", None)
+    with pytest.raises(SystemExit, match=r"mlscraper\[dashboard\]"):
+        command.main()
