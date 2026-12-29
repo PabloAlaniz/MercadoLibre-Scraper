@@ -21,7 +21,7 @@ Scraper de MercadoLibre Argentina: inmuebles, productos y vehículos. Se usa com
 - Python 3.11 o superior
 - Dependencias (se instalan con el paquete, ver `pyproject.toml`):
   - `requests`, `beautifulsoup4` y `pandas`
-  - Para el dashboard (extra `dashboard`): `dash`, `Flask` y `dash-bootstrap-components`
+  - Para el dashboard (extra `dashboard`): `Flask`
 
 ## 🚀 Instalación
 
@@ -89,9 +89,16 @@ pip install -e ".[dashboard]"
 ml-dashboard          # http://localhost:5003
 ```
 
-Busca productos o autos y muestra los resultados en una tabla que se puede
-ordenar y filtrar, con los precios en pesos y en dólares. Para autos suma un
-gráfico de precio según kilómetros y año.
+Busca productos o autos y responde primero cuánto sale: el precio de
+referencia (la mediana) y el rango habitual. Debajo lista las publicaciones
+de la más barata a la más cara y marca dónde cae cada precio y cuáles están
+fuera de rango. Toda la página se puede ver en pesos o en dólares. Para
+autos suma un gráfico de precio según kilómetros y año, y cualquier
+búsqueda se exporta a CSV.
+
+Solo atiende en esta computadora (`127.0.0.1`). Las búsquedas ya leídas
+quedan en memoria mientras el dashboard está abierto: recargar la página no
+vuelve a pedirle nada al sitio; para eso está «Volver a leer».
 
 ## 📁 Arquitectura del proyecto
 
@@ -109,7 +116,7 @@ MercadoLibre-Scraper/
 │   │   └── adapters/         # HTTP, CSV, cotización
 │   ├── interfaces/
 │   │   ├── cli/              # ml-inmuebles, ml-productos
-│   │   └── dashboard/        # ml-dashboard (Dash)
+│   │   └── dashboard/        # ml-dashboard (Flask, plantillas y CSS propios)
 │   ├── bootstrap.py          # Composición: el único lugar que une casos de uso y adaptadores
 │   └── config.py             # Constantes
 ├── tests/                    # Tests unitarios y de integración
@@ -276,11 +283,11 @@ PORT = 5004
 - **Sale con 0 y sin resultados**: puede que el sitio haya cambiado sus páginas. Los parsers están en `src/mlscraper/*/parsers/`.
 
 ### ModuleNotFoundError
-**Problema:** `ModuleNotFoundError: No module named 'dash'` (u otras dependencias)
+**Problema:** `ModuleNotFoundError: No module named 'flask'` (u otras dependencias)
 
 **Solución:**
 ```bash
-pip install -e . --upgrade
+pip install -e ".[dashboard]" --upgrade
 ```
 
 ### Error al exportar CSV

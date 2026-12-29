@@ -1,7 +1,5 @@
 """Dashboard settings."""
 
-import dash_bootstrap_components as dbc
-
-EXTERNAL_STYLESHEETS = [dbc.themes.BOOTSTRAP]
-DEBUG = False
+HOST = "127.0.0.1"
 PORT = 5003
+DEBUG = False

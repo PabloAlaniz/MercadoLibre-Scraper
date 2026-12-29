@@ -1,0 +1,289 @@
+/* Guía de precios: papel blanco, tinta negra, verde botella para las bandas,
+   naranja solo para los precios muy bajos o muy altos. */
+
+:root {
+  --paper: #ffffff;
+  --ink: #111111;
+  --ink-soft: #47504b;
+  --green: #0e4f3a;
+  --green-deep: #0a3b2b;
+  --on-green: #ffffff;
+  --on-green-soft: #cfe3d9;
+  --rule: #d9e4de;
+  --wash: #eef3f0;
+  --orange: #e0661f;
+  --orange-ink: #a8440b;
+  --orange-on-green: #ff9950;
+  --step-0: #5e9a80;
+  --step-1: #3b7f63;
+  --step-2: #1d5f45;
+  --step-3: #08301f;
+
+  --text-s: 0.8125rem;
+  --text-m: 0.9375rem;
+  --text-l: 1.125rem;
+  --text-xl: 1.5rem;
+  --text-xxl: 2rem;
+
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  color-scheme: light;
+  accent-color: var(--green);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 100%;
+  line-height: 1.45;
+  color: var(--ink);
+  background: var(--paper);
+  scrollbar-color: var(--green) var(--wash);
+  -webkit-text-size-adjust: 100%;
+}
+
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; font-size: var(--text-m); caret-color: var(--green); }
+main { flex: 1; }
+::selection { background: var(--green); color: var(--on-green); }
+[hidden] { display: none !important; }
+
+h1, h2, p, ul, figure { margin: 0; }
+h1, h2 { text-wrap: balance; line-height: 1.2; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 2px; }
+
+.wrap { width: min(100% - 2.5rem, 74rem); margin-inline: auto; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip { position: absolute; left: 0.5rem; top: -4rem; padding: 0.5rem 0.75rem; background: var(--ink); color: var(--paper); z-index: 5; }
+.skip:focus { top: 0.5rem; }
+.facts { display: block; font-size: var(--text-s); font-weight: 400; color: var(--ink-soft); }
+
+/* La moneda elegida decide qué versión de cada cifra se ve. */
+[data-currency="ARS"] [data-cur="USD"],
+[data-currency="USD"] [data-cur="ARS"] { display: none; }
+
+/* Cabecera: el nombre y las pestañas de sección. */
+.masthead { border-bottom: 2px solid var(--ink); background: var(--paper); }
+.masthead-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 1.5rem; padding-top: 1rem; }
+.wordmark { font-size: var(--text-l); font-weight: 800; letter-spacing: -0.01em; text-decoration: none; padding-bottom: 0.6rem; }
+.tabs { display: flex; gap: 0.25rem; }
+/* La pestaña elegida es una solapa: toma el fondo del panel de búsqueda y
+   corta el filete de la cabecera. */
+.tab {
+  padding: 0.5rem 1.1rem 0.55rem;
+  border: 2px solid transparent;
+  border-bottom: 0;
+  margin-bottom: -2px;
+  font-weight: 600;
+  color: var(--ink-soft);
+  text-decoration: none;
+  transition: color 160ms var(--ease);
+}
+.tab:hover { color: var(--green); text-decoration: underline; }
+.tab[aria-current] { border-color: var(--ink); background: var(--wash); color: var(--ink); font-weight: 800; }
+
+/* Búsqueda. */
+.search { background: var(--wash); border-bottom: 1px solid var(--rule); }
+.search-row { display: flex; align-items: flex-end; gap: 0.75rem; padding-block: 1rem; flex-wrap: wrap; }
+.field { display: grid; gap: 0.25rem; }
+.field-grow { flex: 1 1 16rem; }
+.field label { font-size: var(--text-s); font-weight: 600; }
+input[type="search"], select {
+  font: inherit;
+  color: var(--ink);
+  height: 2.5rem;
+  padding: 0 0.7rem;
+  border: 1px solid var(--ink);
+  border-radius: 2px;
+  background: var(--paper);
+  width: 100%;
+}
+input::placeholder { color: var(--ink-soft); opacity: 1; }
+input[type="search"]:hover, select:hover { border-color: var(--green); }
+input[type="search"]:focus-visible, select:focus-visible { outline-offset: 0; }
+
+.button {
+  font: inherit;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  height: 2.5rem;
+  padding: 0 1.25rem;
+  border: 1px solid var(--green);
+  border-radius: 2px;
+  background: var(--green);
+  color: var(--on-green);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 160ms var(--ease), color 160ms var(--ease);
+}
+.button:hover { background: var(--green-deep); }
+.button:active { background: var(--ink); border-color: var(--ink); }
+.button:disabled { background: var(--rule); border-color: var(--rule); color: var(--ink-soft); cursor: progress; }
+.button-quiet { height: 2.125rem; padding: 0 0.85rem; font-weight: 600; background: var(--paper); color: var(--green); }
+.button-quiet:hover { background: var(--wash); }
+.button-quiet:active { background: var(--rule); color: var(--ink); }
+
+/* Banda del precio de referencia. */
+.reference { background: var(--green); color: var(--on-green); padding-block: 2rem 1.25rem; }
+.reference ::selection { background: var(--on-green); color: var(--green); }
+.reference :focus-visible { outline-color: var(--on-green); }
+.reference-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 2rem; }
+.verdict h1 { font-size: var(--text-xxl); font-weight: 400; letter-spacing: -0.015em; max-width: 26ch; }
+.verdict strong { display: block; margin-top: 0.1em; font-size: 1.75em; line-height: 1.05; font-weight: 800; letter-spacing: -0.025em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.verdict p { margin-top: 0.6rem; max-width: 62ch; color: var(--on-green-soft); font-variant-numeric: tabular-nums; }
+.money { flex: none; text-align: right; }
+.switch { display: inline-flex; border: 1px solid var(--on-green); border-radius: 2px; }
+.switch > * { padding: 0.4rem 0.9rem; font-weight: 600; text-decoration: none; transition: background-color 160ms var(--ease), color 160ms var(--ease); }
+.switch a:hover { background: var(--green-deep); }
+.switch a[aria-current] { background: var(--on-green); color: var(--green); }
+.switch span { color: var(--on-green-soft); text-decoration: line-through; cursor: not-allowed; }
+.rate { margin-top: 0.4rem; font-size: var(--text-s); color: var(--on-green-soft); font-variant-numeric: tabular-nums; }
+
+.ruler { margin-top: 1.75rem; }
+.ruler-plot { display: block; width: 100%; height: 64px; overflow: visible; }
+.ruler-band { fill: var(--on-green); fill-opacity: 0.16; }
+.ruler-mark { stroke: var(--on-green); stroke-width: 1.5; stroke-opacity: 0.8; }
+.ruler-mark.is-out { stroke: var(--orange-on-green); stroke-width: 2.5; stroke-opacity: 1; }
+.ruler-median { stroke: var(--on-green); stroke-width: 3; }
+.ruler-base, .ruler-tick { stroke: var(--on-green-soft); stroke-width: 1; }
+.ruler-label { fill: var(--on-green-soft); font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+
+.key { display: flex; flex-wrap: wrap; gap: 0.35rem 1.25rem; margin-top: 0.5rem; font-size: var(--text-s); }
+.reference .key { color: var(--on-green-soft); }
+.key span { display: inline-flex; align-items: center; gap: 0.4rem; }
+.key i { display: inline-block; flex: none; }
+.key-mark { width: 2px; height: 0.9rem; background: currentColor; }
+.key-mark.is-out { width: 3px; background: var(--orange-on-green); }
+.key-band { width: 1.1rem; height: 0.9rem; background: rgb(255 255 255 / 0.2); }
+.key-median { width: 3px; height: 1.1rem; background: var(--on-green); }
+.key-dot { width: 0.7rem; height: 0.7rem; border-radius: 50%; }
+.step-0 { background: var(--step-0); fill: var(--step-0); }
+.step-1 { background: var(--step-1); fill: var(--step-1); }
+.step-2 { background: var(--step-2); fill: var(--step-2); }
+.step-3 { background: var(--step-3); fill: var(--step-3); }
+
+/* La tabla. */
+.listing { padding-block: 1.25rem 2.5rem; }
+.toolbar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.toolbar p { color: var(--ink-soft); }
+.toolbar-actions { display: flex; gap: 0.5rem; }
+.note { margin-top: 0.75rem; padding: 0.6rem 0.8rem; background: var(--wash); border: 1px solid var(--rule); max-width: 75ch; }
+
+.guide { width: 100%; margin-top: 1rem; border-collapse: collapse; font-variant-numeric: tabular-nums; counter-reset: fila; }
+.guide thead th {
+  position: sticky; top: 0; z-index: 1;
+  padding: 0.5rem 0.75rem;
+  background: var(--rule);
+  font-size: var(--text-s); font-weight: 700; text-align: left; white-space: nowrap;
+  border-bottom: 1px solid var(--ink);
+}
+.guide tbody tr { counter-increment: fila; border-bottom: 1px solid var(--rule); transition: background-color 160ms var(--ease); }
+.guide tbody tr:hover { background: var(--wash); }
+.guide td, .guide tbody th { padding: 0.55rem 0.75rem; vertical-align: top; text-align: left; font-weight: 400; }
+.guide .col-num { text-align: right; white-space: nowrap; }
+.col-rank { width: 2.5rem; color: var(--ink-soft); font-size: var(--text-s); }
+td.col-rank { padding-top: 0.7rem; }
+td.col-rank::before { content: counter(fila); }
+.col-title a { font-weight: 600; text-decoration-color: var(--rule); }
+.col-title a:hover { text-decoration-color: var(--green); color: var(--green); }
+.col-title a:visited { color: var(--ink-soft); }
+.col-price b { font-weight: 700; }
+.col-track { width: 17rem; }
+.where { display: flex; align-items: center; gap: 0.75rem; padding-top: 0.15rem; }
+.track { flex: none; width: 9rem; height: 16px; overflow: visible; }
+.track-base { stroke: var(--rule); stroke-width: 1; }
+.track-band { fill: var(--rule); }
+.track-median { stroke: var(--ink-soft); stroke-width: 1; }
+.track-mark { stroke: var(--green); stroke-width: 3; }
+.track-mark.is-out { stroke: var(--orange); }
+.position { font-size: var(--text-s); color: var(--ink-soft); white-space: nowrap; }
+.position.is-off { color: var(--ink); font-weight: 700; }
+.position.is-out { color: var(--orange-ink); font-weight: 700; }
+
+/* Precio según kilómetros. */
+.relation { padding-bottom: 3rem; }
+.relation h2 { font-size: var(--text-xl); font-weight: 800; padding-top: 1.5rem; border-top: 2px solid var(--ink); }
+.relation > p { margin-top: 0.4rem; max-width: 70ch; color: var(--ink-soft); }
+.plot { margin-top: 1rem; max-width: 47.5rem; }
+.plot .key { color: var(--ink-soft); margin-bottom: 0.5rem; }
+.plot-scroll { overflow-x: auto; }
+.plot svg { display: block; width: 100%; height: auto; }
+.plot-grid { stroke: var(--rule); stroke-width: 1; }
+.plot-axis { stroke: var(--ink); stroke-width: 1; }
+.plot-label { fill: var(--ink-soft); font-size: 12px; font-variant-numeric: tabular-nums; }
+.plot-hit { fill: transparent; }
+.plot-dot { stroke: var(--paper); stroke-width: 2; transition: r 160ms var(--ease); }
+.plot-point:hover .plot-dot { r: 7; stroke: var(--ink); }
+.tip {
+  position: fixed; z-index: 10; max-width: min(24rem, calc(100vw - 16px)); pointer-events: none;
+  padding: 0.4rem 0.6rem; background: var(--ink); color: var(--paper); font-size: var(--text-s);
+  font-variant-numeric: tabular-nums; border-radius: 2px;
+}
+
+/* Páginas sin resultados: inicio, error, búsqueda vacía, leyendo. */
+.plain, .searching { padding-block: 3rem; }
+.plain h1, .searching-title { font-size: var(--text-xxl); font-weight: 800; letter-spacing: -0.015em; max-width: 24ch; }
+.plain p, .searching p { margin-top: 0.75rem; max-width: 65ch; }
+.plain h2 { margin-top: 2.5rem; font-size: var(--text-s); font-weight: 700; padding-bottom: 0.4rem; border-bottom: 1px solid var(--ink); max-width: 34rem; }
+.examples { list-style: none; padding: 0; max-width: 34rem; }
+.examples li { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 0.55rem 0; border-bottom: 1px solid var(--rule); }
+.examples a { font-weight: 600; }
+.examples a:hover { color: var(--green); }
+
+.skeleton { margin-top: 2rem; display: grid; gap: 1px; background: var(--rule); border-block: 1px solid var(--rule); }
+.skeleton i {
+  height: 2.6rem;
+  background: linear-gradient(90deg, var(--paper) 0%, var(--paper) 40%, var(--wash) 50%, var(--paper) 60%, var(--paper) 100%) 0 0 / 250% 100%;
+  animation: leer 1.6s linear infinite;
+}
+@keyframes leer { from { background-position: 100% 0; } to { background-position: -50% 0; } }
+
+.colophon { border-top: 1px solid var(--rule); padding-block: 1rem; font-size: var(--text-s); color: var(--ink-soft); }
+
+@media (max-width: 46rem) {
+  .wrap { width: min(100% - 2rem, 74rem); }
+  .masthead-row { flex-direction: column; align-items: flex-start; gap: 0.25rem; }
+  .wordmark { padding-bottom: 0.4rem; }
+  .search-row .button { flex: 1 1 8rem; justify-content: center; }
+  .ruler { margin-top: 1rem; }
+  .listing { padding-top: 0.75rem; }
+  .field { flex: 1 1 8rem; }
+  .field-grow { flex-basis: 100%; }
+  .verdict strong { font-size: 1.6em; }
+  .plot-label { font-size: 22px; }
+  .plot-dot { r: 9; stroke-width: 3; }
+  .reference { padding-block: 1.5rem 1rem; }
+  .reference-head { flex-direction: column; gap: 1rem; }
+  .verdict h1, .plain h1, .searching-title { font-size: var(--text-xl); }
+  .money { text-align: left; }
+
+  /* Cada publicación pasa a ser un bloque: título, datos, precio y dónde cae. */
+  .guide thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .guide tbody tr { display: grid; grid-template-columns: 1.75rem max-content 1fr auto; column-gap: 0.5rem; padding-block: 0.6rem; }
+  .guide td, .guide tbody th { padding: 0; }
+  .guide td.col-rank { grid-row: 1 / span 3; width: auto; padding-top: 0.15rem; }
+  .guide .col-title { grid-column: 2 / span 2; }
+  .guide .col-price { grid-column: 4; grid-row: 1; }
+  .guide td[data-label] { grid-row: 2; text-align: left; font-size: var(--text-s); color: var(--ink-soft); }
+  .guide td[data-label="Km"] { padding-left: 0.5rem; }
+  .guide td[data-label]:empty { display: none; }
+  .guide td[data-label]::before { content: attr(data-label) " "; }
+  .guide .col-track { grid-column: 2 / -1; width: auto; padding-top: 0.25rem; }
+  .guide .col-track:empty { display: none; }
+  .track { flex: 1 1 auto; width: auto; max-width: 14rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation: none !important; }
+}
+
+@media print {
+  .search, .toolbar-actions, .skip, .tip, .money { display: none; }
+  .reference { background: none; color: var(--ink); border-bottom: 2px solid var(--ink); }
+  .reference .verdict p, .reference .key { color: var(--ink); }
+  .ruler { display: none; }
+}
+
+/* Al cambiar de moneda, las cifras y el orden se funden en lugar de saltar. */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 220ms; animation-timing-function: var(--ease); }

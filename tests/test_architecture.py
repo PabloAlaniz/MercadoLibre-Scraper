@@ -24,14 +24,14 @@ ALLOWED = {
 }
 
 # third-party libraries each layer may not import
-OUTER_LIBRARIES = {"requests", "flask", "dash", "dash_bootstrap_components", "plotly", "pandas"}
+OUTER_LIBRARIES = {"requests", "flask", "pandas"}
 FORBIDDEN_LIBRARIES = {
     "shared": OUTER_LIBRARIES | {"bs4"},
     "inmuebles": OUTER_LIBRARIES,
     "productos": OUTER_LIBRARIES,
     "application": OUTER_LIBRARIES | {"bs4"},
-    "infrastructure": {"flask", "dash", "dash_bootstrap_components", "plotly"},
-    "bootstrap": {"flask", "dash", "dash_bootstrap_components", "plotly"},
+    "infrastructure": {"flask"},
+    "bootstrap": {"flask"},
 }
 
 # modules a layer may not import even though it may import their layer:

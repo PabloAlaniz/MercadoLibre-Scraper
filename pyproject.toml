@@ -16,11 +16,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dashboard = [
-    "dash>=2.14.0",
-    "Flask>=3.0.0",
-    "dash-bootstrap-components>=1.5.0",
-]
+dashboard = ["Flask>=3.0.0"]
 dev = ["pytest>=8.0", "ruff==0.17.8", "mypy>=1.19", "types-requests", "pandas-stubs"]
 
 [project.scripts]
@@ -33,7 +29,7 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 "mlscraper" = ["py.typed"]
-"mlscraper.interfaces.dashboard" = ["templates/*.html"]
+"mlscraper.interfaces.dashboard" = ["templates/*.html", "static/*"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
@@ -41,14 +37,6 @@ pythonpath = ["src"]
 [tool.mypy]
 strict = true
 files = ["src/mlscraper"]
-
-[[tool.mypy.overrides]]
-module = ["plotly.*", "dash_bootstrap_components.*"] # no publican tipos
-ignore_missing_imports = true
-
-[[tool.mypy.overrides]]
-module = ["mlscraper.interfaces.dashboard.*"] # los tipos de dash cambian entre versiones
-warn_unused_ignores = false
 
 [tool.ruff]
 line-length = 130
