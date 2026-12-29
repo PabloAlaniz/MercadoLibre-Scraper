@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections import Counter
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Generic, Protocol, TypeVar
+from typing import TYPE_CHECKING, Protocol
 
 from mlscraper.application.services.price_conversion import ARS, USD
 from mlscraper.application.services.price_stats import PriceSummary, cheapest_first, summarize
@@ -22,11 +22,8 @@ class HasPrice(Protocol):
     price: Price | None
 
 
-T = TypeVar("T", bound=HasPrice)
-
-
 @dataclass(frozen=True)
-class ReportEntry(Generic[T]):
+class ReportEntry[T: HasPrice]:
     """An item with its price in the currency of the report. `position`
     says where the price falls in the search, or "" when it has no price."""
 
@@ -36,7 +33,7 @@ class ReportEntry(Generic[T]):
 
 
 @dataclass(frozen=True)
-class PriceReport(Generic[T]):
+class PriceReport[T: HasPrice]:
     """A search read in one currency: how its prices are spread and its
     items from the cheapest, the ones without a price last."""
 
@@ -51,7 +48,7 @@ def main_currency(items: Sequence[HasPrice]) -> str:
     return USD if counts[USD] > counts[ARS] else ARS
 
 
-def build_report(items: Sequence[T], conversion: PriceConversionService, currency: str) -> PriceReport[T]:
+def build_report[T: HasPrice](items: Sequence[T], conversion: PriceConversionService, currency: str) -> PriceReport[T]:
     """The report of `items` in `currency`. An item whose price cannot be
     expressed in it (no exchange rate, another currency) has no amount."""
     amounts = [_priced(conversion.in_currency(item.price, currency)) for item in items]

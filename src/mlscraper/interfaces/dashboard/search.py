@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections import OrderedDict
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any, Generic, TypeVar
+from typing import TYPE_CHECKING, Any
 
 from mlscraper import inmuebles
 from mlscraper.application.services.saved_searches import VERTICAL_PROPERTIES
@@ -18,7 +18,6 @@ if TYPE_CHECKING:
 
     from mlscraper.shared.history import Comparison, SavedSearch
 
-T = TypeVar("T")
 
 VERTICALS = {VERTICAL_PRODUCTS: "Productos", VERTICAL_VEHICLES: "Autos", VERTICAL_PROPERTIES: "Inmuebles"}
 CONDITIONS = {"": "Nuevo y usado", CONDITION_NEW: "Nuevo", CONDITION_USED: "Usado"}
@@ -181,7 +180,7 @@ def _rooms_choice(rooms: object) -> str:
 
 
 @dataclass(frozen=True)
-class Reading(Generic[T]):
+class Reading[T]:
     """What a search found and when it was read. `complete` is False when it
     stopped before the pages asked for, and `stopped` says why. `changes`
     compares it with the previous run kept in the history; `unsaved` says

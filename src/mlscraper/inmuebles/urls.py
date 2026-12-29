@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from typing import Any, TypeVar
+from typing import Any
 from urllib.parse import quote
 
 from mlscraper.inmuebles.model import (
@@ -38,9 +38,6 @@ _OFFSET_RE = re.compile(r"_Desde_\d+")
 _SEARCH_HOST = f"inmuebles.{SITE_DOMAIN}"
 
 
-_T = TypeVar("_T")
-
-
 @dataclass(frozen=True)
 class Count:
     """Filtra por una cantidad: exactamente `exact`, o `min` o más. Uno solo."""
@@ -72,7 +69,7 @@ class Query:
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> Query:
-        def sub(kind: type[_T], value: object) -> _T | None:
+        def sub[T](kind: type[T], value: object) -> T | None:
             if isinstance(value, dict):
                 return kind(**value)
             return value if isinstance(value, kind) else None
