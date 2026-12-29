@@ -201,9 +201,19 @@ pytest
 Los tests no hacen pedidos al sitio: leen las páginas de `spec/`. El CI
 corre todo en Python 3.13, 3.14 y 3.15, y las pruebas del módulo Go.
 
+Las pruebas de `tests/browser/` recorren el dashboard en un navegador, con
+publicaciones de muestra: búsqueda, cambio de moneda, relectura, gráfico,
+teclado, accesibilidad y ancho de pantalla. Se saltean si falta el extra:
+
+```bash
+pip install -e ".[dev,dashboard,browser]"
+playwright install chromium
+pytest tests/browser
+```
+
 Las capturas de `docs/img/` se regeneran con `python scripts/capturas.py`,
 que levanta el dashboard con publicaciones de muestra y lo recorre con un
-navegador. Necesita Playwright con Chromium y ffmpeg.
+navegador. Necesita el mismo extra `browser` y ffmpeg.
 
 ## Problemas frecuentes
 
