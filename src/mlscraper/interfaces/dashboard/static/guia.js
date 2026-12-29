@@ -18,6 +18,11 @@
     const here = new URL(location.href);
     here.searchParams.set("moneda", code);
     history.replaceState(null, "", here);
+    // La búsqueda siguiente conserva la moneda elegida.
+    document.querySelectorAll("[data-currency-field]").forEach((field) => {
+      field.disabled = false;
+      field.value = code;
+    });
     document.querySelectorAll("[data-keeps-currency]").forEach((link) => {
       const target = new URL(link.href);
       target.searchParams.set("moneda", code);

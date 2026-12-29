@@ -25,6 +25,7 @@
 <form class="search" action="{{ url_for('index') }}" method="get" role="search" data-search>
   <div class="wrap search-row">
     <input type="hidden" name="vertical" value="{{ form.vertical }}">
+    <input type="hidden" name="moneda" value="{{ wanted }}" data-currency-field{% if not wanted %} disabled{% endif %}>
     {% if form.is_properties %}
     <div class="field">
       <label for="operacion">Operación</label>
