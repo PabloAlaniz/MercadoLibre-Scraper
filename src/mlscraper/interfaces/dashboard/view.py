@@ -11,7 +11,7 @@ from collections import Counter
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
-from mlscraper.application.services.page_walker import STOPPED_BLOCKED
+from mlscraper.application.services.page_walker import STOPPED_BLOCKED, STOPPED_ERROR
 from mlscraper.application.services.price_conversion import ARS, USD
 from mlscraper.application.services.price_history import Priced
 from mlscraper.application.services.price_report import PriceReport, build_report, main_currency
@@ -377,6 +377,11 @@ def _notes[T: Priced](form: SearchForm, reading: Reading[T], *, has_rate: bool) 
         notes.append(
             f"El sitio cortó la lectura después de {_pages(reading.pages)}, así que la lista puede estar incompleta. "
             "Esperá unos minutos antes de volver a leer."
+        )
+    elif not reading.complete and reading.stopped == STOPPED_ERROR:
+        notes.append(
+            f"Una página no se pudo leer: la lista tiene lo de {_pages(reading.pages)} y puede estar incompleta. "
+            "Probá volver a leer."
         )
     elif not reading.complete:
         notes.append(f"Se leyeron {_pages(reading.pages)} de las {form.pages} pedidas: es el tope de una lectura.")
