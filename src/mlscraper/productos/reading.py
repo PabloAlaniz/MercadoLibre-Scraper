@@ -11,7 +11,7 @@ if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
 
 _YEAR_RE = re.compile(r"^(19|20)\d{2}$")
-_KM_RE = re.compile(r"^([\d.]+)\s*km$", re.IGNORECASE)
+_KM_RE = re.compile(r"^(\d[\d.]*)\s*km$", re.IGNORECASE)
 _CONDITIONS = {
     "nuevo": CONDITION_NEW,
     "new": CONDITION_NEW,

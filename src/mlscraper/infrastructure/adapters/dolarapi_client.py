@@ -18,8 +18,11 @@ class DolarApiExchangeRate:
         try:
             response = requests.get(self.URL, timeout=10)
             response.raise_for_status()
-            rate: float | None = response.json()["venta"]
-        except requests.RequestException:
+            rate = response.json()["venta"]
+        except (requests.RequestException, ValueError, KeyError, TypeError):
             logger.exception("Error al obtener la tasa de cambio USD")
             return None
-        return rate
+        if isinstance(rate, bool) or not isinstance(rate, (int, float)) or not rate > 0:
+            logger.error("La cotización del dólar no es un número válido: %r", rate)
+            return None
+        return float(rate)

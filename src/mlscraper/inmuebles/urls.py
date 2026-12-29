@@ -113,7 +113,7 @@ def _path_segments(query: Query) -> list[str]:
     if query.rooms is not None:
         segments.append(_count_segment(query.rooms, "ambiente", "ambientes"))
     if query.location:
-        if not _LOCATION_RE.match(query.location):
+        if not _LOCATION_RE.fullmatch(query.location):
             raise InvalidQueryError(f"ubicación {query.location!r} (usá la ruta del sitio, p. ej. capital-federal/palermo)")
         segments.append(query.location)
     return segments

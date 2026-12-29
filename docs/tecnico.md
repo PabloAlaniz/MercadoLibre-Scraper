@@ -136,6 +136,10 @@ minutos y reintentan la misma página; si sigue bloqueada, imprimen lo que
 leyeron y salen con código 3. `--min-delay`, `--max-delay`, `--max-retries`
 y `--block-wait` cambian valores sueltos del perfil.
 
+Un 403 o un 429 cuentan como bloqueo, igual que la página de verificación.
+Si una página posterior a la primera no se puede bajar o leer, los comandos
+imprimen lo que ya leyeron y salen con código 1.
+
 ```bash
 # Más despacio, y con otra espera si el sitio bloquea
 ml-inmuebles --operation venta --location cordoba --pages 5 \
