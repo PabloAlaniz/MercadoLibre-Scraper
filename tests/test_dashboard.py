@@ -2,8 +2,7 @@
 
 import gzip
 import sqlite3
-import tempfile
-from datetime import UTC, datetime, timedelta
+from datetime import timedelta
 from pathlib import Path
 
 import pytest
@@ -18,89 +17,19 @@ from mlscraper.application.services.saved_searches import product_search, proper
 from mlscraper.application.use_cases.search_products import STOPPED_BLOCKED, ProductSearchResult
 from mlscraper.application.use_cases.search_properties import SearchResult
 from mlscraper.infrastructure.adapters.sqlite_history import SqliteHistory
-from mlscraper.inmuebles import Features, Listing, Location
 from mlscraper.inmuebles import parsers as property_parsers
-from mlscraper.interfaces.dashboard.app import create_app, dashboard_pace
+from mlscraper.interfaces.dashboard.app import dashboard_pace
 from mlscraper.interfaces.dashboard.products_view import product_page
 from mlscraper.interfaces.dashboard.properties_view import property_page
 from mlscraper.interfaces.dashboard.search import Reading, RecentSearches, SearchForm, place_name, place_route
 from mlscraper.interfaces.dashboard.view import Scale, money, nice_ticks, price_scale, short_number
 from mlscraper.productos import BlockedError, InvalidQueryError, Price, Product, Query
 from mlscraper.productos.parsers import default_reader
+from tests.doubles import NINE, NOON, Rate, Services, client, flats, history, products
 
 SPEC = Path(__file__).resolve().parent.parent / "spec"
 AUTOS = SPEC / "productos" / "fixtures" / "listing_autos_toyota_corolla_p1_2026-12-28.html.gz"
 PALERMO = SPEC / "inmuebles" / "fixtures" / "listing_venta_palermo_rango_p1_2026-12-27.html.gz"
-NOON = datetime(2026, 1, 5, 12, 30, tzinfo=UTC)
-
-
-class Rate:
-    def __init__(self, rate):
-        self.rate = rate
-
-    def get_usd_to_ars_rate(self):
-        return self.rate
-
-
-class Services:
-    """Devuelve el resultado cargado, o lanza el error cargado, y cuenta las
-    búsquedas. Sirve de servicios de productos y de inmuebles."""
-
-    def __init__(self, result=None, error=None, rate=1000):
-        self.result, self.error, self.queries = result, error, []
-        self.search_products = self.search_properties = self
-        self.price_conversion = PriceConversionService(Rate(rate))
-
-    def execute(self, query, **options):
-        self.queries.append((query, options))
-        if self.error:
-            raise self.error
-        return self.result
-
-
-class Clock:
-    """Cada lectura, una hora después de la anterior."""
-
-    def __init__(self):
-        self.now = NOON
-
-    def __call__(self):
-        self.now += timedelta(hours=1)
-        return self.now
-
-
-def history(directory=None):
-    path = Path(directory or tempfile.mkdtemp()) / "history.db"
-    return PriceHistoryService(SqliteHistory(path), clock=Clock())
-
-
-def products(*amounts, currency="ARS"):
-    return [
-        Product(id=f"MLA{n}", title=f"Cosa {n}", price=Price(amount, currency), url=f"https://x.test/{n}")
-        for n, amount in enumerate(amounts, 1)
-    ]
-
-
-NINE = products(180, 100, 110, 120, 130, 140, 150, 160, 170)
-
-
-def flats(*found):
-    """Avisos de (barrio, precio en dólares, m²)."""
-    return [
-        Listing(
-            id=f"MLA{n}",
-            title=f"Depto {n}",
-            url=f"https://x.test/{n}",
-            price=Price(amount, "USD"),
-            features=Features(total_area_m2=area, rooms=2),
-            location=Location(neighborhood=neighborhood, city="Capital Federal"),
-        )
-        for n, (neighborhood, amount, area) in enumerate(found, 1)
-    ]
-
-
-def client(services, memory=None):
-    return create_app(services, services, memory or history(), clock=lambda: NOON).test_client()
 
 
 def page_of(found, rate=1000, **options):
@@ -194,7 +123,8 @@ def test_home_and_headers():
     response = client(services).get("/")
     assert response.status_code == 200 and "Cuánto sale" in response.text and services.queries == []
     assert "default-src 'none'" in response.headers["Content-Security-Policy"]
-    assert client(services).get("/static/guia.css").status_code == 200
+    with client(services).get("/static/guia.css") as static:
+        assert static.status_code == 200
 
 
 def test_search_page_and_reload():

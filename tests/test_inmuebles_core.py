@@ -420,57 +420,92 @@ def test_fetch_failure_is_a_page_fetch_error():
         RequestsPageFetcher(session=BrokenSession()).fetch("https://inmuebles.mercadolibre.com.ar/alquiler/")
 
 
-def test_cli_and_composition_root(monkeypatch, capsys):
+def test_composition_root_shares_reader_and_fetcher():
     from mlscraper import bootstrap as properties_container
-    from mlscraper.interfaces.cli import inmuebles as cli_inmuebles
 
     services = properties_container.create_property_services()
     assert services.search_properties.reader is services.get_property_detail.reader
-    # Por defecto: perfil normal, con la portada como primera visita y el mismo fetcher para todo.
+    # Por defecto: perfil normal, y el mismo fetcher para todo.
     fetcher = services.search_properties.fetcher
     assert fetcher is services.get_property_detail.fetcher and fetcher.pace == pace_profile("normal")
     cautious = properties_container.create_property_services(pace=pace_profile("cauto"), warm_up=False)
     assert cautious.search_properties.page_cap == 20
 
+
+class CliSearch:
+    """Una búsqueda de mentira: anota lo que le piden y devuelve un aviso."""
+
+    def __init__(self, seen):
+        self.seen, self.stopped = seen, ""
+
+    def execute(self, query, max_pages=1):
+        self.seen["query"], self.seen["pages"] = query, max_pages
+        return SearchResult(
+            listings=[Listing(id="MLA1000001", title="Depto")], pages=1, complete=not self.stopped, stopped=self.stopped
+        )
+
+
+class CliDetail:
+    def __init__(self):
+        self.error = NotListingError("no es un aviso")
+
+    def execute(self, id_or_url):
+        raise self.error
+
+
+@pytest.fixture
+def cli(monkeypatch):
+    """El comando de inmuebles con servicios de mentira: (main, lo que vio, búsqueda, ficha)."""
+    from mlscraper import bootstrap as properties_container
+    from mlscraper.interfaces.cli import inmuebles as cli_inmuebles
+
     seen = {}
-
-    class Search:
-        stopped = ""
-
-        def execute(self, query, max_pages=1):
-            seen["query"], seen["pages"] = query, max_pages
-            return SearchResult(
-                listings=[Listing(id="MLA1000001", title="Depto")], pages=1, complete=not self.stopped, stopped=self.stopped
-            )
-
-    class Detail:
-        def execute(self, id_or_url):
-            raise NotListingError("no es un aviso")
+    search, detail = CliSearch(seen), CliDetail()
 
     def fake_services(pace=None, notify=None, warm_up=True):
         seen["pace"], seen["warm_up"] = pace, warm_up
-        return properties_container.PropertyServices(Search(), Detail())
+        return properties_container.PropertyServices(search, detail)
 
     monkeypatch.setattr(cli_inmuebles, "create_property_services", fake_services)
+    return cli_inmuebles.main, seen, search, detail
+
+
+def test_cli_turns_arguments_into_a_query_and_prints_listings(cli, capsys):
+    main, seen, _, _ = cli
     args = ["--operation", "venta", "--rooms", "3+", "--bedrooms", "2", "--price-max", "90000", "--pages", "2"]
-    assert cli_inmuebles.main(args) == 0
+    assert main(args) == 0
     assert capsys.readouterr().out.strip() == '{"id": "MLA1000001", "title": "Depto", "development": false}'
     query = seen["query"]
     assert (query.rooms.min, query.bedrooms.exact, query.price.max, seen["pages"]) == (3, 2, 90000, 2)
-    assert cli_inmuebles.main(["--detail", "x"]) == 1
+
+
+def test_cli_says_when_the_detail_is_not_a_listing(cli, capsys):
+    main, _, _, _ = cli
+    assert main(["--detail", "x"]) == 1
     assert "no es un aviso" in capsys.readouterr().err
-    # El ritmo: perfil por defecto, y un perfil con valores pisados.
+
+
+def test_cli_pace_defaults_to_normal_and_takes_overrides(cli, capsys):
+    main, seen, _, _ = cli
+    assert main([]) == 0
     assert seen["pace"] == pace_profile("normal") and seen["warm_up"] is True
-    assert cli_inmuebles.main(["--pace", "cauto", "--min-delay", "10", "--max-retries", "1", "--no-warm-up"]) == 0
+    assert main(["--pace", "cauto", "--min-delay", "10", "--max-retries", "1", "--no-warm-up"]) == 0
     assert (seen["pace"].min_delay, seen["pace"].max_delay, seen["pace"].max_retries, seen["warm_up"]) == (10, 20, 1, False)
     capsys.readouterr()
-    assert cli_inmuebles.main(["--pace", "turbo"]) == 1 and "turbo" in capsys.readouterr().err
-    # Bloqueada: imprime lo que leyó, avisa y sale con 3.
-    Search.stopped = STOPPED_BLOCKED
-    assert cli_inmuebles.main([]) == 3
+    assert main(["--pace", "turbo"]) == 1 and "turbo" in capsys.readouterr().err
+
+
+def test_cli_blocked_prints_what_it_read_and_exits_with_3(cli, capsys):
+    main, _, search, detail = cli
+    search.stopped = STOPPED_BLOCKED
+    assert main([]) == 3
     captured = capsys.readouterr()
     assert "MLA1000001" in captured.out and "incompleta" in captured.err
-    Search.stopped = STOPPED_PAGE_CAP
-    assert cli_inmuebles.main([]) == 0 and "corta en 1" in capsys.readouterr().err
-    monkeypatch.setattr(Detail, "execute", lambda self, id_or_url: (_ for _ in ()).throw(BlockedError("verificación")))
-    assert cli_inmuebles.main(["--detail", "MLA2293165695"]) == 3
+    detail.error = BlockedError("verificación")
+    assert main(["--detail", "MLA2293165695"]) == 3
+
+
+def test_cli_page_cap_is_a_notice_not_a_failure(cli, capsys):
+    main, _, search, _ = cli
+    search.stopped = STOPPED_PAGE_CAP
+    assert main([]) == 0 and "corta en 1" in capsys.readouterr().err

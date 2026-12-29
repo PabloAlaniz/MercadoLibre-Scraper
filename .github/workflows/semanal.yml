@@ -1,0 +1,98 @@
+name: Semanal
+
+# Revisiones largas o que dependen de lo que hay afuera. No traban ningún PR:
+# corren una vez por semana y a pedido.
+on:
+  schedule:
+    - cron: '17 9 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: true
+
+jobs:
+  latest:
+    name: Dependencias al día
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15'
+      # Sin caché: se prueba con lo último que haya publicado de cada dependencia.
+      - run: pip install --upgrade --upgrade-strategy eager -e ".[dev,dashboard]"
+      - run: pytest --ignore=tests/browser
+
+  audit:
+    name: Vulnerabilidades conocidas
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go/go.mod
+          cache-dependency-path: go/go.sum
+      - run: pip install -e ".[dashboard]" pip-audit
+      - run: pip-audit
+      - name: govulncheck
+        working-directory: go
+        run: go run golang.org/x/vuln/cmd/govulncheck@latest ./...
+
+  properties:
+    name: Propiedades, más casos
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+          cache: pip
+      - run: pip install -e ".[dev,dashboard]"
+      - run: pytest tests/test_properties.py
+        env:
+          HYPOTHESIS_PROFILE: largo
+
+  fuzz:
+    name: Fuzzing largo
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: go
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go/go.mod
+          cache-dependency-path: go/go.sum
+      - run: go test -run '^$' -fuzz '^FuzzListingPage$' -fuzztime 5m ./inmuebles/parsers
+      - run: go test -run '^$' -fuzz '^FuzzDetail$' -fuzztime 5m ./inmuebles/parsers
+      - run: go test -run '^$' -fuzz '^FuzzSearchPageURL$' -fuzztime 5m ./inmuebles
+      - name: Guardar la entrada que falló
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fuzz
+          path: go/**/testdata/fuzz/
+          if-no-files-found: ignore
+
+  release:
+    name: Compatibilidad del módulo Go
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # con las etiquetas de las versiones publicadas
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go/go.mod
+          cache-dependency-path: go/go.sum
+      - name: Qué cambió en la API desde la última versión
+        working-directory: go
+        run: go run golang.org/x/exp/cmd/gorelease@latest | tee -a "$GITHUB_STEP_SUMMARY"

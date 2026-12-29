@@ -11,7 +11,7 @@ from mlscraper.infrastructure.adapters.csv_exporter import CsvProductExporter
 from mlscraper.interfaces.dashboard.app import CONTENT_POLICY
 from mlscraper.productos import Price, Product
 from mlscraper.shared.spreadsheet import safe_cell, safe_rows
-from tests.test_dashboard import NINE, Services, client, history
+from tests.doubles import NINE, Services, client, history
 
 HOSTILE = "\"><script>alert(1)</script><img src=x onerror=alert(2)> 'comilla'"
 FORMULAS = ['=HYPERLINK("http://x.test")', "+1+1", "-2+3", "@SUM(1)", "\tcmd", "\rcmd"]
@@ -21,7 +21,8 @@ FORMULAS = ['=HYPERLINK("http://x.test")', "+1+1", "-2+3", "@SUM(1)", "\tcmd", "
 def test_every_answer_carries_the_security_headers(path):
     web = client(Services(ProductSearchResult(products=NINE)))
     web.get("/?q=cosa")
-    headers = web.get(path).headers
+    with web.get(path) as response:  # un estático queda abierto hasta cerrarlo
+        headers = response.headers
     assert headers["Content-Security-Policy"] == CONTENT_POLICY
     assert (headers["X-Content-Type-Options"], headers["Referrer-Policy"]) == ("nosniff", "no-referrer")
 

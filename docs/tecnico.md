@@ -201,6 +201,13 @@ pytest
 Los tests no hacen pedidos al sitio: leen las páginas de `spec/`. El CI
 corre todo en Python 3.13, 3.14 y 3.15, y las pruebas del módulo Go.
 
+Las pruebas corren en orden aleatorio y cualquier advertencia las hace
+fallar. `tests/test_properties.py` prueba con entradas generadas lo que tiene
+que valer siempre (paginar dos veces da lo mismo, ninguna página rompe la
+lectura). Una vez por semana, y a pedido, el flujo «Semanal» prueba con las
+dependencias más nuevas, busca vulnerabilidades conocidas, corre el fuzzing
+de Go por más tiempo y compara la API del módulo con la última versión.
+
 Las pruebas de `tests/browser/` recorren el dashboard en un navegador, con
 publicaciones de muestra: búsqueda, cambio de moneda, relectura, gráfico,
 teclado, accesibilidad y ancho de pantalla. Se saltean si falta el extra:

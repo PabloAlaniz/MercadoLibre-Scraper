@@ -2,6 +2,7 @@
 
 import json
 import sqlite3
+from contextlib import closing
 from datetime import UTC, datetime, timedelta
 
 import pytest
@@ -124,7 +125,7 @@ def test_store_failures_are_history_errors(tmp_path):
     with pytest.raises(HistoryError, match="no se pudo usar el historial"):
         SqliteHistory(blocker / "history.db").searches()
     path = tmp_path / "history.db"
-    with sqlite3.connect(path) as connection:
+    with closing(sqlite3.connect(path)) as connection, connection:
         connection.execute("PRAGMA user_version = 99")
     with pytest.raises(HistoryError, match="versión más nueva"):
         SqliteHistory(path).searches()
@@ -154,20 +155,33 @@ class FakeSearch:
         return self.result
 
 
-def test_cli_saves_runs(monkeypatch, capsys, tmp_path):
+@pytest.fixture
+def product_cli(monkeypatch, tmp_path):
+    """El comando de productos con una búsqueda cortada por un bloqueo."""
     from mlscraper.application.use_cases.search_products import ProductSearchResult
-    from mlscraper.application.use_cases.search_properties import SearchResult
-    from mlscraper.interfaces.cli import inmuebles as cli_inmuebles
     from mlscraper.interfaces.cli import productos as cli_productos
 
     monkeypatch.setenv(config.HOME_VARIABLE, str(tmp_path))
     found = ProductSearchResult(products=[product("MLA1", 100)], pages=1, complete=False, stopped="blocked")
     services = bootstrap.ProductServices(FakeSearch(found), None, None, None)
     monkeypatch.setattr(cli_productos, "create_product_services", lambda **kw: services)
-    assert cli_productos.main(["Notebook Gamer", "--condition", "usado", "--save"]) == 3
+    return cli_productos.main
+
+
+def test_cli_saves_a_product_search_even_when_cut_short(product_cli, capsys):
+    assert product_cli(["Notebook Gamer", "--condition", "usado", "--save"]) == 3
     out, err = capsys.readouterr()
     assert json.loads(out)["id"] == "MLA1" and "historial: 1 publicaciones guardadas" in err
+    (saved,) = bootstrap.create_price_history().searches()
+    assert saved.search.label == "Notebook Gamer usado" and not saved.last_run.complete
+    assert saved.search.key == "https://listado.mercadolibre.com.ar/notebook-gamer_ITEM*CONDITION_2230581_NoIndex_True"
 
+
+def test_cli_saves_a_property_search_only_when_asked(monkeypatch, capsys, tmp_path):
+    from mlscraper.application.use_cases.search_properties import SearchResult
+    from mlscraper.interfaces.cli import inmuebles as cli_inmuebles
+
+    monkeypatch.setenv(config.HOME_VARIABLE, str(tmp_path))
     listings = SearchResult(listings=[Listing(id="MLA2", price=Price(900, "USD"))], pages=1)
     monkeypatch.setattr(
         cli_inmuebles, "create_property_services", lambda **kw: bootstrap.PropertyServices(FakeSearch(listings), None)
@@ -175,17 +189,14 @@ def test_cli_saves_runs(monkeypatch, capsys, tmp_path):
     assert cli_inmuebles.main(["--operation", "venta", "--type", "departamentos", "--location", "capital-federal", "--save"]) == 0
     assert cli_inmuebles.main(["--operation", "venta"]) == 0
     capsys.readouterr()
+    (saved,) = bootstrap.create_price_history().searches()
+    assert saved.search.label == "departamentos venta capital-federal"
+    assert (saved.runs, saved.last_run.complete) == (1, True)
 
-    summaries = {s.search.vertical: s for s in bootstrap.create_price_history().searches()}
-    assert summaries["productos"].search.label == "Notebook Gamer usado" and not summaries["productos"].last_run.complete
-    assert (
-        summaries["productos"].search.key
-        == "https://listado.mercadolibre.com.ar/notebook-gamer_ITEM*CONDITION_2230581_NoIndex_True"
-    )
-    assert summaries["inmuebles"].search.label == "departamentos venta capital-federal"
-    assert (summaries["inmuebles"].runs, summaries["inmuebles"].last_run.complete) == (1, True)
 
+def test_cli_still_prints_when_the_history_cannot_be_used(product_cli, monkeypatch, capsys, tmp_path):
+    (tmp_path / "history.db").write_text("no es una carpeta")
     monkeypatch.setenv(config.HOME_VARIABLE, str(tmp_path / "history.db" / "adentro"))
-    assert cli_productos.main(["x", "--save"]) == 1
+    assert product_cli(["x", "--save"]) == 1
     out, err = capsys.readouterr()
     assert json.loads(out)["id"] == "MLA1" and "no se pudo usar el historial" in err
