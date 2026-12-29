@@ -58,6 +58,12 @@ ignore = [
 [tool.ruff.lint.per-file-ignores]
 "src/mlscraper/interfaces/cli/**" = ["T201"] # una CLI imprime
 "src/mlscraper/*/parsers/**" = ["ARG002"]    # un parser cumple la firma del puerto aunque no use la URL
+"scripts/**" = [
+    "INP001",       # son programas sueltos, no un paquete
+    "T201",         # imprimen lo que hicieron
+    "S311",         # el azar arma datos de muestra
+    "S603", "S607", # llaman a ffmpeg
+]
 "tests/**" = [
     "S101",    # los tests usan assert
     "ANN",     # y no anotan tipos
