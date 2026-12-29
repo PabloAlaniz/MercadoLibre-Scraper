@@ -44,7 +44,7 @@ func Number(s string) (float64, bool) {
 // propertyTypes lleva el tipo del encabezado al nombre de la URL de búsqueda.
 var propertyTypes = map[string]string{
 	"departamento": "departamentos", "casa": "casas", "ph": "ph",
-	"terreno": "terrenos-lotes", "oficina": "oficinas",
+	"terreno": "terrenos-lotes", "oficina": "oficinas", "quinta": "quintas",
 }
 
 // Headline separa «Departamento en alquiler» en tipo y operación.

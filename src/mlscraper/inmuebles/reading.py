@@ -31,6 +31,7 @@ _PROPERTY_TYPES = {
     "ph": "ph",
     "terreno": "terrenos-lotes",
     "oficina": "oficinas",
+    "quinta": "quintas",
 }
 
 

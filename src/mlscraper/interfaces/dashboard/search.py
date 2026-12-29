@@ -29,6 +29,7 @@ PROPERTY_TYPES = {
     "ph": "PH",
     "terrenos-lotes": "Terrenos y lotes",
     "oficinas": "Oficinas",
+    "quintas": "Quintas",
 }
 MANY_ROOMS = 4
 ROOMS = {"": "Cualquiera", "1": "1", "2": "2", "3": "3", f"{MANY_ROOMS}+": f"{MANY_ROOMS} o más"}

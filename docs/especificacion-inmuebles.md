@@ -143,8 +143,8 @@ https://inmuebles.mercadolibre.com.ar/{tipo}/{operación}/{dormitorios}/{ambient
 
 Todos los segmentos menos la operación son opcionales, en ese orden.
 
-- **Tipo**: `departamentos`, `casas`, `ph`, `terrenos-lotes`, `oficinas`.
-  Los cinco están verificados contra el sitio.
+- **Tipo**: `departamentos`, `casas`, `ph`, `terrenos-lotes`, `oficinas`,
+  `quintas`. Los seis están verificados contra el sitio.
 - **Operación**: `venta`, `alquiler`, `alquiler-temporario`.
 - **Dormitorios**: `sin-dormitorios`, `1-dormitorio`, `2-dormitorios`,
   `3-dormitorios`, `mas-de-4-dormitorios`.
@@ -279,7 +279,7 @@ Aviso:
 - `url`: la ficha, sin query ni fragmento.
 - `title`.
 - `property_type`: el tipo con el nombre que usa la URL de búsqueda
-  (`departamentos`, `casas`, `ph`, `terrenos-lotes`, `oficinas`); si no es
+  (`departamentos`, `casas`, `ph`, `terrenos-lotes`, `oficinas`, `quintas`); si no es
   uno conocido, la palabra del sitio en minúsculas.
 - `operation`: `venta`, `alquiler` o `alquiler-temporario`.
 - `development`: verdadero si es un emprendimiento.
