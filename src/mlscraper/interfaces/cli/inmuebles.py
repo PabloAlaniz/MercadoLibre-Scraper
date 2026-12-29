@@ -18,11 +18,11 @@ import sys
 from typing import TYPE_CHECKING
 
 from mlscraper.application.ports import PageFetchError
+from mlscraper.application.services.saved_searches import property_search
 from mlscraper.bootstrap import PropertyServices, create_property_services
-from mlscraper.inmuebles import BlockedError, Count, InmueblesError, Listing, PriceRange, Query, search_url
+from mlscraper.inmuebles import BlockedError, Count, InmueblesError, Listing, PriceRange, Query
 from mlscraper.interfaces.cli.history import add_save_argument, save_run
 from mlscraper.interfaces.cli.pace_args import EXIT_BLOCKED, EXIT_ERROR, add_pace_arguments, fail, pace_of, report_stop, warn
-from mlscraper.shared.history import SavedSearch
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -31,9 +31,6 @@ if TYPE_CHECKING:
 def count(text: str) -> Count:
     """ "2" es exactamente 2; "3+" es 3 o más."""
     return Count(min=int(text[:-1])) if text.endswith("+") else Count(exact=int(text))
-
-
-VERTICAL = "inmuebles"
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -73,12 +70,6 @@ def _search(services: PropertyServices, args: argparse.Namespace) -> tuple[list[
     return result.listings, report_stop(result.stopped, result.pages)
 
 
-def _saved_search(args: argparse.Namespace) -> SavedSearch:
-    query = _query(args)
-    label = " ".join(part for part in (query.property_type, query.operation, query.location) if part)
-    return SavedSearch(key=search_url(query, 1), vertical=VERTICAL, label=label)
-
-
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     incomplete = False
@@ -96,7 +87,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         return EXIT_ERROR
     for listing in listings:
         print(json.dumps(listing.to_dict(), ensure_ascii=False))
-    if args.save and not args.detail and not save_run(_saved_search(args), listings, complete=not incomplete):
+    if (
+        args.save
+        and not args.detail
+        and not save_run(property_search(_query(args), args.pages), listings, complete=not incomplete)
+    ):
         return EXIT_ERROR
     return EXIT_BLOCKED if incomplete else 0
 

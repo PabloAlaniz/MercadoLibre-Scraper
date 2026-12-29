@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections import Counter
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Generic, Protocol, TypeVar
 
 from mlscraper.application.services.price_conversion import ARS, USD
 from mlscraper.application.services.price_stats import PriceSummary, cheapest_first, summarize
@@ -13,45 +13,54 @@ if TYPE_CHECKING:
     from collections.abc import Sequence
 
     from mlscraper.application.services.price_conversion import PriceConversionService
-    from mlscraper.productos import Product
+    from mlscraper.shared.records import Price
+
+
+class HasPrice(Protocol):
+    """Anything a search returns: a product, a vehicle, a listing."""
+
+    price: Price | None
+
+
+T = TypeVar("T", bound=HasPrice)
 
 
 @dataclass(frozen=True)
-class ReportEntry:
-    """A product with its price in the currency of the report. `position`
+class ReportEntry(Generic[T]):
+    """An item with its price in the currency of the report. `position`
     says where the price falls in the search, or "" when it has no price."""
 
-    product: Product
+    item: T
     amount: float | None
     position: str
 
 
 @dataclass(frozen=True)
-class PriceReport:
+class PriceReport(Generic[T]):
     """A search read in one currency: how its prices are spread and its
-    products from the cheapest, the ones without a price last."""
+    items from the cheapest, the ones without a price last."""
 
     currency: str
     summary: PriceSummary | None
-    entries: list[ReportEntry]
+    entries: list[ReportEntry[T]]
 
 
-def main_currency(products: Sequence[Product]) -> str:
-    """The currency most products are published in: pesos or dollars."""
-    counts = Counter(product.price.currency for product in products if product.price)
+def main_currency(items: Sequence[HasPrice]) -> str:
+    """The currency most items are published in: pesos or dollars."""
+    counts = Counter(item.price.currency for item in items if item.price)
     return USD if counts[USD] > counts[ARS] else ARS
 
 
-def build_report(products: Sequence[Product], conversion: PriceConversionService, currency: str) -> PriceReport:
-    """The report of `products` in `currency`. A product whose price cannot
-    be expressed in it (no exchange rate, another currency) has no amount."""
-    amounts = [_priced(conversion.in_currency(product.price, currency)) for product in products]
+def build_report(items: Sequence[T], conversion: PriceConversionService, currency: str) -> PriceReport[T]:
+    """The report of `items` in `currency`. An item whose price cannot be
+    expressed in it (no exchange rate, another currency) has no amount."""
+    amounts = [_priced(conversion.in_currency(item.price, currency)) for item in items]
     summary = summarize(amount for amount in amounts if amount is not None)
     entries = []
     for index in cheapest_first(amounts):
         amount = amounts[index]
         position = summary.position(amount) if summary is not None and amount is not None else ""
-        entries.append(ReportEntry(products[index], amount, position))
+        entries.append(ReportEntry(items[index], amount, position))
     return PriceReport(currency, summary, entries)
 
 

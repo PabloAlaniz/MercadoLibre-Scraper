@@ -5,17 +5,28 @@ from __future__ import annotations
 import csv
 import io
 import logging
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 
 from flask import Flask, Response, redirect, render_template, request, url_for
 
-from mlscraper.application.services.product_rows import COLUMNS, product_rows
-from mlscraper.interfaces.dashboard.search import CONDITIONS, PAGE_CHOICES, VERTICALS, Reading, RecentSearches, SearchForm
-from mlscraper.interfaces.dashboard.view import build_page
-from mlscraper.productos import BlockedError, ScraperError
-from mlscraper.productos.urls import slug
+from mlscraper import inmuebles
+from mlscraper.application.ports import HistoryError, PageFetchError
+from mlscraper.application.services.saved_searches import VERTICAL_PROPERTIES
+from mlscraper.interfaces.dashboard.search import (
+    CONDITIONS,
+    OPERATION_NAMES,
+    PAGE_CHOICES,
+    PROPERTY_TYPES,
+    ROOMS,
+    VERTICALS,
+    Reading,
+    RecentSearches,
+    SearchForm,
+)
+from mlscraper.interfaces.dashboard.sections import ProductSection, PropertySection, Section
+from mlscraper.productos import VERTICAL_PRODUCTS, VERTICAL_VEHICLES, BlockedError, ScraperError
 from mlscraper.shared.pace import DEFAULT_PACE, Pace, pace_profile
 
 if TYPE_CHECKING:
@@ -23,15 +34,18 @@ if TYPE_CHECKING:
 
     from werkzeug.wrappers import Response as BaseResponse
 
-    from mlscraper.bootstrap import ProductServices
+    from mlscraper.application.services.price_history import PriceHistoryService
+    from mlscraper.bootstrap import ProductServices, PropertyServices
+    from mlscraper.interfaces.dashboard.sections import Found
+    from mlscraper.shared.history import Comparison, SavedSearch, SearchSummary
 
 logger = logging.getLogger(__name__)
 
 EXAMPLES = (
-    ("notebook gamer", "productos"),
-    ("bicicleta rodado 29", "productos"),
-    ("toyota corolla", "autos"),
-    ("volkswagen gol trend", "autos"),
+    SearchForm(text="notebook gamer"),
+    SearchForm(text="toyota corolla", vertical=VERTICAL_VEHICLES),
+    SearchForm(vertical=VERTICAL_PROPERTIES, operation="venta", property_type="departamentos", location="capital-federal"),
+    SearchForm(vertical=VERTICAL_PROPERTIES, operation="alquiler", property_type="departamentos", location="mendoza"),
 )
 CONTENT_POLICY = "default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; form-action 'self'; base-uri 'none'"
 BLOCKED = (
@@ -39,57 +53,110 @@ BLOCKED = (
     "esperá unos minutos y volvé a intentar."
 )
 NOT_KEPT = "Esa búsqueda ya no está en memoria: volvé a buscarla para exportarla."
+SAVED_SHOWN = 12
 
 
 def _now() -> datetime:
     return datetime.now(tz=UTC).astimezone()
 
 
+@dataclass(frozen=True)
+class SavedLink:
+    """A search kept in the history, for the start page. `form` is None when
+    the search form cannot ask for it again as it was saved."""
+
+    title: str
+    kind: str
+    runs: int
+    last: str
+    form: SearchForm | None
+
+
 class Pages:
     """The pages of the dashboard. Searches already read are kept in memory,
-    so reloading a page or exporting it does not ask the site again."""
+    so reloading a page or exporting it does not ask the site again. Every
+    search read goes to the history."""
 
-    def __init__(self, services: ProductServices, clock: Callable[[], datetime]) -> None:
-        self.services = services
+    def __init__(self, sections: dict[str, Section], history: PriceHistoryService, clock: Callable[[], datetime]) -> None:
+        self.sections = sections
+        self.history = history
         self.clock = clock
         self.recent = RecentSearches()
 
-    def read(self, form: SearchForm) -> tuple[Reading | None, str]:
+    def read(self, form: SearchForm) -> tuple[Reading[Any] | None, str]:
         """(what the search found, or None; why it could not be read)."""
         reading = self.recent.get(form)
         if reading is not None:
             return reading, ""
+        section = self.sections[form.vertical]
         try:
-            result = self.services.search_products.execute(form.query(), max_pages=form.pages)
+            found = section.search(form)
         except BlockedError:
             return None, BLOCKED
-        except (ScraperError, ValueError) as error:
+        except (ScraperError, PageFetchError, ValueError) as error:
             logger.warning("la búsqueda falló: %s", error)
             return None, f"No se pudo buscar: {error}."
-        if not result.products and not result.complete:
+        if not found.items and not found.complete:
             return None, BLOCKED
-        reading = Reading(result, self.clock())
+        changes, unsaved = self._remember(section.saved(form), found)
+        reading = Reading(found.items, self.clock(), found.pages, found.complete, found.stopped, changes, unsaved)
         self.recent.keep(form, reading)
         return reading, ""
+
+    def _remember(self, search: SavedSearch, found: Found) -> tuple[Comparison | None, str]:
+        """Keep the run in the history. (how it compares with the previous
+        one; why it could not be kept)."""
+        try:
+            self.history.record(search, found.items, complete=found.complete)
+            return self.history.latest_changes(search.key), ""
+        except HistoryError as error:
+            logger.warning("no se guardó la lectura: %s", error)
+            return None, str(error)
+
+    def saved(self) -> list[SavedLink]:
+        """The last searches of the history, the most recent first."""
+        try:
+            summaries = self.history.searches()[:SAVED_SHOWN]
+        except HistoryError as error:
+            logger.warning("no se leyó el historial: %s", error)
+            return []
+        return [self._saved_link(summary) for summary in summaries]
+
+    def _saved_link(self, summary: SearchSummary) -> SavedLink:
+        search = summary.search
+        form: SearchForm | None = SearchForm.from_saved(search)
+        try:
+            same = form is not None and form.asked and self.sections[form.vertical].saved(form).key == search.key
+        except ScraperError:
+            same = False
+        form = form if same else None
+        last = summary.last_run.taken_at.astimezone().strftime("%d/%m a las %H:%M") if summary.last_run else ""
+        pages = f" · {form.pages} páginas" if form and form.pages > 1 else ""
+        return SavedLink(
+            title=form.title + pages if form else search.label,
+            kind=VERTICALS.get(search.vertical, search.vertical),
+            runs=summary.runs,
+            last=last,
+            form=form,
+        )
 
     def index(self) -> str | BaseResponse:
         form = SearchForm.from_args(request.args)
         currency = request.args.get("moneda", "")
-        if form.text and "releer" in request.args:
+        if form.asked and "releer" in request.args:
             self.recent.forget(form)
             values: dict[str, Any] = {**form.params(), "moneda": currency or None}
             return redirect(url_for("index", **values), code=303)
-        reading, problem = self.read(form) if form.text else (None, "")
-        page = build_page(form, reading, self.services.price_conversion, wanted=currency) if reading else None
+        reading, problem = self.read(form) if form.asked else (None, "")
+        page = self.sections[form.vertical].page(form, reading, currency) if reading else None
         return render_template(
             "index.html",
             form=form,
             page=page,
             problem=problem,
-            verticals=VERTICALS,
-            conditions=CONDITIONS,
-            page_choices=PAGE_CHOICES,
+            saved=[] if form.asked else self.saved(),
             examples=EXAMPLES,
+            **CHOICES,
         )
 
     def export(self) -> Response:
@@ -97,16 +164,28 @@ class Pages:
         reading = self.recent.get(form)
         if reading is None:
             return Response(NOT_KEPT, status=404, mimetype="text/plain")
+        table = self.sections[form.vertical].table(reading)
         out = io.StringIO()
-        writer = csv.DictWriter(out, fieldnames=COLUMNS)
+        writer = csv.DictWriter(out, fieldnames=table.columns)
         writer.writeheader()
-        writer.writerows(product_rows(reading.result.products, self.services.price_conversion))
-        name = f"{slug(form.text) or 'busqueda'}-{form.vertical}.csv"
+        writer.writerows(table.rows)
         return Response(
             out.getvalue().encode("utf-8-sig"),
             mimetype="text/csv",
-            headers={"Content-Disposition": f'attachment; filename="{name}"'},
+            headers={"Content-Disposition": f'attachment; filename="{form.file_name}.csv"'},
         )
+
+
+# Lo que ofrecen los campos del formulario.
+CHOICES: dict[str, Any] = {
+    "verticals": VERTICALS,
+    "conditions": CONDITIONS,
+    "operations": OPERATION_NAMES,
+    "property_types": PROPERTY_TYPES,
+    "rooms": ROOMS,
+    "page_choices": PAGE_CHOICES,
+    "places": inmuebles.locations(),
+}
 
 
 def dashboard_pace() -> Pace:
@@ -123,10 +202,22 @@ def _harden(response: Response) -> Response:
     return response
 
 
-def create_app(services: ProductServices, clock: Callable[[], datetime] = _now) -> Flask:
+def create_app(
+    products: ProductServices,
+    properties: PropertyServices,
+    history: PriceHistoryService,
+    *,
+    clock: Callable[[], datetime] = _now,
+) -> Flask:
     """The app over the given services."""
     app = Flask(__name__)
-    pages = Pages(services, clock)
+    goods = ProductSection(products)
+    sections: dict[str, Section] = {
+        VERTICAL_PRODUCTS: goods,
+        VERTICAL_VEHICLES: goods,
+        VERTICAL_PROPERTIES: PropertySection(properties, products.price_conversion),
+    }
+    pages = Pages(sections, history, clock)
     app.add_url_rule("/", "index", pages.index)
     app.add_url_rule("/exportar.csv", "export", pages.export)
     app.after_request(_harden)

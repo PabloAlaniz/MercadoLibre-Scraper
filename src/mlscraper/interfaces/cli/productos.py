@@ -19,12 +19,12 @@ from typing import TYPE_CHECKING
 
 from mlscraper.application.ports import ExportError, PageFetchError
 from mlscraper.application.services.product_rows import product_rows
+from mlscraper.application.services.saved_searches import product_search
 from mlscraper.bootstrap import ProductServices, create_product_services
 from mlscraper.interfaces.cli.history import add_save_argument, save_run
 from mlscraper.interfaces.cli.pace_args import EXIT_BLOCKED, EXIT_ERROR, add_pace_arguments, fail, pace_of, report_stop, warn
 from mlscraper.productos import BlockedError, Product, Query, ScraperError
-from mlscraper.productos.urls import search_url, slug
-from mlscraper.shared.history import SavedSearch
+from mlscraper.productos.urls import slug
 
 if TYPE_CHECKING:
     from collections.abc import Sequence
@@ -55,19 +55,13 @@ def _search(services: ProductServices, args: argparse.Namespace) -> tuple[list[P
     return result.products, report_stop(result.stopped, result.pages)
 
 
-def _saved_search(args: argparse.Namespace) -> SavedSearch:
-    query = _query(args)
-    label = " ".join(part for part in (query.text.strip(), query.condition) if part)
-    return SavedSearch(key=search_url(query, 1), vertical=query.vertical, label=label)
-
-
 def _keep(services: ProductServices, args: argparse.Namespace, products: list[Product], *, complete: bool) -> bool:
     """Exporta y guarda lo que se haya pedido. Devuelve False si algo falló."""
     ok = True
     if args.csv and products:
         ok = _export(services, products, slug(args.text))
     if args.save:
-        ok = save_run(_saved_search(args), products, complete=complete) and ok
+        ok = save_run(product_search(_query(args), args.pages), products, complete=complete) and ok
     return ok
 
 

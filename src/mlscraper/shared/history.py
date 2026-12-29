@@ -22,11 +22,13 @@ CHANGE_OTHER = "other"
 @dataclass(frozen=True)
 class SavedSearch:
     """Una búsqueda que se repite. `key` la identifica: es la URL de su
-    primera página."""
+    primera página, más la cantidad de páginas leídas cuando es más de una.
+    `query` lleva lo que se pidió, para poder repetirla."""
 
     key: str
     vertical: str
     label: str
+    query: dict[str, Any] = field(default_factory=dict, hash=False)
 
 
 @dataclass(frozen=True)

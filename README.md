@@ -68,8 +68,10 @@ los códigos de salida son los mismos que en [inmuebles](#-inmuebles).
 Con `--save`, `ml-productos` y `ml-inmuebles` guardan lo que encontró cada
 corrida en un archivo SQLite de tu máquina (`~/.mlscraper/history.db`; la
 variable `MLSCRAPER_HOME` cambia la carpeta). Repetir la misma búsqueda otro
-día permite comparar: qué publicaciones son nuevas, cuáles se retiraron y
-cuáles cambiaron de precio.
+día permite comparar: qué publicaciones son nuevas, cuáles ya no aparecen y
+cuáles cambiaron de precio. Una búsqueda leída con otra cantidad de páginas
+se guarda aparte, para no comparar lecturas de distinto alcance. El dashboard
+guarda cada búsqueda que lee, sin pedirlo.
 
 ```python
 from mlscraper.bootstrap import create_price_history
@@ -89,12 +91,18 @@ pip install -e ".[dashboard]"
 ml-dashboard          # http://localhost:5003
 ```
 
-Busca productos o autos y responde primero cuánto sale: el precio de
-referencia (la mediana) y el rango habitual. Debajo lista las publicaciones
-de la más barata a la más cara y marca dónde cae cada precio y cuáles están
-fuera de rango. Toda la página se puede ver en pesos o en dólares. Para
-autos suma un gráfico de precio según kilómetros y año, y cualquier
-búsqueda se exporta a CSV.
+Busca productos, autos o inmuebles y responde primero cuánto sale: el precio
+de referencia (la mediana) y el rango habitual. Debajo lista las
+publicaciones de la más barata a la más cara y marca dónde cae cada precio y
+cuáles están fuera de rango. Toda la página se puede ver en pesos o en
+dólares, y cualquier búsqueda se exporta a CSV.
+
+- **Autos**: gráfico de precio según kilómetros y año.
+- **Inmuebles**: precio por m² de cada aviso y, cuando la búsqueda abarca
+  varios barrios, el metro cuadrado de cada uno sobre un mismo eje.
+- **Historial**: cada lectura se guarda y se compara con la anterior de la
+  misma búsqueda: qué es nuevo, qué bajó, qué subió y qué ya no aparece. La
+  página de inicio lista las búsquedas guardadas para volver a leerlas.
 
 Solo atiende en esta computadora (`127.0.0.1`). Las búsquedas ya leídas
 quedan en memoria mientras el dashboard está abierto: recargar la página no
