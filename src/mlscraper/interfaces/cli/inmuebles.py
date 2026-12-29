@@ -37,7 +37,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Avisos de inmuebles de MercadoLibre Argentina.")
     parser.add_argument("--detail", metavar="ID_O_URL", help="leer la ficha de un aviso y terminar")
     parser.add_argument("--operation", default="alquiler", help="venta | alquiler | alquiler-temporario")
-    parser.add_argument("--type", default="", dest="property_type", help="departamentos, casas, ph, terrenos-lotes, oficinas")
+    types = "departamentos, casas, ph, terrenos-lotes, oficinas, quintas"
+    parser.add_argument("--type", default="", dest="property_type", help=types)
     parser.add_argument("--location", default="", help="ruta del sitio, p. ej. capital-federal/palermo")
     parser.add_argument("--rooms", type=count, help="ambientes: 2 (exacto) o 3+ (3 o más)")
     parser.add_argument("--bedrooms", type=count, help="dormitorios: 1 (exacto) o 2+ (2 o más)")

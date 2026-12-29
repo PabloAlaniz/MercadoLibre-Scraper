@@ -51,7 +51,7 @@ type Query struct {
 
 var (
 	operations    = map[string]bool{OperationSale: true, OperationRent: true, OperationTempRent: true}
-	propertyTypes = map[string]bool{"departamentos": true, "casas": true, "ph": true, "terrenos-lotes": true, "oficinas": true}
+	propertyTypes = map[string]bool{"departamentos": true, "casas": true, "ph": true, "terrenos-lotes": true, "oficinas": true, "quintas": true}
 	sorts         = map[string]string{"": "", SortRelevance: "", SortPriceAsc: "_OrderId_PRICE", SortPriceDesc: "_OrderId_PRICE*DESC"}
 
 	locationRe   = regexp.MustCompile(`^[a-z0-9]+(-[a-z0-9]+)*(/[a-z0-9]+(-[a-z0-9]+)*)*$`)
@@ -70,7 +70,7 @@ func invalid(format string, a ...any) error {
 
 // PropertyTypes devuelve los tipos de inmueble que admite una búsqueda.
 func PropertyTypes() []string {
-	return []string{"departamentos", "casas", "ph", "terrenos-lotes", "oficinas"}
+	return []string{"departamentos", "casas", "ph", "terrenos-lotes", "oficinas", "quintas"}
 }
 
 // SearchURL arma la URL de la página `page` (desde 1) de una búsqueda. Si el

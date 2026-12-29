@@ -29,6 +29,7 @@ func TestHeadline(t *testing.T) {
 		{"  Terreno   en venta ", "terrenos-lotes", "venta"},
 		{"Galpón en alquiler", "galpón", "alquiler"},
 		{"Oficina", "oficinas", ""},
+		{"Quinta en alquiler temporario", "quintas", "alquiler-temporario"},
 		{"", "", ""},
 	}
 	for _, c := range cases {

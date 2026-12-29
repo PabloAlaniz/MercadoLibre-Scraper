@@ -9,6 +9,11 @@
       "url": "https://inmuebles.mercadolibre.com.ar/ph/venta/bsas-gba-norte/vicente-lopez/"
     },
     {
+      "query": { "operation": "alquiler-temporario", "property_type": "quintas", "location": "bsas-gba-norte" },
+      "page": 1,
+      "url": "https://inmuebles.mercadolibre.com.ar/quintas/alquiler-temporario/bsas-gba-norte/"
+    },
+    {
       "query": { "operation": "venta", "property_type": "casas", "location": "cordoba" },
       "page": 3,
       "url": "https://inmuebles.mercadolibre.com.ar/casas/venta/cordoba/_Desde_97_NoIndex_True"

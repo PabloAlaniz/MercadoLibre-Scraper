@@ -143,6 +143,7 @@ def test_number(text, want):
         ("  Terreno   en venta ", ("terrenos-lotes", "venta")),
         ("Galpón en alquiler", ("galpón", "alquiler")),
         ("Oficina", ("oficinas", "")),
+        ("Quinta en alquiler temporario", ("quintas", "alquiler-temporario")),
         ("", ("", "")),
     ],
 )

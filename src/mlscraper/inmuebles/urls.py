@@ -28,7 +28,7 @@ SORT_PRICE_ASC = "price_asc"
 SORT_PRICE_DESC = "price_desc"
 
 OPERATIONS = (OPERATION_SALE, OPERATION_RENT, OPERATION_TEMP_RENT)
-PROPERTY_TYPES = ("departamentos", "casas", "ph", "terrenos-lotes", "oficinas")
+PROPERTY_TYPES = ("departamentos", "casas", "ph", "terrenos-lotes", "oficinas", "quintas")
 _SORTS = {"": "", SORT_RELEVANCE: "", SORT_PRICE_ASC: "_OrderId_PRICE", SORT_PRICE_DESC: "_OrderId_PRICE*DESC"}
 
 _LOCATION_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*(/[a-z0-9]+(-[a-z0-9]+)*)*$")
