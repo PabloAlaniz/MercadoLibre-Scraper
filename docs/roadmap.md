@@ -56,14 +56,14 @@ Hechos los pasos 1 a 4. Falta el 5.
   errores que no se pierden.
 - golangci-lint para el módulo Go.
 
-## En curso: dashboard nuevo
+## Hecho: dashboard nuevo
 
 1. Historial de precios: cada corrida de una búsqueda se puede guardar en la
    máquina del usuario y comparar con la anterior. Hecho.
 2. Estadísticas de precio: mediana, rango habitual y publicaciones fuera de
    rango. Hecho.
-3. Interfaz nueva, en reemplazo de la anterior. Hecho para productos y
-   vehículos; faltan inmuebles y mostrar el historial.
+3. Interfaz nueva, en reemplazo de la anterior: productos, vehículos e
+   inmuebles, con el historial a la vista. Hecho.
 
 ## Pendiente de productos y vehículos
 

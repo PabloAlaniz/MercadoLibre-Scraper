@@ -16,12 +16,13 @@ if TYPE_CHECKING:
     from collections.abc import Iterator
     from pathlib import Path
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS searches (
     key TEXT PRIMARY KEY,
     vertical TEXT NOT NULL,
-    label TEXT NOT NULL
+    label TEXT NOT NULL,
+    query TEXT NOT NULL DEFAULT '{}'
 );
 CREATE TABLE IF NOT EXISTS runs (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -86,6 +87,9 @@ class SqliteHistory:
         if version > SCHEMA_VERSION:
             raise sqlite3.DatabaseError(f"el historial es de una versión más nueva ({version})")
         connection.executescript(_SCHEMA)
+        columns = {row[1] for row in connection.execute("PRAGMA table_info(searches)")}
+        if "query" not in columns:
+            connection.execute("ALTER TABLE searches ADD COLUMN query TEXT NOT NULL DEFAULT '{}'")
         connection.execute(f"PRAGMA user_version = {SCHEMA_VERSION}")
         self._ready = True
 
@@ -93,9 +97,9 @@ class SqliteHistory:
         unique = list({observation.item_id: observation for observation in observations}.values())
         with self._connection() as connection:
             connection.execute(
-                "INSERT INTO searches (key, vertical, label) VALUES (?, ?, ?) "
-                "ON CONFLICT(key) DO UPDATE SET vertical = excluded.vertical, label = excluded.label",
-                (search.key, search.vertical, search.label),
+                "INSERT INTO searches (key, vertical, label, query) VALUES (?, ?, ?, ?) "
+                "ON CONFLICT(key) DO UPDATE SET vertical = excluded.vertical, label = excluded.label, query = excluded.query",
+                (search.key, search.vertical, search.label, json.dumps(search.query, ensure_ascii=False)),
             )
             cursor = connection.execute(
                 "INSERT INTO runs (search_key, taken_at, complete, items) VALUES (?, ?, ?, ?)",
@@ -124,7 +128,7 @@ class SqliteHistory:
     def searches(self) -> list[SearchSummary]:
         with self._connection() as connection:
             rows = connection.execute(
-                "SELECT s.key, s.vertical, s.label, COUNT(r.id), MAX(r.id) FROM searches s "
+                "SELECT s.key, s.vertical, s.label, s.query, COUNT(r.id), MAX(r.id) FROM searches s "
                 "LEFT JOIN runs r ON r.search_key = s.key GROUP BY s.key ORDER BY MAX(r.id) DESC"
             ).fetchall()
             last = {
@@ -134,8 +138,12 @@ class SqliteHistory:
                 )
             }
         return [
-            SearchSummary(search=SavedSearch(key=key, vertical=vertical, label=label), runs=count, last_run=last.get(last_id))
-            for key, vertical, label, count, last_id in rows
+            SearchSummary(
+                search=SavedSearch(key=key, vertical=vertical, label=label, query=json.loads(query)),
+                runs=count,
+                last_run=last.get(last_id),
+            )
+            for key, vertical, label, query, count, last_id in rows
         ]
 
     def runs(self, search_key: str, limit: int = 0) -> list[Run]:

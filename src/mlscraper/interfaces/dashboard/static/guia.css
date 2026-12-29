@@ -170,25 +170,26 @@ input[type="search"]:focus-visible, select:focus-visible { outline-offset: 0; }
 .toolbar-actions { display: flex; gap: 0.5rem; }
 .note { margin-top: 0.75rem; padding: 0.6rem 0.8rem; background: var(--wash); border: 1px solid var(--rule); max-width: 75ch; }
 
-.guide { width: 100%; margin-top: 1rem; border-collapse: collapse; font-variant-numeric: tabular-nums; counter-reset: fila; }
-.guide thead th {
+.guide, .areas { width: 100%; margin-top: 1rem; border-collapse: collapse; font-variant-numeric: tabular-nums; counter-reset: fila; }
+.guide thead th, .areas thead th {
   position: sticky; top: 0; z-index: 1;
   padding: 0.5rem 0.75rem;
   background: var(--rule);
   font-size: var(--text-s); font-weight: 700; text-align: left; white-space: nowrap;
   border-bottom: 1px solid var(--ink);
 }
-.guide tbody tr { counter-increment: fila; border-bottom: 1px solid var(--rule); transition: background-color 160ms var(--ease); }
-.guide tbody tr:hover { background: var(--wash); }
-.guide td, .guide tbody th { padding: 0.55rem 0.75rem; vertical-align: top; text-align: left; font-weight: 400; }
-.guide .col-num { text-align: right; white-space: nowrap; }
+.guide tbody tr, .areas tbody tr { counter-increment: fila; border-bottom: 1px solid var(--rule); transition: background-color 160ms var(--ease); }
+.guide tbody tr:hover, .areas tbody tr:hover { background: var(--wash); }
+.guide td, .guide tbody th, .areas td, .areas tbody th { padding: 0.55rem 0.75rem; vertical-align: top; text-align: left; font-weight: 400; }
+.guide .col-num, .areas .col-num { text-align: right; white-space: nowrap; }
 .col-rank { width: 2.5rem; color: var(--ink-soft); font-size: var(--text-s); }
 td.col-rank { padding-top: 0.7rem; }
 td.col-rank::before { content: counter(fila); }
 .col-title a { font-weight: 600; text-decoration-color: var(--rule); }
 .col-title a:hover { text-decoration-color: var(--green); color: var(--green); }
 .col-title a:visited { color: var(--ink-soft); }
-.col-price b { font-weight: 700; }
+.col-price b, .areas b { font-weight: 700; }
+.change { display: block; margin-top: 0.15rem; font-size: var(--text-s); font-weight: 700; color: var(--green); }
 .col-track { width: 17rem; }
 .where { display: flex; align-items: center; gap: 0.75rem; padding-top: 0.15rem; }
 .track { flex: none; width: 9rem; height: 16px; overflow: visible; }
@@ -197,9 +198,29 @@ td.col-rank::before { content: counter(fila); }
 .track-median { stroke: var(--ink-soft); stroke-width: 1; }
 .track-mark { stroke: var(--green); stroke-width: 3; }
 .track-mark.is-out { stroke: var(--orange); }
+.track-span { stroke: var(--green); stroke-width: 1.5; }
 .position { font-size: var(--text-s); color: var(--ink-soft); white-space: nowrap; }
 .position.is-off { color: var(--ink); font-weight: 700; }
 .position.is-out { color: var(--orange-ink); font-weight: 700; }
+
+/* Qué cambió desde la lectura anterior. */
+.changes { margin-top: 0.75rem; padding: 0.6rem 0 0.6rem 0.8rem; border-left: 3px solid var(--green); max-width: 75ch; font-variant-numeric: tabular-nums; }
+.changes b { font-weight: 700; }
+.changes .facts { margin-top: 0.3rem; }
+.gone { margin-top: 1.25rem; max-width: 47.5rem; }
+.gone summary { font-weight: 700; cursor: pointer; padding-block: 0.4rem; }
+.gone summary:hover { color: var(--green); }
+.gone ul { list-style: none; padding: 0; margin: 0.25rem 0 0; border-top: 1px solid var(--ink); }
+.gone li { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 0.45rem 0; border-bottom: 1px solid var(--rule); color: var(--ink-soft); }
+.gone-price { flex: none; font-variant-numeric: tabular-nums; text-decoration: line-through; }
+
+/* El metro cuadrado por barrio. */
+.areas { max-width: 60rem; }
+.areas tbody th { font-weight: 600; }
+.areas .col-spread { color: var(--ink-soft); }
+.areas .is-thin { color: var(--ink-soft); }
+.areas .is-thin .track-span, .areas .is-thin .track-mark { stroke: var(--ink-soft); }
+.areas .track { width: 100%; min-width: 9rem; }
 
 /* Precio según kilómetros. */
 .relation { padding-bottom: 3rem; }
@@ -225,6 +246,7 @@ td.col-rank::before { content: counter(fila); }
 .plain, .searching { padding-block: 3rem; }
 .plain h1, .searching-title { font-size: var(--text-xxl); font-weight: 800; letter-spacing: -0.015em; max-width: 24ch; }
 .plain p, .searching p { margin-top: 0.75rem; max-width: 65ch; }
+.plain > .facts { margin-top: 0.5rem; }
 .plain h2 { margin-top: 2.5rem; font-size: var(--text-s); font-weight: 700; padding-bottom: 0.4rem; border-bottom: 1px solid var(--ink); max-width: 34rem; }
 .examples { list-style: none; padding: 0; max-width: 34rem; }
 .examples li { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: 0.55rem 0; border-bottom: 1px solid var(--rule); }
@@ -260,18 +282,21 @@ td.col-rank::before { content: counter(fila); }
 
   /* Cada publicación pasa a ser un bloque: título, datos, precio y dónde cae. */
   .guide thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .guide tbody tr { display: grid; grid-template-columns: 1.75rem max-content 1fr auto; column-gap: 0.5rem; padding-block: 0.6rem; }
+  .guide tbody tr { display: grid; grid-template-columns: 1.75rem repeat(3, max-content) 1fr auto; column-gap: 0.5rem; padding-block: 0.6rem; }
   .guide td, .guide tbody th { padding: 0; }
   .guide td.col-rank { grid-row: 1 / span 3; width: auto; padding-top: 0.15rem; }
-  .guide .col-title { grid-column: 2 / span 2; }
-  .guide .col-price { grid-column: 4; grid-row: 1; }
+  .guide .col-title { grid-column: 2 / span 4; }
+  .guide .col-price { grid-column: 6; grid-row: 1; }
   .guide td[data-label] { grid-row: 2; text-align: left; font-size: var(--text-s); color: var(--ink-soft); }
-  .guide td[data-label="Km"] { padding-left: 0.5rem; }
   .guide td[data-label]:empty { display: none; }
   .guide td[data-label]::before { content: attr(data-label) " "; }
   .guide .col-track { grid-column: 2 / -1; width: auto; padding-top: 0.25rem; }
   .guide .col-track:empty { display: none; }
   .track { flex: 1 1 auto; width: auto; max-width: 14rem; }
+  .areas .col-spread { display: none; }
+  .areas td, .areas tbody th, .areas thead th { padding-inline: 0.4rem; }
+  .areas thead th { white-space: normal; }
+  .areas .track { min-width: 3.5rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

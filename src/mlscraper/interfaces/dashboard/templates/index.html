@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% if form.text %}{{ form.text }} · {% endif %}Guía de precios</title>
+{% set subject = form.title if form.is_properties else '«' ~ form.title ~ '»' -%}
+<title>{% if form.asked %}{{ form.title }} · {% endif %}Guía de precios</title>
 <link rel="stylesheet" href="{{ url_for('static', filename='guia.css') }}">
 <script src="{{ url_for('static', filename='guia.js') }}" defer></script>
 </head>
@@ -24,6 +25,32 @@
 <form class="search" action="{{ url_for('index') }}" method="get" role="search" data-search>
   <div class="wrap search-row">
     <input type="hidden" name="vertical" value="{{ form.vertical }}">
+    {% if form.is_properties %}
+    <div class="field">
+      <label for="operacion">Operación</label>
+      <select id="operacion" name="operacion">
+        {% for key, name in operations.items() %}<option value="{{ key }}"{% if key == (form.operation or 'venta') %} selected{% endif %}>{{ name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field">
+      <label for="tipo">Tipo</label>
+      <select id="tipo" name="tipo">
+        {% for key, name in property_types.items() %}<option value="{{ key }}"{% if key == form.property_type %} selected{% endif %}>{{ name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="field field-grow">
+      <label for="donde">Dónde</label>
+      <input id="donde" name="donde" type="search" list="lugares" value="{{ form.location }}" autocomplete="off"
+             placeholder="Todo el país, o por ejemplo: palermo">
+      <datalist id="lugares">{% for place in places %}<option value="{{ place }}">{% endfor %}</datalist>
+    </div>
+    <div class="field">
+      <label for="ambientes">Ambientes</label>
+      <select id="ambientes" name="ambientes">
+        {% for key, name in rooms.items() %}<option value="{{ key }}"{% if key == form.rooms %} selected{% endif %}>{{ name }}</option>{% endfor %}
+      </select>
+    </div>
+    {% else %}
     <div class="field field-grow">
       <label for="q">{{ 'Marca y modelo' if form.is_vehicles else 'Qué buscás' }}</label>
       <input id="q" name="q" type="search" value="{{ form.text }}" required autocomplete="off"
@@ -36,6 +63,7 @@
         {% for key, name in conditions.items() %}<option value="{{ key }}"{% if key == form.condition %} selected{% endif %}>{{ name }}</option>{% endfor %}
       </select>
     </div>
+    {% endif %}
     {% endif %}
     <div class="field">
       <label for="paginas">Cuánto leer</label>
@@ -60,15 +88,15 @@
 <div data-results>
 {% if problem %}
 <section class="plain wrap">
-  <h1>No se pudo leer «{{ form.text }}»</h1>
+  <h1>No se pudo leer {{ subject }}</h1>
   <p>{{ problem }}</p>
   <p><a class="button button-quiet" href="{{ url_for('index', **form.params()) }}" data-busy>Volver a intentar</a></p>
 </section>
 
 {% elif page and not page.rows %}
 <section class="plain wrap">
-  <h1>No hay publicaciones para «{{ form.text }}»</h1>
-  <p>Probá con menos palabras o sin la condición. La búsqueda es la misma que hace el sitio: si ahí no aparece, acá tampoco.</p>
+  <h1>No hay publicaciones para {{ subject }}</h1>
+  <p>{{ 'Probá con una zona más amplia o sin los ambientes.' if form.is_properties else 'Probá con menos palabras o sin la condición.' }} La búsqueda es la misma que hace el sitio: si ahí no aparece, acá tampoco.</p>
 </section>
 
 {% elif page %}
@@ -79,13 +107,13 @@
         {% for view in page.currencies.values() %}
         <div data-cur="{{ view.code }}">
           {% if view.reliable %}
-          <h1>«{{ form.text }}» sale alrededor de <strong>{{ view.median }}</strong></h1>
-          <p>La mitad de las {{ view.count }} publicaciones con precio está entre {{ view.low }} y {{ view.high }}. La más barata pide {{ view.minimum }}; la más cara, {{ view.maximum }}.</p>
+          <h1>{{ subject }} {{ 'salen' if form.is_properties else 'sale' }} alrededor de <strong>{{ view.median }}</strong></h1>
+          <p>La mitad de las {{ view.count }} publicaciones con precio está entre {{ view.low }} y {{ view.high }}. La más barata pide {{ view.minimum }}; la más cara, {{ view.maximum }}.{% if view.aside %} {{ view.aside }}{% endif %}</p>
           {% elif view.available %}
-          <h1>{{ 'Hay un solo precio' if view.count == 1 else 'Hay ' ~ view.count ~ ' precios' }} para «{{ form.text }}»</h1>
+          <h1>{{ 'Hay un solo precio' if view.count == 1 else 'Hay ' ~ view.count ~ ' precios' }} para {{ subject }}</h1>
           <p>{% if view.count > 1 %}Van de {{ view.minimum }} a {{ view.maximum }}. {% else %}Es {{ view.minimum }}. {% endif %}Con menos de cinco no alcanza para decir cuál es caro y cuál es barato.</p>
           {% else %}
-          <h1>«{{ form.text }}» no tiene precios en {{ view.name|lower }}</h1>
+          <h1>{{ subject }} no {{ 'tienen' if form.is_properties else 'tiene' }} precios en {{ view.name|lower }}</h1>
           <p>Las publicaciones están abajo, sin orden de precio.</p>
           {% endif %}
         </div>
@@ -139,14 +167,26 @@
     </div>
   </div>
   {% for note in page.notes %}<p class="note">{{ note }}</p>{% endfor %}
+  {% if page.changes %}
+  {% set changes = page.changes %}
+  <div class="changes">
+    {% if not changes.since %}
+    <p>Es la primera lectura guardada de esta búsqueda. La próxima vez vas a ver acá qué cambió.</p>
+    {% elif changes.counts %}
+    <p>Desde la lectura del {{ changes.since }}: {% for count in changes.counts %}<b>{{ count }}</b>{{ ', ' if not loop.last }}{% endfor %}.{% if changes.same %} Las otras {{ changes.same }} siguen igual.{% endif %}</p>
+    {% else %}
+    <p>Desde la lectura del {{ changes.since }} no cambió nada: las mismas publicaciones, a los mismos precios.</p>
+    {% endif %}
+    {% if changes.unsure %}<p class="facts">Alguna de las dos lecturas quedó incompleta: una publicación puede figurar como nueva, o como que ya no aparece, solo porque no se llegó a leer.</p>{% endif %}
+  </div>
+  {% endif %}
 
   <table class="guide">
     <thead>
       <tr>
         <th class="col-rank" scope="col"><span class="sr">Orden</span></th>
         <th scope="col">Publicación</th>
-        {% if page.has_years %}<th class="col-num" scope="col">Año</th>{% endif %}
-        {% if page.has_km %}<th class="col-num" scope="col">Km</th>{% endif %}
+        {% for column in page.columns %}<th class="col-num" scope="col">{{ column }}</th>{% endfor %}
         <th class="col-num" scope="col">Precio</th>
         {% if page.priced %}<th class="col-track" scope="col">Dónde cae</th>{% endif %}
       </tr>
@@ -158,13 +198,13 @@
         <th class="col-title" scope="row">
           {% if row.url %}<a href="{{ row.url }}" target="_blank" rel="noopener noreferrer">{{ row.title }}</a>{% else %}{{ row.title }}{% endif %}
           {% if row.facts %}<span class="facts">{{ row.facts|join(' · ') }}</span>{% endif %}
+          {% if row.change %}<span class="change">{{ row.change }}</span>{% endif %}
         </th>
-        {% if page.has_years %}<td class="col-num" data-label="Año">{{ row.year }}</td>{% endif %}
-        {% if page.has_km %}<td class="col-num" data-label="Km">{{ row.km }}</td>{% endif %}
+        {% for value in row.values %}<td class="col-num" data-label="{{ page.columns[loop.index0] }}">{{ value }}</td>{% endfor %}
         <td class="col-num col-price">
           {% for code, cell in row.cells.items() %}
           <span data-cur="{{ code }}">
-            {% if cell.amount %}<b>{{ cell.amount }}</b>{% if row.published_in != code %}<span class="facts">publicado en {{ row.published }}</span>{% endif %}
+            {% if cell.amount %}<b>{{ cell.amount }}</b>{% if cell.under %}<span class="facts">{{ cell.under }}</span>{% endif %}{% if row.published_in != code %}<span class="facts">publicado en {{ row.published }}</span>{% endif %}
             {% elif row.published %}<span class="facts">{{ row.published }}, sin conversión</span>
             {% else %}<span class="facts">Sin precio</span>{% endif %}
           </span>
@@ -194,7 +234,55 @@
       {% endfor %}
     </tbody>
   </table>
+  {% if page.changes and page.changes.gone %}
+  <details class="gone">
+    <summary>Ya no {{ 'aparece' if page.changes.gone|length == 1 else 'aparecen' }} ({{ page.changes.gone|length }})</summary>
+    <ul>
+      {% for item in page.changes.gone %}
+      <li>{% if item.url %}<a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{{ item.title }}</a>{% else %}<span>{{ item.title }}</span>{% endif %}<span class="gone-price">{{ item.price or 'Sin precio' }}</span></li>
+      {% endfor %}
+    </ul>
+  </details>
+  {% endif %}
 </section>
+
+{% if page.areas %}
+<section class="wrap relation">
+  <h2>El metro cuadrado, por barrio</h2>
+  <p>Del más barato al más caro, todos sobre el mismo eje. La línea va del metro más barato al más caro de cada barrio; la marca es su mediana. Con menos de cinco publicaciones el dato es apenas una pista.</p>
+  {% for code, areas in page.areas.items() %}
+  <table class="areas" data-cur="{{ code }}">
+    <thead>
+      <tr>
+        <th scope="col">Barrio</th>
+        <th class="col-num" scope="col">Avisos</th>
+        <th class="col-num" scope="col">Mediana por m²</th>
+        <th class="col-num col-spread" scope="col">Del más barato al más caro</th>
+        <th class="col-track" scope="col"><span class="sr">Sobre el eje</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for area in areas %}
+      <tr{% if not area.reliable %} class="is-thin"{% endif %}>
+        <th scope="row">{{ area.name }}</th>
+        <td class="col-num">{{ area.count }}</td>
+        <td class="col-num"><b>{{ area.median }}</b></td>
+        <td class="col-num col-spread">{{ area.spread }}</td>
+        <td class="col-track">
+          <svg class="track" aria-hidden="true" focusable="false">
+            <line class="track-base" x1="0" x2="100%" y1="8" y2="8"/>
+            {% if area.reliable %}<rect class="track-band" x="{{ area.band_at }}%" width="{{ area.band_width }}%" y="4" height="8"/>{% endif %}
+            <line class="track-span" x1="{{ area.low_at }}%" x2="{{ area.high_at }}%" y1="8" y2="8"/>
+            <line class="track-mark" x1="{{ area.median_at }}%" x2="{{ area.median_at }}%" y1="0" y2="16"/>
+          </svg>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endfor %}
+</section>
+{% endif %}
 
 {% if page.plots %}
 <section class="wrap relation">
@@ -230,11 +318,23 @@
 {% else %}
 <section class="plain wrap">
   <h1>Cuánto sale, antes de ver qué comprar</h1>
-  <p>Buscá un producto o un auto. La guía lee las publicaciones de MercadoLibre Argentina, calcula el precio habitual y las ordena de la más barata a la más cara, y dice de cada una si pide poco, lo habitual o mucho.</p>
-  <h2>Para empezar</h2>
+  <p>Buscá un producto, un auto o un inmueble. La guía lee las publicaciones de MercadoLibre Argentina, calcula el precio habitual y las ordena de la más barata a la más cara, y dice de cada una si pide poco, lo habitual o mucho.</p>
+  {% if saved %}
+  <h2>Tus búsquedas</h2>
   <ul class="examples">
-    {% for text, vertical in examples %}
-    <li><a href="{{ url_for('index', q=text, vertical=vertical) }}" data-busy>{{ text }}</a><span class="facts">{{ verticals[vertical] }}</span></li>
+    {% for item in saved %}
+    <li>
+      {% if item.form %}<a href="{{ url_for('index', **item.form.params()) }}" data-busy>{{ item.title }}</a>{% else %}<span>{{ item.title }}</span>{% endif %}
+      <span class="facts">{{ item.kind }} · {{ item.runs }} {{ 'lectura' if item.runs == 1 else 'lecturas' }}{% if item.last %} · la última, el {{ item.last }}{% endif %}</span>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="facts">Al abrir una se vuelve a leer y se compara con la lectura anterior.</p>
+  {% endif %}
+  <h2>{{ 'Otras para probar' if saved else 'Para empezar' }}</h2>
+  <ul class="examples">
+    {% for example in examples %}
+    <li><a href="{{ url_for('index', **example.params()) }}" data-busy>{{ example.title }}</a><span class="facts">{{ verticals[example.vertical] }}</span></li>
     {% endfor %}
   </ul>
 </section>
@@ -243,7 +343,7 @@
 </main>
 
 <footer class="colophon">
-  <div class="wrap">Los precios son los publicados en MercadoLibre Argentina al momento de la lectura. Lo que leés queda en esta computadora.</div>
+  <div class="wrap">Los precios son los publicados en MercadoLibre Argentina al momento de la lectura. Cada lectura se guarda en esta computadora, para comparar con la siguiente.</div>
 </footer>
 <div class="tip" role="status" data-tip-box hidden></div>
 </body>

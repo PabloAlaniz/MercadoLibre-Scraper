@@ -1,22 +1,36 @@
 """El dashboard: informe de precios, modelo de la página y las rutas de Flask."""
 
 import gzip
-from datetime import UTC, datetime
+import sqlite3
+import tempfile
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
 
+from mlscraper import inmuebles
+from mlscraper.application.ports import HistoryError, PageFetchError
 from mlscraper.application.services.price_conversion import PriceConversionService
+from mlscraper.application.services.price_history import PriceHistoryService
 from mlscraper.application.services.price_report import build_report, main_currency
+from mlscraper.application.services.property_rows import COLUMNS, property_rows
+from mlscraper.application.services.saved_searches import product_search, property_search
 from mlscraper.application.use_cases.search_products import STOPPED_BLOCKED, ProductSearchResult
+from mlscraper.application.use_cases.search_properties import SearchResult
+from mlscraper.infrastructure.adapters.sqlite_history import SqliteHistory
+from mlscraper.inmuebles import Features, Listing, Location
+from mlscraper.inmuebles import parsers as property_parsers
 from mlscraper.interfaces.dashboard.app import create_app, dashboard_pace
-from mlscraper.interfaces.dashboard.search import Reading, RecentSearches, SearchForm
-from mlscraper.interfaces.dashboard.view import Scale, build_page, money, nice_ticks, price_scale, short_number
-from mlscraper.productos import BlockedError, InvalidQueryError, Price, Product
+from mlscraper.interfaces.dashboard.products_view import product_page
+from mlscraper.interfaces.dashboard.properties_view import property_page
+from mlscraper.interfaces.dashboard.search import Reading, RecentSearches, SearchForm, place_name, place_route
+from mlscraper.interfaces.dashboard.view import Scale, money, nice_ticks, price_scale, short_number
+from mlscraper.productos import BlockedError, InvalidQueryError, Price, Product, Query
 from mlscraper.productos.parsers import default_reader
 
-SPEC = Path(__file__).resolve().parent.parent / "spec" / "productos" / "fixtures"
-AUTOS = SPEC / "listing_autos_toyota_corolla_p1_2026-12-28.html.gz"
+SPEC = Path(__file__).resolve().parent.parent / "spec"
+AUTOS = SPEC / "productos" / "fixtures" / "listing_autos_toyota_corolla_p1_2026-12-28.html.gz"
+PALERMO = SPEC / "inmuebles" / "fixtures" / "listing_venta_palermo_rango_p1_2026-12-27.html.gz"
 NOON = datetime(2026, 1, 5, 12, 30, tzinfo=UTC)
 
 
@@ -29,11 +43,12 @@ class Rate:
 
 
 class Services:
-    """Devuelve el resultado cargado, o lanza el error cargado, y cuenta las búsquedas."""
+    """Devuelve el resultado cargado, o lanza el error cargado, y cuenta las
+    búsquedas. Sirve de servicios de productos y de inmuebles."""
 
     def __init__(self, result=None, error=None, rate=1000):
         self.result, self.error, self.queries = result, error, []
-        self.search_products = self
+        self.search_products = self.search_properties = self
         self.price_conversion = PriceConversionService(Rate(rate))
 
     def execute(self, query, **options):
@@ -41,6 +56,22 @@ class Services:
         if self.error:
             raise self.error
         return self.result
+
+
+class Clock:
+    """Cada lectura, una hora después de la anterior."""
+
+    def __init__(self):
+        self.now = NOON
+
+    def __call__(self):
+        self.now += timedelta(hours=1)
+        return self.now
+
+
+def history(directory=None):
+    path = Path(directory or tempfile.mkdtemp()) / "history.db"
+    return PriceHistoryService(SqliteHistory(path), clock=Clock())
 
 
 def products(*amounts, currency="ARS"):
@@ -53,8 +84,27 @@ def products(*amounts, currency="ARS"):
 NINE = products(180, 100, 110, 120, 130, 140, 150, 160, 170)
 
 
-def client(services):
-    return create_app(services, clock=lambda: NOON).test_client()
+def flats(*found):
+    """Avisos de (barrio, precio en dólares, m²)."""
+    return [
+        Listing(
+            id=f"MLA{n}",
+            title=f"Depto {n}",
+            url=f"https://x.test/{n}",
+            price=Price(amount, "USD"),
+            features=Features(total_area_m2=area, rooms=2),
+            location=Location(neighborhood=neighborhood, city="Capital Federal"),
+        )
+        for n, (neighborhood, amount, area) in enumerate(found, 1)
+    ]
+
+
+def client(services, memory=None):
+    return create_app(services, services, memory or history(), clock=lambda: NOON).test_client()
+
+
+def page_of(found, rate=1000, **options):
+    return product_page(SearchForm(text="cosa"), Reading(found, NOON), PriceConversionService(Rate(rate)), **options)
 
 
 def test_report_orders_and_places_prices():
@@ -64,7 +114,7 @@ def test_report_orders_and_places_prices():
     assert (report.entries[-1].amount, report.entries[-1].position) == (None, "")
     assert report.entries[-2].position == "very_high" and report.summary.count == 10
     without_rate = build_report(found, PriceConversionService(Rate(None)), "USD")
-    assert without_rate.summary.count == 1 and without_rate.entries[0].product.id == "MLA98"
+    assert without_rate.summary.count == 1 and without_rate.entries[0].item.id == "MLA98"
     assert build_report([], PriceConversionService(Rate(1000)), "ARS").summary is None
 
 
@@ -84,43 +134,38 @@ def test_numbers_and_axis():
 
 
 def test_page_in_both_currencies():
-    reading = Reading(ProductSearchResult(products=[*NINE, *products(1, currency="USD")]), NOON)
-    page = build_page(SearchForm(text="cosa"), reading, PriceConversionService(Rate(1000)))
+    found = [*NINE, *products(1, currency="USD")]
+    page = page_of(found)
     assert (page.currency, page.rate, page.notes, page.plots) == ("ARS", "$ 1.000", [], {})
+    assert (page.columns, page.rows[0].values, page.changes) == ([], [], None)
     assert [row.title for row in page.rows][:2] == ["Cosa 2", "Cosa 3"] and page.rows[-1].title == "Cosa 1"
     ars, usd = page.currencies["ARS"], page.currencies["USD"]
     assert (ars.count, ars.reliable, usd.count) == (10, True, 10)
     last = page.rows[-1].cells
     assert (last["ARS"].amount, last["ARS"].label, last["ARS"].out, last["ARS"].at) == ("$ 1.000", "Muy alto", True, 100)
     assert (last["USD"].amount, last["USD"].order, page.rows[-1].published_in) == ("US$ 1", 9, "USD")
-    assert build_page(SearchForm(text="cosa"), reading, PriceConversionService(Rate(1000)), wanted="USD").currency == "USD"
+    assert page_of(found, wanted="USD").currency == "USD"
 
 
 def test_page_without_rate_or_with_few_prices():
     found = [*products(100, 200), *products(5, currency="USD")]
-    page = build_page(
-        SearchForm(text="cosa"), Reading(ProductSearchResult(products=found), NOON), PriceConversionService(Rate(None))
-    )
+    page = page_of(found, rate=None)
     assert (page.currencies["ARS"].count, page.currencies["USD"].count, page.rate) == (2, 1, "")
     assert not page.currencies["ARS"].reliable and "cotización" in page.notes[0]
     assert all(not cell.label for row in page.rows for cell in row.cells.values())
     assert page.rows[-1].cells["ARS"].amount == "" and page.rows[-1].published == "US$ 5"
-    blocked = ProductSearchResult(products=products(1), pages=2, complete=False, stopped=STOPPED_BLOCKED)
-    notes = build_page(SearchForm(text="cosa"), Reading(blocked, NOON), PriceConversionService(Rate(1))).notes
-    assert "después de 2 páginas" in notes[0]
-    empty = build_page(SearchForm(text="cosa"), Reading(ProductSearchResult(), NOON), PriceConversionService(Rate(1)))
+    blocked = Reading(products(1), NOON, pages=2, complete=False, stopped=STOPPED_BLOCKED, unsaved="disco lleno")
+    notes = product_page(SearchForm(text="cosa"), blocked, PriceConversionService(Rate(1))).notes
+    assert "después de 2 páginas" in notes[0] and "disco lleno" in notes[1]
+    empty = page_of([])
     assert (empty.rows, empty.priced, empty.currency) == ([], False, "ARS")
 
 
 def test_plot_of_a_real_vehicle_page():
     found = default_reader().parse_listing_page(gzip.decompress(AUTOS.read_bytes()), "").products
-    page = build_page(
-        SearchForm(text="auto", vertical="autos"),
-        Reading(ProductSearchResult(products=found), NOON),
-        PriceConversionService(Rate(1000)),
-    )
+    page = product_page(SearchForm(text="auto", vertical="autos"), Reading(found, NOON), PriceConversionService(Rate(1000)))
     plot = page.plots[page.currency]
-    assert len(plot.points) >= 3 and page.has_years and page.has_km
+    assert len(plot.points) >= 3 and page.columns == ["Año", "Km"]
     assert all(plot.left <= point.x <= plot.right and plot.top <= point.y <= plot.bottom for point in plot.points)
     assert {point.step for point in plot.points} <= set(range(len(plot.legend)))
     assert all(row.url == "" or row.url.startswith("https://") for row in page.rows)
@@ -136,7 +181,7 @@ def test_search_form():
 
 
 def test_recent_searches_keep_the_last_ones():
-    recent, reading = RecentSearches(limit=2), Reading(ProductSearchResult(), NOON)
+    recent, reading = RecentSearches(limit=2), Reading([], NOON)
     for text in ("a", "b", "c"):
         recent.keep(SearchForm(text), reading)
     assert recent.get(SearchForm("a")) is None and recent.get(SearchForm("c")) is reading
@@ -173,6 +218,7 @@ def test_search_page_and_reload():
         (Services(error=BlockedError("captcha")), "pidió una verificación"),
         (Services(ProductSearchResult(complete=False, stopped=STOPPED_BLOCKED)), "pidió una verificación"),
         (Services(error=InvalidQueryError("la búsqueda necesita un texto")), "No se pudo buscar"),
+        (Services(error=PageFetchError("sin conexión")), "No se pudo buscar: sin conexión"),
         (Services(ProductSearchResult()), "No hay publicaciones"),
     ],
 )
@@ -196,3 +242,146 @@ def test_export():
     lines = response.data.decode("utf-8-sig").splitlines()
     assert response.mimetype == "text/csv" and 'filename="cosa-productos.csv"' in response.headers["Content-Disposition"]
     assert lines[0].startswith("id,title,price,currency,price_ars,price_usd") and len(lines) == 10
+
+
+def test_property_form():
+    assert (place_route(" Palermo "), place_route("Córdoba / Villa Carlos Paz")) == (
+        "capital-federal/palermo",
+        "cordoba/villa-carlos-paz",
+    )
+    assert (place_route("san martin"), place_route("")) == ("san-martin", "")
+    assert place_name("capital-federal/palermo") == "Palermo, Capital Federal"
+    empty = SearchForm.from_args({"vertical": "inmuebles"})
+    assert (empty.asked, empty.params()) == (False, {"vertical": "inmuebles"})
+    form = SearchForm.from_args(
+        {"vertical": "inmuebles", "operacion": "alquiler", "tipo": "x", "donde": "palermo", "ambientes": "4+", "q": "no"}
+    )
+    assert (form.asked, form.text, form.property_type, form.is_properties) == (True, "", "", True)
+    assert form.title == "Inmuebles en alquiler en Palermo, Capital Federal de 4 o más ambientes"
+    assert form.property_query() == inmuebles.Query(
+        operation="alquiler", location="capital-federal/palermo", rooms=inmuebles.Count(min=4)
+    )
+    one = SearchForm(vertical="inmuebles", operation="venta", property_type="casas", rooms="1")
+    assert (one.title, one.property_query().rooms) == ("Casas en venta de 1 ambiente", inmuebles.Count(exact=1))
+    assert one.file_name == "casas-en-venta-de-1-ambiente-inmuebles"
+
+
+def test_saved_searches_know_how_to_repeat():
+    saved = product_search(Query("notebook gamer", condition="usado"), pages=3)
+    assert saved.key.endswith("#paginas=3") and saved.label == "notebook gamer usado · 3 páginas"
+    assert saved.query == {"text": "notebook gamer", "vertical": "productos", "condition": "usado", "pages": 3}
+    assert SearchForm.from_saved(saved) == SearchForm("notebook gamer", "productos", "usado", 3)
+    assert "#" not in product_search(Query("gol", vertical="autos")).key
+    form = SearchForm(
+        vertical="inmuebles", operation="venta", property_type="ph", location="capital-federal/boedo", rooms="2", pages=2
+    )
+    flat = property_search(form.property_query(), form.pages)
+    assert (flat.vertical, flat.label) == ("inmuebles", "ph venta capital-federal/boedo · 2 páginas")
+    assert SearchForm.from_saved(flat) == form
+
+
+def test_property_page_per_m2_and_areas():
+    found = flats(
+        *[("Palermo", 100_000 + n * 10_000, 50) for n in range(5)], ("Boedo", 60_000, 60), ("Boedo", 90_000, 60), ("", 1, 0)
+    )
+    form = SearchForm(vertical="inmuebles", operation="venta")
+    page = property_page(form, Reading(found, NOON), PriceConversionService(Rate(1000)))
+    assert (page.currency, page.columns, page.rows[1].values) == ("USD", ["m²", "Amb."], ["60", "2"])
+    assert page.rows[1].cells["USD"].under == "US$ 1.000 por m²" and page.rows[0].cells["USD"].under == ""
+    assert page.rows[1].facts == ["Boedo, Capital Federal"] and "metro cuadrado ronda US$ 2.200" in page.currencies["USD"].aside
+    boedo, palermo = page.areas["USD"]
+    assert (boedo.name, boedo.count, boedo.median, boedo.spread, boedo.reliable) == (
+        "Boedo",
+        2,
+        "US$ 1.250",
+        "US$ 1.000 a US$ 1.500",
+        False,
+    )
+    assert (palermo.count, palermo.reliable, palermo.high_at) == (5, True, 100) and palermo.median_at > boedo.median_at
+    one_area = property_page(form, Reading(found[:5], NOON), PriceConversionService(Rate(1000)))
+    assert one_area.areas == {} and one_area.plots == {}
+
+
+def test_property_page_of_a_real_listing_page():
+    found = property_parsers.default_reader().parse_listing_page(gzip.decompress(PALERMO.read_bytes()), "").listings
+    form = SearchForm(vertical="inmuebles", operation="venta", location="capital-federal/palermo")
+    page = property_page(form, Reading(found, NOON), PriceConversionService(Rate(1000)))
+    assert len(page.rows) == len(found) and "m²" in page.columns
+    assert any("por m²" in row.cells[page.currency].under for row in page.rows)
+    rows = property_rows(found, PriceConversionService(Rate(1000)))
+    assert set(rows[0]) == set(COLUMNS) and rows[0]["id"] == found[0].id
+
+
+def test_property_search_page_and_export():
+    services = Services(SearchResult(listings=flats(*[("Palermo", 100_000 + n * 10_000, 50) for n in range(6)])))
+    web = client(services)
+    assert "Operación" in web.get("/?vertical=inmuebles").text and services.queries == []
+    response = web.get("/?vertical=inmuebles&operacion=venta&tipo=departamentos&donde=Palermo&paginas=2")
+    assert "Departamentos en venta en Palermo, Capital Federal salen alrededor de <strong>US$ 125.000</strong>" in response.text
+    assert services.queries[0] == (
+        inmuebles.Query(operation="venta", property_type="departamentos", location="capital-federal/palermo"),
+        {"max_pages": 2},
+    )
+    export = web.get("/exportar.csv?vertical=inmuebles&operacion=venta&tipo=departamentos&donde=palermo&paginas=2")
+    lines = export.data.decode("utf-8-sig").splitlines()
+    assert lines[0].startswith("id,title,operation") and len(lines) == 7
+
+
+def test_changes_since_the_previous_run():
+    services, memory = Services(ProductSearchResult(products=NINE)), history()
+    web = client(services, memory)
+    assert "primera lectura guardada" in web.get("/?q=cosa").text
+    changed = [*products(180, 90, 110), Product(id="MLA77", title="Otra", price=Price(5, "ARS"))]
+    services.result = ProductSearchResult(products=changed)
+    web.get("/?q=cosa&releer=1")
+    text = web.get("/?q=cosa").text
+    since = (NOON + timedelta(hours=1)).astimezone().strftime("%d/%m a las %H:%M")
+    assert (
+        f"Desde la lectura del {since}: <b>1 nueva</b>, <b>1 bajó</b>, <b>6 ya no aparecen</b>. Las otras 2 siguen igual." in text
+    )
+    assert "Bajó: antes $ 100" in text and '<span class="change">Nueva</span>' in text
+    assert "Ya no aparecen (6)" in text and "Cosa 9" in text and "incompleta" not in text
+    web.get("/?q=cosa&releer=1")
+    assert "no cambió nada" in web.get("/?q=cosa").text
+    services.result = ProductSearchResult(products=changed[:1], pages=1, complete=False, stopped=STOPPED_BLOCKED)
+    web.get("/?q=cosa&releer=1")
+    assert "Alguna de las dos lecturas quedó incompleta" in web.get("/?q=cosa").text
+    assert len(memory.runs(product_search(Query("cosa")).key)) == 4
+
+
+def test_home_lists_the_saved_searches():
+    services, memory = Services(ProductSearchResult(products=NINE)), history()
+    memory.record(product_search(Query("termo", sort="price_asc")), NINE, complete=True)
+    web = client(services, memory)
+    web.get("/?q=cosa&paginas=2")
+    home = web.get("/").text
+    assert (
+        "Tus búsquedas" in home
+        and '<a href="/?q=cosa&amp;vertical=productos&amp;paginas=2" data-busy>cosa · 2 páginas</a>' in home
+    )
+    assert "<span>termo</span>" in home and "1 lectura ·" in home
+    assert "Tus búsquedas" not in client(services).get("/").text
+
+
+def test_history_that_fails_does_not_stop_the_search(tmp_path):
+    services = Services(ProductSearchResult(products=NINE))
+    broken = PriceHistoryService(SqliteHistory(tmp_path))
+    with pytest.raises(HistoryError):
+        broken.searches()
+    web = client(services, broken)
+    text = web.get("/?q=cosa").text
+    assert "sale alrededor de" in text and "no quedó en el historial" in text
+    assert "Para empezar" in web.get("/").text
+
+
+def test_history_of_an_older_version_gains_the_query(tmp_path):
+    path = tmp_path / "history.db"
+    with sqlite3.connect(path) as old:
+        old.execute("CREATE TABLE searches (key TEXT PRIMARY KEY, vertical TEXT NOT NULL, label TEXT NOT NULL)")
+        old.execute("INSERT INTO searches VALUES ('k', 'productos', 'viejo')")
+        old.execute("PRAGMA user_version = 1")
+    old.close()
+    memory = history(tmp_path)
+    assert [summary.search.query for summary in memory.searches()] == [{}]
+    memory.record(product_search(Query("cosa")), NINE, complete=True)
+    assert memory.searches()[0].search.query == {"text": "cosa", "vertical": "productos", "pages": 1}
