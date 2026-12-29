@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=77"]
+requires = ["setuptools>=84.2.1"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -11,15 +11,15 @@ license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.13"
 dependencies = [
-    "requests>=2.31.0",
-    "beautifulsoup4>=4.13.0",
-    "pandas>=2.2.3",
+    "requests>=2.34.2",
+    "beautifulsoup4>=4.15.0",
+    "pandas>=3.1.2",
 ]
 
 [project.optional-dependencies]
-dashboard = ["Flask>=3.1.0"]
-browser = ["pytest-playwright>=0.7", "axe-playwright-python>=0.1.4"]
-dev = ["pytest>=8.0", "pytest-cov>=6.0", "ruff==0.17.8", "mypy>=1.19", "types-requests", "pandas-stubs"]
+dashboard = ["Flask>=3.1.3"]
+browser = ["pytest-playwright>=0.10.0", "axe-playwright-python>=0.1.10"]
+dev = ["pytest>=9.2.0", "pytest-cov>=7.1.0", "ruff==0.17.8", "mypy>=2.5.0", "types-requests", "pandas-stubs"]
 
 [project.scripts]
 ml-inmuebles = "mlscraper.interfaces.cli.inmuebles:main"
