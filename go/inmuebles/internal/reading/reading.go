@@ -23,7 +23,7 @@ func Clean(s string) string { return strings.TrimSpace(spacesRe.ReplaceAllString
 // Lines limpia un texto conservando un párrafo por línea.
 func Lines(s string) string {
 	var out []string
-	for _, l := range strings.Split(s, "\n") {
+	for l := range strings.SplitSeq(s, "\n") {
 		if l = Clean(l); l != "" {
 			out = append(out, l)
 		}
@@ -51,9 +51,9 @@ var propertyTypes = map[string]string{
 func Headline(h string) (propertyType, operation string) {
 	low := strings.ToLower(Clean(h))
 	typ := low
-	if i := strings.Index(low, " en "); i >= 0 {
-		typ = low[:i]
-		switch rest := low[i+4:]; {
+	if before, rest, found := strings.Cut(low, " en "); found {
+		typ = before
+		switch {
 		case strings.Contains(rest, "tempor"):
 			operation = inmuebles.OperationTempRent
 		case strings.Contains(rest, "alquiler"):
@@ -70,7 +70,7 @@ func Headline(h string) (propertyType, operation string) {
 
 func parts(text string) []string {
 	var out []string
-	for _, p := range strings.Split(text, ",") {
+	for p := range strings.SplitSeq(text, ",") {
 		if p = Clean(p); p != "" {
 			out = append(out, p)
 		}

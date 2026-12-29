@@ -88,7 +88,10 @@ func check(t *testing.T, fx fixture, parser string, got any, err error) {
 	if err != nil {
 		t.Fatalf("%s: %v", name, err)
 	}
-	enc, _ := json.Marshal(got)
+	enc, merr := json.Marshal(got)
+	if merr != nil {
+		t.Fatal(merr)
+	}
 	var have map[string]any
 	if jerr := json.Unmarshal(enc, &have); jerr != nil {
 		t.Fatal(jerr)

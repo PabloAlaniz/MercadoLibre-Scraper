@@ -61,8 +61,8 @@ func (n *numText) UnmarshalJSON(raw []byte) error {
 
 // initialState decodifica el estado de la página en v.
 func initialState(body []byte, v any) bool {
-	i := bytes.Index(body, stateMarker)
-	if i < 0 {
+	_, after, found := bytes.Cut(body, stateMarker)
+	if !found {
 		return false
 	}
 	var root struct {
@@ -72,7 +72,7 @@ func initialState(body []byte, v any) bool {
 			} `json:"pageProps"`
 		} `json:"appProps"`
 	}
-	if json.NewDecoder(bytes.NewReader(body[i+len(stateMarker):])).Decode(&root) != nil {
+	if json.NewDecoder(bytes.NewReader(after)).Decode(&root) != nil {
 		return false
 	}
 	raw := root.AppProps.PageProps.InitialState

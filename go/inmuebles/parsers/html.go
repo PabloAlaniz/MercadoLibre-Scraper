@@ -3,6 +3,7 @@ package parsers
 import (
 	"bytes"
 	"regexp"
+	"slices"
 	"strings"
 
 	"golang.org/x/net/html"
@@ -207,10 +208,8 @@ func hasClass(n *html.Node, class string) bool {
 		if a.Key != "class" {
 			continue
 		}
-		for _, c := range strings.Fields(a.Val) {
-			if c == class {
-				return true
-			}
+		if slices.Contains(strings.Fields(a.Val), class) {
+			return true
 		}
 	}
 	return false

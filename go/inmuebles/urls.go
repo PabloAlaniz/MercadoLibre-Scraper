@@ -264,7 +264,7 @@ func SearchOperation(searchURL string) (operation string, ok bool) {
 	if !ok {
 		return "", false
 	}
-	for _, seg := range strings.Split(path, "/") {
+	for seg := range strings.SplitSeq(path, "/") {
 		if operations[seg] {
 			return seg, true
 		}
