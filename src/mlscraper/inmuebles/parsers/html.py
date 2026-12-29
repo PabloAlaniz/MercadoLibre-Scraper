@@ -107,6 +107,8 @@ class HtmlParser:
         listing = Listing(title=title, parser=self.name)
         listing.url = canonical_url(page_url)
         listing.id = listing_id(listing.url) or ""
+        if not listing.id:
+            raise NoDataError("el HTML no trae el id: hace falta la URL de la ficha")
         subtitle = _text(soup.select_one(".ui-pdp-subtitle"))
         listing.property_type, listing.operation = reading.headline(subtitle.split("|")[0])
         listing.description = reading.lines(_text(soup.select_one(".ui-pdp-description__content")))

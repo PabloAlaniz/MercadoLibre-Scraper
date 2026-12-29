@@ -115,7 +115,7 @@ func Locations() []string {
 	var out []string
 	for _, z := range zones {
 		out = append(out, z)
-		for _, p := range strings.Fields(places[z]) {
+		for p := range strings.FieldsSeq(places[z]) {
 			out = append(out, z+"/"+p)
 		}
 	}

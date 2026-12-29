@@ -92,6 +92,8 @@ func (p Pace) Validate() error {
 		{p.RestMax < p.RestMin, fmt.Sprintf("el descanso máximo (%s) es menor que el mínimo (%s)", p.RestMax, p.RestMin)},
 		{p.RestEvery < 0 || p.MaxPages < 0 || p.MaxRetries < 0, "las cantidades no pueden ser negativas"},
 		{p.MaxRetries > 0 && p.BlockWait == 0, "para reintentar hace falta una espera ante el bloqueo"},
+		{math.IsNaN(p.BlockBackoff) || math.IsNaN(p.Slowdown) || math.IsInf(p.BlockBackoff, 0) || math.IsInf(p.Slowdown, 0),
+			"el retroceso y la desaceleración tienen que ser números"},
 		{p.BlockBackoff != 0 && p.BlockBackoff < 1, fmt.Sprintf("el retroceso (%v) tiene que ser 1 o más", p.BlockBackoff)},
 		{
 			p.MaxBlockWait != 0 && p.MaxBlockWait < p.BlockWait,

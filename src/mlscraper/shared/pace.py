@@ -7,6 +7,7 @@ sitio bloquea (ver `mlscraper.shared.site`). Los tiempos van en segundos.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, replace
 from typing import Any
 
@@ -59,6 +60,10 @@ class Pace:
             (
                 self.max_retries > 0 and self.block_wait == 0,
                 "para reintentar hace falta una espera ante el bloqueo",
+            ),
+            (
+                not (math.isfinite(self.block_backoff) and math.isfinite(self.slowdown)),
+                "el retroceso y la desaceleración tienen que ser números",
             ),
             (
                 self.block_backoff != 0 and self.block_backoff < 1,

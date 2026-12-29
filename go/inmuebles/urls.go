@@ -199,7 +199,18 @@ func splitSearchURL(rawURL string) (path, filters string, ok bool) {
 	if path == "" || strings.ContainsAny(path+filters, " \t\n\\") {
 		return "", "", false
 	}
-	filters = strings.ReplaceAll(offsetRe.ReplaceAllString(filters, ""), noIndex, "")
+	// Al quitar una marca puede quedar armada otra: se repite hasta que no cambie.
+	for {
+		next := strings.ReplaceAll(offsetRe.ReplaceAllString(filters, ""), noIndex, "")
+		if next == filters {
+			break
+		}
+		filters = next
+	}
+	if filters != "" && !strings.HasPrefix(filters, "_") {
+		// Lo que queda no es un filtro: la URL no es de una búsqueda.
+		return "", "", false
+	}
 	return path, filters, true
 }
 
@@ -253,7 +264,7 @@ func SearchOperation(searchURL string) (operation string, ok bool) {
 	if !ok {
 		return "", false
 	}
-	for _, seg := range strings.Split(path, "/") {
+	for seg := range strings.SplitSeq(path, "/") {
 		if operations[seg] {
 			return seg, true
 		}

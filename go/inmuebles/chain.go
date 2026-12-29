@@ -1,22 +1,52 @@
 package inmuebles
 
-// ListingChain lee una página de resultados probando parsers en orden: el
-// primero que reconoce la página responde.
+// ListingChain lee una página de resultados probando parsers en orden:
+// responde el primero que reconoce la página y trae los precios que cabe
+// esperar.
 type ListingChain []ListingPageParser
 
-// ParseListingPage devuelve el resultado del primer parser que no falla. Si
-// no fue el primero de la cadena, Page.Fallback es true. Si ninguno reconoce
-// la página devuelve ErrNoData.
+const (
+	// minItemsToJudge: con menos avisos que estos no se juzga una lectura por sus precios.
+	minItemsToJudge = 5
+	// pricedOneIn: de cada cuántos avisos al menos uno tiene que traer precio.
+	pricedOneIn = 5
+)
+
+// mostlyPriced dice si una lista de avisos trae los precios que cabe esperar.
+// Que casi ninguno lo traiga es señal de que el parser no entendió la página.
+func mostlyPriced(listings []Listing) bool {
+	priced := 0
+	for _, li := range listings {
+		if li.Price != nil {
+			priced++
+		}
+	}
+	return len(listings) < minItemsToJudge || priced*pricedOneIn >= len(listings)
+}
+
+// ParseListingPage devuelve el resultado del primer parser que no falla y
+// trae precios. Si ninguno los trae, el del primero que respondió. Si no fue
+// el primero de la cadena, Page.Fallback es true. Si ninguno reconoce la
+// página devuelve ErrNoData.
 func (c ListingChain) ParseListingPage(body []byte, pageURL string) (Page, error) {
+	var first *Page
 	for i, p := range c {
 		page, err := p.ParseListingPage(body, pageURL)
 		if err != nil {
 			continue
 		}
 		page.Fallback = i > 0
-		return page, nil
+		if mostlyPriced(page.Listings) {
+			return page, nil
+		}
+		if first == nil {
+			first = &page
+		}
 	}
-	return Page{}, ErrNoData
+	if first == nil {
+		return Page{}, ErrNoData
+	}
+	return *first, nil
 }
 
 // DetailChain lee una ficha con todos sus parsers y los combina: manda el

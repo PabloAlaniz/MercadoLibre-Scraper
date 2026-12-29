@@ -1,7 +1,7 @@
 package parsers
 
 import (
-	"encoding/json"
+	"bytes"
 	"regexp"
 	"strconv"
 	"strings"
@@ -46,7 +46,7 @@ func ldDocs(body []byte) []ldItem {
 	var out []ldItem
 	for _, m := range ldRe.FindAllSubmatch(body, -1) {
 		var it ldItem
-		if json.Unmarshal(m[1], &it) == nil {
+		if bytes.HasPrefix(bytes.TrimSpace(m[1]), []byte("{")) && decode(m[1], &it) {
 			out = append(out, it)
 		}
 	}

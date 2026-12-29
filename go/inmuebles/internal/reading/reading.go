@@ -23,7 +23,7 @@ func Clean(s string) string { return strings.TrimSpace(spacesRe.ReplaceAllString
 // Lines limpia un texto conservando un párrafo por línea.
 func Lines(s string) string {
 	var out []string
-	for _, l := range strings.Split(s, "\n") {
+	for l := range strings.SplitSeq(s, "\n") {
 		if l = Clean(l); l != "" {
 			out = append(out, l)
 		}
@@ -51,9 +51,9 @@ var propertyTypes = map[string]string{
 func Headline(h string) (propertyType, operation string) {
 	low := strings.ToLower(Clean(h))
 	typ := low
-	if i := strings.Index(low, " en "); i >= 0 {
-		typ = low[:i]
-		switch rest := low[i+4:]; {
+	if before, rest, found := strings.Cut(low, " en "); found {
+		typ = before
+		switch {
 		case strings.Contains(rest, "tempor"):
 			operation = inmuebles.OperationTempRent
 		case strings.Contains(rest, "alquiler"):
@@ -70,7 +70,7 @@ func Headline(h string) (propertyType, operation string) {
 
 func parts(text string) []string {
 	var out []string
-	for _, p := range strings.Split(text, ",") {
+	for p := range strings.SplitSeq(text, ",") {
 		if p = Clean(p); p != "" {
 			out = append(out, p)
 		}
@@ -110,12 +110,16 @@ func DetailLocation(text string) inmuebles.Location {
 	return loc
 }
 
+// maxCount es lo máximo que se acepta como medida o cantidad: lo que lo
+// supera no es un dato de un aviso.
+const maxCount = 1e9
+
 // CardAttribute lee una característica de una tarjeta: «5 ambs.», «2 baños»,
 // «400 m² totales», «35 m² cubiertos».
 func CardAttribute(f *inmuebles.Features, s string) {
 	low := strings.ToLower(Clean(s))
 	v, ok := Number(low)
-	if !ok {
+	if !ok || v > maxCount {
 		return
 	}
 	n := int(v)
@@ -179,6 +183,9 @@ func applySpec(li *inmuebles.Listing, label, value string) {
 // applyMeasure guarda una medida o una cantidad de la tabla. Devuelve false
 // si la fila no es una de ellas.
 func applyMeasure(f *inmuebles.Features, low string, v float64) bool {
+	if v > maxCount {
+		return false
+	}
 	n := int(v)
 	switch low {
 	case "superficie total":

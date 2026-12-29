@@ -99,10 +99,12 @@
     {"url": "https://inmuebles.mercadolibre.com.ar/departamentos/venta/2-ambientes/capital-federal/_Desde_97_OrderId_PRICE_PriceRange_100000USD-120000USD_NoIndex_True", "page": 1, "operation": "venta", "want": "https://inmuebles.mercadolibre.com.ar/departamentos/venta/2-ambientes/capital-federal/_OrderId_PRICE_PriceRange_100000USD-120000USD_NoIndex_True"},
     {"url": "https://inmuebles.mercadolibre.com.ar/departamentos/venta/2-ambientes/capital-federal/_Desde_97_OrderId_PRICE_PriceRange_100000USD-120000USD_NoIndex_True", "page": 4, "operation": "venta", "want": "https://inmuebles.mercadolibre.com.ar/departamentos/venta/2-ambientes/capital-federal/_Desde_145_OrderId_PRICE_PriceRange_100000USD-120000USD_NoIndex_True"},
     {"url": "https://inmuebles.mercadolibre.com.ar/casas/alquiler-temporario/capital-federal/_OrderId_PRICE*DESC_NoIndex_True?utm=x#resultados", "page": 2, "operation": "alquiler-temporario", "want": "https://inmuebles.mercadolibre.com.ar/casas/alquiler-temporario/capital-federal/_Desde_49_OrderId_PRICE*DESC_NoIndex_True"},
-    {"url": "  http://inmuebles.mercadolibre.com.ar/oficinas/capital-federal/_PriceRange_0ARS-900000ARS ", "page": 1, "operation": "", "want": "https://inmuebles.mercadolibre.com.ar/oficinas/capital-federal/_PriceRange_0ARS-900000ARS_NoIndex_True"}
+    {"url": "  http://inmuebles.mercadolibre.com.ar/oficinas/capital-federal/_PriceRange_0ARS-900000ARS ", "page": 1, "operation": "", "want": "https://inmuebles.mercadolibre.com.ar/oficinas/capital-federal/_PriceRange_0ARS-900000ARS_NoIndex_True"},
+    {"url": "https://inmuebles.mercadolibre.com.ar/departamentos/alquiler/_Des_Desde_97de_49_NoIn_NoIndex_Truedex_True", "page": 1, "operation": "alquiler", "want": "https://inmuebles.mercadolibre.com.ar/departamentos/alquiler/"}
   ],
   "not_search": [
     "",
+    "https://inmuebles.mercadolibre.com.ar/0_Desde_00A",
     "https://inmuebles.mercadolibre.com.ar/",
     "https://inmuebles.mercadolibre.com.ar",
     "https://departamento.mercadolibre.com.ar/MLA-2293165695-x-_JM",
